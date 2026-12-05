@@ -1,0 +1,688 @@
+# -*- coding: utf-8 -*-
+"""
+MODELO 1:1 (mm) DE LA SECCIÓN CONSTRUCTIVA — crujía de viviendas del bloque
+central (sección A-A' / SECCION1.dwg), Zaidín – Campus de la Salud, Granada.
+
+Ejes y cotas tomados de SECCION1.dwg (x en mm desde el origen de la DWG):
+  peto de galería ........ x = 2.220 – 2.320
+  fachada oeste (galería). cara exterior x = 4.240
+  fachada este (balcones). plano de carpintería x = 11.250 – 11.411
+  borde de balcón ........ x = 13.250
+Niveles (suelo terminado, paneles 01–09 del proyecto):
+  sótano -4,00 · PB ±0,00 · P1 +4,00 · P2…P7 +7,00…+22,00 (cada 3,00) · cubierta +25,00
+
+Sistemas (ver fichas en /fuentes):
+  Forjado: losa maciza HA-30 e=300; voladizos (balcón/galería) e=200 con Schöck Isokorb T tipo K (X80, H200)
+  Fachada: monocapa 15 + LP 115 + lana mineral 80 (cámara) + 10 + trasdosado Pladur 95 (70-35) MW [70+2x12,5]
+  Techo:   Pladur T-45 / 1x15 MW (horquilla + varilla roscada Ø6)
+  Suelo:   IMPACTODAN 10 + mortero 75 + gres 15
+  Cubierta +25: Danosa EXT1 (ajardinada extensiva invertida)
+  Terraza +22: Danosa PLT/INT1 sin aislamiento (sobre galería exterior) + jardinera
+  Muro sótano: Danosa MUR1
+"""
+import math
+from sc_lib import Model
+
+M = Model()
+
+# ------------------------------------------------------------------ niveles
+def SAT(n):
+    """suelo terminado de la planta n (0 = PB, 1..7)"""
+    return 0 if n == 0 else 4000 + 3000 * (n - 1)
+
+LEVELS = [SAT(n) for n in range(8)]          # 0, 4000, 7000 … 22000
+ROOF = 25000                                  # 'suelo' virtual de cubierta
+PT = ROOF + 600                               # coronación de petos de cubierta (+25,60)
+SOT = -4000                                   # suelo sótano
+
+# ------------------------------------------------------------------ ejes X
+XP0, XP1 = 2220, 2320          # peto galería (HA e=100)
+# fachada oeste (exterior hacia x menores)
+XW = dict(mono=(4240, 4255), lp=(4255, 4370), mw=(4370, 4450), air=(4450, 4460),
+          mont=(4460, 4530), pyl=(4530, 4555))
+XW_INT = 4555
+# fachada este
+XE = dict(pyl=(11195, 11220), mont=(11220, 11290), air=(11290, 11300), mw=(11300, 11380),
+          lp=(11380, 11495), mono=(11495, 11510))
+XC0, XC1 = 11250, 11411        # marco corredera Cortizo 4600 HI (160,6)
+XB1 = 13250                    # borde de balcón
+XSL0, XSL1 = 4450, 11300       # losa interior
+BAJ_X = 4700                   # eje bajante pluviales cubierta (patinillo)
+BAJ_R = 55                     # Ø110
+BG_X = 2390                    # eje bajante de galerías / terraza (Ø90)
+BG_R = 45
+
+# ==================================================================== PIEZAS
+def isokorb(x0, x1, top):
+    """Schöck Isokorb T tipo K, X80, H200 (cuerpo aislante + barras)"""
+    M.rect(x0, top - 200, x1, top, "isokorb", "D-CORTE")
+    # barras de tracción (arriba), cortante (diagonal) y módulos HTE (abajo)
+    yb = top - 42
+    M.line([(x0 - 650, yb), (x1 + 650, yb)], "D-CORTE-FINO")
+    M.line([(x0 - 300, top - 60), (x0, top - 60), (x1, top - 170), (x1 + 320, top - 170)], "D-CORTE-FINO")
+    M.rect(x0 - 12, top - 190, x1 + 12, top - 150, "acero", "D-CORTE-FINO")
+
+
+def losa(L, x0=XSL0, x1=XSL1):
+    M.rect(x0, L - 400, x1, L - 100, "ha", "D-ESTRUCTURA")
+
+
+def suelo_int(L, x0, x1):
+    """IMPACTODAN 10 + mortero de recrecido 75 + gres porcelánico 10 sobre adhesivo 5"""
+    M.rect(x0, L - 100, x1, L - 90, "impacto", "D-CORTE-FINO")
+    M.rect(x0, L - 90, x1, L - 15, "mortero", "D-CORTE-FINO")
+    M.rect(x0, L - 15, x1, L - 10, None, "D-CORTE-FINO")
+    M.rect(x0, L - 10, x1, L, "gres", "D-CORTE-FINO")
+    # banda perimetral desolidarizadora
+    for xb in (x0, x1 - 5):
+        M.rect(xb, L - 90, xb + 5, L - 5, "impacto", "D-CORTE-FINO")
+
+
+def techo(L, x0, x1, step=500, hc=2500):
+    """Pladur T-45 / 1x15 MW: placa 15 a L+hc, perfiles c/500, lana 40, varilla Ø6 c/1000"""
+    y = L + hc
+    ys = y + 100                     # intradós del forjado superior
+    M.rect(x0, y, x1, y + 15, "pyl", "D-CORTE-FINO")
+    M.rect(x0 + 10, y + 33, x1 - 10, y + 73, "lana", "D-CORTE-FINO")
+    xs = []
+    x = x0 + 250
+    while x < x1 - 100:
+        xs.append(x); x += step
+    for i, x in enumerate(xs):
+        # perfil T-45 (sección en omega simplificada 45 x 18)
+        M.poly([(x - 22, y + 15), (x + 22, y + 15), (x + 22, y + 33), (x + 14, y + 33), (x + 14, y + 20),
+                (x - 14, y + 20), (x - 14, y + 33), (x - 22, y + 33)], "alu", "D-CORTE-FINO")
+        if i % 2 == 0:
+            M.line([(x - 3, y + 33), (x - 3, ys)], "D-CORTE-FINO")
+            M.line([(x + 3, y + 33), (x + 3, ys)], "D-CORTE-FINO")
+            M.rect(x - 15, ys - 10, x + 15, ys, "acero", "D-CORTE-FINO")   # taco + cuelgue
+    # angular perimetral 30x30
+    for xa, s in ((x0, 1), (x1, -1)):
+        M.poly([(xa, y + 15), (xa + s * 30, y + 15), (xa + s * 30, y + 17), (xa + s * 2, y + 17),
+                (xa + s * 2, y + 45), (xa, y + 45)], "acero", "D-CORTE-FINO")
+
+
+def trasdosado(x_mont0, x_mont1, x_pyl1, y0, y1, side=1):
+    """Trasdosado autoportante Pladur 95 (70-35) MW: montante 70 + lana + 2 placas 12,5"""
+    M.rect(x_mont0, y0, x_mont1, y1, "lana", "D-CORTE-FINO")
+    a, b = sorted((x_mont1, x_pyl1))
+    m = (a + b) / 2
+    M.rect(a, y0, m, y1, "pyl", "D-CORTE-FINO")
+    M.rect(m, y0, b, y1, "pyl", "D-CORTE-FINO")
+    # canales (inferior y superior) en U 70x30
+    for yc, s in ((y0, 1), (y1, -1)):
+        M.poly([(x_mont0, yc), (x_mont1, yc), (x_mont1, yc + s * 30), (x_mont1 - 1.5, yc + s * 30),
+                (x_mont1 - 1.5, yc + s * 1.5), (x_mont0 + 1.5, yc + s * 1.5), (x_mont0 + 1.5, yc + s * 30),
+                (x_mont0, yc + s * 30)], "acero", "D-CORTE-FINO")
+    # banda estanca bajo canal
+    M.rect(x_mont0, y0 - 3 if y0 < y1 else y0, x_mont1, y0, "neopreno", "D-CORTE-FINO")
+
+
+def perfil_h(x0, x1, y0, y1, rpt=True):
+    """perfil horizontal de aluminio con rotura de puente térmico (poliamida)"""
+    if rpt:
+        xm = (x0 + x1) / 2
+        M.rect(x0, y0, xm - 9, y1, "alu", "D-CORTE-FINO")
+        M.rect(xm - 9, y0 + (y1 - y0) * 0.25, xm + 9, y0 + (y1 - y0) * 0.75, "neopreno", "D-CORTE-FINO")
+        M.rect(xm + 9, y0, x1, y1, "alu", "D-CORTE-FINO")
+    else:
+        M.rect(x0, y0, x1, y1, "alu", "D-CORTE-FINO")
+
+
+def vidrio(xc, y0, y1, comp=(6, 16, 4)):
+    """doble acristalamiento: hoja ext | cámara argón | hoja int (centrado en xc)"""
+    t = sum(comp)
+    x = xc - t / 2
+    for i, e in enumerate(comp):
+        if i % 2 == 0:
+            M.rect(x, y0, x + e, y1, "vidrio", "D-CORTE-FINO")
+        else:
+            M.rect(x, y0, x + e, y0 + 12, "acero", "D-CORTE-FINO")      # intercalario
+            M.rect(x, y1 - 12, x + e, y1, "acero", "D-CORTE-FINO")
+        x += e
+
+
+# ------------------------------------------------------------ fachada OESTE
+def fachada_oeste(n, ventana=True, last=False):
+    """paño de fachada a galería de la planta n (desde forjado n hasta forjado n+1).
+    last=True: la hoja exterior y la lana suben pasantes hasta la coronación del peto"""
+    L = SAT(n)
+    Ln = L + 3000 if n > 0 else 4000
+    top_g = Ln - 300                      # cara inferior del voladizo superior (galería)
+    top_i = Ln - 400                      # cara inferior losa interior superior
+    sill, head = L + 1000, L + 2480
+    base = L - 100                        # apoyo de la hoja exterior sobre la galería
+    # hoja exterior LP + monocapa
+    lp0, lp1 = XW["lp"]; m0, m1 = XW["mono"]
+    up = PT if last else top_g - 20
+    if ventana:
+        segs = [(base + 10, sill - 30), (head + 28, up)]
+    else:
+        segs = [(base + 10, up)]
+    for a, b in segs:
+        M.rect(lp0, a, lp1, b, "ladrillo")
+        M.rect(m0, a + (150 if a == base + 10 else 0), m1, b, "monocapa", "D-CORTE-FINO")
+        if a == base + 10:
+            M.rect(m0, a, m1, a + 150, "mortero", "D-CORTE-FINO")   # zócalo hidrófugo
+    # lámina anticapilaridad bajo hoja exterior
+    M.memb([(lp0 - 15, base + 5), (lp1, base + 5)], 4)
+    # junta elástica bajo el voladizo superior (sellado + fondo de junta)
+    if not last:
+        M.rect(m0, top_g - 20, lp1, top_g, "sellado", "D-CORTE-FINO")
+    # cámara: lana mineral 80 alineada con el Isokorb
+    mw0, mw1 = XW["mw"]
+    if ventana:
+        M.rect(mw0, base, mw1, sill - 30, "lana", "D-CORTE-FINO")
+        M.rect(mw0, head + 28, mw1, PT if last else top_g, "lana", "D-CORTE-FINO")
+    else:
+        M.rect(mw0, base, mw1, PT if last else top_g, "lana", "D-CORTE-FINO")
+    # trasdosado Pladur
+    t0, t1 = XW["mont"]; p1 = XW["pyl"][1]
+    if ventana:
+        trasdosado(t0, t1, p1, L - 100, sill - 15)
+        trasdosado(t0, t1, p1, head + 20, top_i)
+    else:
+        trasdosado(t0, t1, p1, L - 100, top_i)
+    if ventana:
+        ventana_oeste(L, sill, head)
+
+
+def ventana_oeste(L, sill, head):
+    """Ventana practicable oscilobatiente de aluminio RPT (serie Cortizo COR-70, marco 70)"""
+    x0, x1 = 4372, 4442                               # marco 70 en el plano del aislamiento
+    # vierteaguas de piedra artificial con goterón (pendiente 10 %)
+    M.poly([(4200, sill - 30), (x0 + 5, sill - 30), (x0 + 5, sill - 4), (4200, sill - 12)], "piedra", "D-CORTE-FINO")
+    M.rect(4214, sill - 30, 4222, sill - 22, "aire", "D-CORTE-FINO")     # goterón
+    M.memb([(4210, sill - 31), (x0 + 20, sill - 31), (x0 + 20, sill)], 3)  # lámina bajo vierteaguas
+    # premarco de aluminio y marco inferior
+    M.rect(x0, sill - 4, x1, sill, "acero", "D-CORTE-FINO")
+    perfil_h(x0, x1, sill, sill + 55)
+    # hoja inferior y superior (78)
+    perfil_h(x0 + 4, x1 + 8, sill + 55, sill + 125)
+    perfil_h(x0 + 4, x1 + 8, head - 125, head - 55)
+    perfil_h(x0, x1, head - 55, head)
+    M.rect(x0, head, x1, head + 8, "acero", "D-CORTE-FINO")
+    vidrio((x0 + x1) / 2 + 4, sill + 95, head - 95, (4, 16, 4))
+    # cargadero: angular L 100x100x8 galvanizado colgado del forjado
+    M.poly([(4258, head + 20), (4370, head + 20), (4370, head + 120), (4362, head + 120), (4362, head + 28),
+            (4258, head + 28)], "acero", "D-CORTE-FINO")
+    # alféizar interior (PYL 15 + guardavivos) y sellados
+    M.rect(x1, sill - 15, XW_INT + 25, sill, "pyl", "D-CORTE-FINO")
+    M.rect(x1, sill - 4, x1 + 12, sill + 8, "sellado", "D-CORTE-FINO")
+    M.rect(x1, head + 8, XW_INT, head + 20, "pyl", "D-CORTE-FINO")       # cierre superior jamba
+    M.rect(4250, sill - 4, 4262, sill + 4, "sellado", "D-CORTE-FINO")
+
+
+# ------------------------------------------------------------ fachada ESTE
+def fachada_este(n):
+    """carpintería corredera elevable Cortizo 4600 HI de suelo a techo (planta n)"""
+    L = SAT(n)
+    Ln = L + 3000 if n > 0 else 4000
+    head = L + 2550 if n > 0 else 3550
+    # cerco inferior: canaleta/carril sobre base de nivelación (sobre la losa)
+    M.rect(XC0, L - 100, XC1, L - 70, "mortero", "D-CORTE-FINO")       # recrecido de apoyo
+    M.rect(XC0, L - 70, XC1, L - 62, "acero", "D-CORTE-FINO")           # premarco
+    perfil_h(XC0, XC1, L - 62, L - 10)
+    # hojas (70) — hoja exterior en corte con su vidrio
+    hx0, hx1 = XC0 + 86, XC0 + 156
+    perfil_h(hx0, hx1, L - 10, L + 95)
+    perfil_h(hx0, hx1, head - 165, head - 60)
+    vidrio((hx0 + hx1) / 2, L + 75, head - 145, (8, 16, 6))   # 4+4 lam. / 16 Ar / 6 BE
+    # hoja interior en proyección
+    ix0, ix1 = XC0 + 12, XC0 + 82
+    M.line([(ix0, L - 10), (ix0, head - 60)], "D-PROYECCION")
+    M.line([(ix1, L - 10), (ix1, head - 60)], "D-PROYECCION")
+    # cerco superior
+    perfil_h(XC0, XC1, head - 60, head)
+    M.rect(XC0, head, XC1, head + 8, "acero", "D-CORTE-FINO")
+    # cierre del capialzado: lana + chapa plegada exterior + PYL interior
+    M.rect(XE["mw"][0], head + 8, XE["mw"][1], Ln - 300, "lana", "D-CORTE-FINO")
+    M.rect(XE["mw"][1], head + 8, XE["mw"][1] + 3, Ln - 300, "alu", "D-CORTE-FINO")
+    M.rect(XC0 - 40, head + 8, XE["mw"][0], Ln - 400, "lana", "D-CORTE-FINO")
+    M.rect(XC0 - 55, head - 15, XC0 - 40, Ln - 400, "pyl", "D-CORTE-FINO")
+    # jamba en proyección (trasdosado y hoja exterior a ambos lados del hueco)
+    for x in (XE["pyl"][0], XE["lp"][0], XE["mono"][1]):
+        M.line([(x, L), (x, head)], "D-PROYECCION")
+    # sellados
+    M.rect(XC1, L - 62, XC1 + 8, L - 50, "sellado", "D-CORTE-FINO")
+    M.rect(XC1, head - 8, XC1 + 8, head + 8, "sellado", "D-CORTE-FINO")
+
+
+def balcon(n):
+    """voladizo de balcón con Isokorb, pendiente 1,5 % en la propia losa, barandilla y celosía"""
+    L = SAT(n)
+    t0 = L - 100
+    xs, xe = XE["mw"][1], XB1
+    drop = round((xe - xs) * 0.015)
+    # losa del voladizo (canto 200 en arranque) con pendiente superior y goterón
+    M.poly([(xs, t0), (xe, t0 - drop), (xe, L - 300), (xe - 40, L - 300), (xe - 40, L - 285), (xe - 55, L - 285),
+            (xe - 55, L - 300), (xs, L - 300)], "ha", "D-ESTRUCTURA")
+    isokorb(XE["mw"][0], XE["mw"][1], t0)
+    # impermeabilización (ESTERDAN 40 P ELAST adherida) + geotextil + mortero + gres
+    M.memb([(XC0 + 10, L - 70), (XC1 + 20, L - 70), (XC1 + 20, t0 + 4), (xe - 4, t0 - drop + 4), (xe - 4, t0 - drop - 60)], 5)
+    yb = lambda x: t0 + 8 - (x - xs) * 0.015
+    xg0 = XC1 + 130
+    M.poly([(xg0, yb(xg0)), (xe - 25, yb(xe - 25)), (xe - 25, yb(xe - 25) + 30), (xg0, yb(xg0) + 30)], "mortero", "D-CORTE-FINO")
+    M.poly([(xg0, yb(xg0) + 30), (xe - 25, yb(xe - 25) + 30), (xe - 25, yb(xe - 25) + 42), (xg0, yb(xg0) + 42)], "gres", "D-CORTE-FINO")
+    # canaleta de drenaje con rejilla inox frente a la corredera
+    cy = yb(XC1 + 20)
+    M.poly([(XC1 + 22, cy), (xg0, cy), (xg0, cy + 42), (xg0 - 5, cy + 42), (xg0 - 5, cy + 5), (XC1 + 27, cy + 5),
+            (XC1 + 27, cy + 42), (XC1 + 22, cy + 42)], "acero", "D-CORTE-FINO")
+    M.rect(XC1 + 27, cy + 34, xg0 - 5, cy + 42, "aire", "D-CORTE-FINO")
+    for i in range(5):
+        xx = XC1 + 33 + i * 19
+        M.rect(xx, cy + 30, xx + 6, cy + 42, "acero", "D-CORTE-FINO")
+    # perfil de borde de aluminio con goterón (tipo Schlüter BARA-RT)
+    ye = yb(xe - 25)
+    M.poly([(xe - 70, ye + 30), (xe - 25, ye + 30), (xe - 25, ye + 44), (xe + 3, ye + 44), (xe + 3, ye - 30),
+            (xe - 1, ye - 30), (xe - 1, ye + 40), (xe - 70, ye + 34)], "alu", "D-CORTE-FINO")
+    # barandilla: pletinas de acero 50x12 ancladas al canto + pasamanos de madera
+    yt = L + 1030
+    M.rect(xe + 3, L - 280, xe + 15, yt - 45, "acero", "D-CORTE")
+    M.rect(xe, L - 270, xe + 3, L - 150, "acero", "D-CORTE-FINO")
+    for yy in (L - 245, L - 175):
+        M.line([(xe - 90, yy), (xe + 15, yy)], "D-CORTE-FINO")            # anclaje químico M12
+        M.line([(xe - 90, yy + 12), (xe + 15, yy + 12)], "D-CORTE-FINO")
+    M.rect(xe - 50, yt - 45, xe + 30, yt, "madera", "D-CORTE")
+    # balaustres verticales de madera (proyección)
+    for xx in (xe - 30, xe - 10):
+        M.line([(xx, ye + 44), (xx, yt - 45)], "D-PROYECCION")
+    celosia(n)
+
+
+def celosia(n):
+    """Celosía corredera exterior: paneles RENSON LOGGIA (bastidor 40x70) con lamas
+    verticales de madera; carril superior suspendido + guía inferior en T (12,5)."""
+    L = SAT(n)
+    Ln = L + 3000
+    xe = XB1
+    px0, px1 = xe + 50, xe + 120                        # plano de paneles (70)
+    # guía inferior: ménsula de acero anclada al canto + guía T 12,5
+    M.poly([(xe, L - 250), (xe + 8, L - 250), (xe + 8, L - 140), (px1 + 25, L - 140), (px1 + 25, L - 130),
+            (xe, L - 130)], "acero", "D-CORTE-FINO")
+    M.rect(px0 + 30, L - 130, px0 + 40, L - 118, "alu", "D-CORTE-FINO")
+    M.rect(px0 + 20, L - 130, px0 + 50, L - 126, "alu", "D-CORTE-FINO")
+    # carril superior suspendido del canto del voladizo superior
+    yr = Ln - 300                                         # intradós del voladizo superior
+    M.poly([(xe, yr + 60), (xe + 8, yr + 60), (xe + 8, yr - 8), (px1 + 25, yr - 8), (px1 + 25, yr), (xe, yr)],
+           "acero", "D-CORTE-FINO")
+    M.rect(px0 - 5, yr - 68, px1 + 5, yr - 8, "alu", "D-CORTE-FINO")
+    M.rect(px0 + 5, yr - 60, px1 - 5, yr - 30, "aire", "D-CORTE-FINO")
+    for xx in (px0 + 15, px1 - 25):
+        M.circle(xx + 5, yr - 45, 9, "neopreno", "D-CORTE-FINO")          # rodamientos del carro
+    pb, pt = L - 116, yr - 90
+    # bastidor (travesaños inferior y superior en corte)
+    M.rect(px0, pb, px1, pb + 40, "alu", "D-CORTE-FINO")
+    M.rect(px0, pt - 40, px1, pt, "alu", "D-CORTE-FINO")
+    M.line([(px0 + 35, pt), (px0 + 35, yr - 68)], "D-CORTE-FINO")      # colgador
+    # lama vertical de madera de cedro 30x70 (cortada longitudinalmente)
+    M.rect(px0 + 20, pb + 40, px0 + 50, pt - 40, "madera_l", "D-CORTE-FINO")
+    for yy in range(int(pb + 140), int(pt - 80), 260):
+        M.line([(px0 + 24, yy), (px0 + 46, yy + 40)], "D-TRAMA")
+    # montante del bastidor en proyección
+    M.line([(px0, pb + 40), (px0, pt - 40)], "D-PROYECCION")
+    M.line([(px1, pb + 40), (px1, pt - 40)], "D-PROYECCION")
+
+
+# ------------------------------------------------------------ galería (oeste)
+def galeria(n):
+    """voladizo de galería (planta n): Isokorb, peto HA e=100, barandilla de madera,
+    pavimento con pendiente 1 % a canaleta junto al peto, bajante adosado al peto"""
+    L = SAT(n)
+    t0 = L - 100
+    xs, xe = XW["mw"][0], XP1
+    M.rect(xe, L - 300, xs, t0, "ha", "D-ESTRUCTURA")
+    isokorb(XW["mw"][0], XW["mw"][1], t0)
+    # peto de HA e=100 (hasta +0,70 sobre losa) con albardilla de aluminio
+    M.rect(XP0, L - 300, XP1, t0 + 700, "ha", "D-ESTRUCTURA")
+    M.poly([(XP0 - 25, t0 + 700), (XP1 + 25, t0 + 700), (XP1 + 25, t0 + 712), (XP1 + 25, t0 + 690),
+            (XP1 + 28, t0 + 690), (XP1 + 28, t0 + 715), (XP0 - 28, t0 + 715), (XP0 - 28, t0 + 680),
+            (XP0 - 25, t0 + 680)], "alu", "D-CORTE-FINO")
+    M.rect(XP0 - 25, L - 300, XP0 - 22, L - 285, "aire", "D-CORTE-FINO")   # goterón
+    # barandilla: pletinas sobre peto + pasamanos de madera a +1,10
+    M.rect(XP0 + 44, t0 + 715, XP0 + 56, L + 1035, "acero", "D-CORTE")
+    M.rect(XP0 + 5, L + 1035, XP0 + 95, L + 1080, "madera", "D-CORTE")
+    M.line([(XP0 + 40, t0 + 740), (XP0 + 40, L + 1035)], "D-PROYECCION")
+    M.line([(XP0 + 60, t0 + 740), (XP0 + 60, L + 1035)], "D-PROYECCION")
+    # pavimento: imprimación + lámina + geotextil + mortero con pendiente 1 % + gres C3
+    gx0 = XP1 + 110
+    yb = lambda x: t0 + 6 + (x - gx0) * 0.010
+    M.memb([(XP1 + 4, t0 + 160), (XP1 + 4, t0 + 4), (XW["lp"][1], t0 + 4)], 5)
+    M.memb([(XW["mono"][0] - 3, t0 + 4), (XW["mono"][0] - 3, t0 + 160)], 4)
+    M.poly([(gx0, t0 + 6), (XW["mono"][0], t0 + 6), (XW["mono"][0], yb(XW["mono"][0]) + 33), (gx0, yb(gx0) + 33)],
+           "mortero", "D-CORTE-FINO")
+    M.poly([(gx0, yb(gx0) + 33), (XW["mono"][0], yb(XW["mono"][0]) + 33), (XW["mono"][0], yb(XW["mono"][0]) + 45),
+            (gx0, yb(gx0) + 45)], "gres", "D-CORTE-FINO")
+    # canaleta lineal de acero inox con rejilla junto al peto
+    M.poly([(XP1 + 6, t0 + 6), (gx0, t0 + 6), (gx0, yb(gx0) + 45), (gx0 - 4, yb(gx0) + 45), (gx0 - 4, t0 + 10),
+            (XP1 + 10, t0 + 10), (XP1 + 10, yb(gx0) + 45), (XP1 + 6, yb(gx0) + 45)], "acero", "D-CORTE-FINO")
+    for i in range(4):
+        xx = XP1 + 18 + i * 23
+        M.rect(xx, yb(gx0) + 33, xx + 6, yb(gx0) + 45, "acero", "D-CORTE-FINO")
+
+
+def bajante_galeria(y0, y1):
+    """bajante vista de acero galvanizado Ø90 adosada a la cara interior del peto (proyección)"""
+    M.line([(BG_X - BG_R, y0), (BG_X - BG_R, y1)], "D-INSTALACIONES")
+    M.line([(BG_X + BG_R, y0), (BG_X + BG_R, y1)], "D-INSTALACIONES")
+
+
+def bajante_patinillo(y0, y1, cortafuego_en=()):
+    """bajante de pluviales de cubierta PVC Ø110 insonorizada (FONODAN BJ) en patinillo"""
+    M.rect(BAJ_X - BAJ_R - 12, y0, BAJ_X - BAJ_R, y1, "impacto", "D-CORTE-FINO")
+    M.rect(BAJ_X + BAJ_R, y0, BAJ_X + BAJ_R + 12, y1, "impacto", "D-CORTE-FINO")
+    M.rect(BAJ_X - BAJ_R, y0, BAJ_X - BAJ_R + 3.2, y1, "acero", "D-INSTALACIONES")
+    M.rect(BAJ_X + BAJ_R - 3.2, y0, BAJ_X + BAJ_R, y1, "acero", "D-INSTALACIONES")
+    for yc in cortafuego_en:   # collarín intumescente en el paso de forjado
+        M.rect(BAJ_X - BAJ_R - 40, yc - 50, BAJ_X - BAJ_R - 12, yc, "sellado", "D-CORTE-FINO")
+        M.rect(BAJ_X + BAJ_R + 12, yc - 50, BAJ_X + BAJ_R + 40, yc, "sellado", "D-CORTE-FINO")
+
+
+def cajeado(L, hc=2500):
+    """cajeado del bajante: tabique Pladur 2x12,5 sobre montante 48 (x 4.800–4.873)"""
+    M.rect(4800, L, 4848, L + hc, "lana", "D-CORTE-FINO")
+    M.rect(4848, L, 4861, L + hc, "pyl", "D-CORTE-FINO")
+    M.rect(4861, L, 4873, L + hc, "pyl", "D-CORTE-FINO")
+
+
+# ======================================================= PLANTAS 1 A 6 (TIPO)
+def planta_tipo(n):
+    L = SAT(n)
+    losa(L)
+    suelo_int(L, XW_INT, XC0)
+    galeria(n)
+    balcon(n)
+    fachada_oeste(n)
+    fachada_este(n)
+    techo(L, 4873, XC0 - 55)
+    techo(L, XW_INT, 4800)
+    cajeado(L)
+
+
+for n in range(1, 7):
+    planta_tipo(n)
+
+
+# ============================================================ PLANTA 7 (+22)
+L7 = SAT(7)
+losa(L7)
+suelo_int(L7, XW_INT, XC0)
+balcon(7)
+fachada_oeste(7, last=True)
+fachada_este(7)
+techo(L7, 4873, XC0 - 55)
+techo(L7, XW_INT, 4800)
+cajeado(L7)
+
+# --- terraza comunitaria +22,00 sobre la galería de P6 (exterior): sin aislamiento
+t7 = L7 - 100
+M.rect(XP1, L7 - 300, XW["mw"][0], t7, "ha", "D-ESTRUCTURA")
+isokorb(XW["mw"][0], XW["mw"][1], t7)
+M.rect(XP0, L7 - 300, XP1, t7 + 700, "ha", "D-ESTRUCTURA")              # peto
+# albardilla + barandilla de madera (1,10 sobre el pavimento de la terraza)
+M.poly([(XP0 - 25, t7 + 700), (XP1 + 25, t7 + 700), (XP1 + 25, t7 + 690), (XP1 + 28, t7 + 690), (XP1 + 28, t7 + 715),
+        (XP0 - 28, t7 + 715), (XP0 - 28, t7 + 680), (XP0 - 25, t7 + 680)], "alu", "D-CORTE-FINO")
+M.rect(XP0 + 44, t7 + 715, XP0 + 56, L7 + 1135, "acero", "D-CORTE")
+M.rect(XP0 + 5, L7 + 1135, XP0 + 95, L7 + 1180, "madera", "D-CORTE")
+M.line([(XP0 + 40, t7 + 740), (XP0 + 40, L7 + 1135)], "D-PROYECCION")
+M.line([(XP0 + 60, t7 + 740), (XP0 + 60, L7 + 1135)], "D-PROYECCION")
+SUM_T = 2560                                                              # sumidero terraza
+TER = L7 + 80                                                             # pavimento terraza +22,08
+fp = lambda x: t7 + 20 + abs(x - SUM_T) * 0.015                          # cara sup. formación de pendientes
+XJ0 = 3640                                                                # borde de la jardinera
+xs_t = [XP1, SUM_T - 60, SUM_T + 60, XJ0, XW["mono"][0]]
+M.poly([(XP1, t7)] + [(x, fp(x)) for x in xs_t] + [(XW["mono"][0], t7)], "ligero", "D-CORTE-FINO")
+# hueco del sumidero en la formación de pendientes
+mb = [(XP1 + 4, t7 + 360), (XP1 + 4, fp(XP1) + 4)] + [(x, fp(x) + 4) for x in xs_t[1:]] + \
+     [(XW["mono"][0] - 3, fp(XW["mono"][0]) + 4), (XW["mono"][0] - 3, L7 + 565)]
+M.memb(mb, 8)                                                            # GLASDAN 40 P + ESTERDAN PLUS 50/GP VERDE JARDÍN
+M.geo([(x, y + 9) for x, y in mb[1:-1]])                                  # DANOFELT PY 200
+# --- sumidero sifónico con cazoleta EPDM y rejilla bajo pavimento
+M.rect(SUM_T - 45, L7 - 300, SUM_T - 42, fp(SUM_T) + 4, "pvc", "D-INSTALACIONES")
+M.rect(SUM_T + 42, L7 - 300, SUM_T + 45, fp(SUM_T) + 4, "pvc", "D-INSTALACIONES")
+M.rect(SUM_T - 180, fp(SUM_T) - 2, SUM_T - 45, fp(SUM_T) + 3, "epdm", "D-CORTE-FINO")
+M.rect(SUM_T + 45, fp(SUM_T) - 2, SUM_T + 180, fp(SUM_T) + 3, "epdm", "D-CORTE-FINO")
+M.rect(SUM_T - 95, fp(SUM_T) + 12, SUM_T + 95, fp(SUM_T) + 22, "acero", "D-CORTE-FINO")   # rejilla
+# codo y bajante a la galería inferior (junto al peto)
+M.line([(SUM_T - 45, L7 - 300), (SUM_T - 45, L7 - 420), (BG_X + BG_R, L7 - 480)], "D-INSTALACIONES")
+M.line([(SUM_T + 45, L7 - 300), (SUM_T + 45, L7 - 470), (BG_X + BG_R + 40, L7 - 560)], "D-INSTALACIONES")
+# --- pavimento flotante: plots regulables + baldosa porcelánica 20 mm (600x600) a +22,00
+for xp in range(XP1 + 120, XJ0 - 60, 600):
+    xp = max(xp, XP1 + 120)
+    yb_ = fp(xp) + 13
+    M.poly([(xp - 75, yb_), (xp + 75, yb_), (xp + 60, yb_ + 12), (xp + 15, yb_ + 12), (xp + 15, L7 - 32),
+            (xp + 40, TER - 32), (xp + 40, TER - 20), (xp - 40, TER - 20), (xp - 40, TER - 32), (xp - 15, TER - 32),
+            (xp - 15, yb_ + 12), (xp - 60, yb_ + 12)], "pvc", "D-CORTE-FINO")
+M.rect(XP1 + 15, TER - 20, XJ0 - 20, TER, "baldosa", "D-CORTE-FINO")
+for xp in range(XP1 + 120, XJ0 - 60, 600):
+    M.line([(xp, TER - 20), (xp, TER)], "D-CORTE-FINO")                   # junta abierta 3 mm
+# --- jardinera corrida junto a fachada (Danosa INT1 sin aislamiento): DANODREN JARDÍN + sustrato 350
+yj = lambda x: fp(x) + 13
+M.poly([(XJ0, yj(XJ0)), (XW["mono"][0] - 8, yj(XW["mono"][0])), (XW["mono"][0] - 8, yj(XW["mono"][0]) + 20),
+        (XJ0, yj(XJ0) + 20)], None, "D-CORTE-FINO")
+M.nodular(XJ0 + 10, XW["mono"][0] - 15, yj(XJ0) + 3, h=14, p=26)
+SUBS_TOP = L7 + 330
+M.poly([(XJ0 + 8, yj(XJ0) + 22), (XW["mono"][0] - 8, yj(XW["mono"][0]) + 22), (XW["mono"][0] - 8, SUBS_TOP),
+        (XJ0 + 8, SUBS_TOP)], "sustrato", "D-CORTE-FINO")
+# perfil de contención de acero galvanizado en L (h=400) con perforaciones de drenaje
+M.poly([(XJ0, yj(XJ0)), (XJ0 + 8, yj(XJ0)), (XJ0 + 8, SUBS_TOP + 40), (XJ0, SUBS_TOP + 40)], "acero", "D-CORTE-FINO")
+M.poly([(XJ0 - 140, yj(XJ0)), (XJ0, yj(XJ0)), (XJ0, yj(XJ0) + 6), (XJ0 - 140, yj(XJ0) + 6)], "acero", "D-CORTE-FINO")
+# lámina antirraíz en el paramento (remonte 200 sobre el sustrato) + perfil Danosa + sellado
+M.rect(XW["mono"][0] - 8, SUBS_TOP + 200, XW["mono"][0], SUBS_TOP + 230, "alu", "D-CORTE-FINO")
+M.rect(XW["mono"][0] - 12, SUBS_TOP + 230, XW["mono"][0], SUBS_TOP + 242, "sellado", "D-CORTE-FINO")
+M.geo([(XJ0 + 10, yj(XJ0) + 22), (XW["mono"][0] - 10, yj(XW["mono"][0]) + 22), (XW["mono"][0] - 10, SUBS_TOP)])
+# arbustos (símbolo)
+for cx, r in ((3800, 170), (4050, 140)):
+    pts = []
+    for i in range(0, 361, 18):
+        a = math.radians(i)
+        rr = r * (1 + 0.12 * math.sin(5 * a))
+        pts.append((cx + rr * math.cos(a), SUBS_TOP + r * 0.95 + rr * 0.9 * math.sin(a)))
+    M.line(pts, "D-VEGETACION")
+    M.line([(cx, SUBS_TOP), (cx, SUBS_TOP + r * 0.6)], "D-VEGETACION")
+
+# ============================================================ CUBIERTA +25
+RT = ROOF - 100           # cara superior de la losa de cubierta (24.900)
+# losa interior (hasta la cara interior de la cámara) + vuelo este con Isokorb
+M.rect(XSL0, ROOF - 400, XSL1, RT, "ha", "D-ESTRUCTURA")
+isokorb(XE["mw"][0], XE["mw"][1], RT)
+M.rect(XE["mw"][1], ROOF - 300, XB1, RT, "ha", "D-ESTRUCTURA")
+# petos de HA e=150 (oeste sobre la losa, este sobre el vuelo) hasta +25,50
+M.rect(XSL0, RT, XSL0 + 150, PT, "ha", "D-ESTRUCTURA")
+M.rect(XB1 - 150, RT, XB1, PT, "ha", "D-ESTRUCTURA")
+# fachada oeste: hoja exterior pasante hasta coronación (ver fachada_oeste(7, last=True))
+# llaves de atado de la hoja exterior al canto (varilla inox)
+for yy in (ROOF - 250, ROOF + 200):
+    M.line([(XW["lp"][0] + 40, yy), (XSL0 + 60, yy)], "D-CORTE-FINO")
+# fachada este: frente del vuelo + peto aislado por el exterior (XPS 40) + chapa
+M.rect(XB1, ROOF - 300, XB1 + 40, PT, "xps", "D-CORTE-FINO")
+M.rect(XB1 + 40, ROOF - 310, XB1 + 43, PT, "alu", "D-CORTE-FINO")
+# albardillas de aluminio plegado con pendiente hacia la cubierta y goterones
+for xa, xb in ((XW["mono"][0] - 30, XSL0 + 175), (XB1 - 175, XB1 + 75)):
+    M.poly([(xa, PT + 8), (xb, PT + 22), (xb, PT - 40), (xb - 3, PT - 40), (xb - 3, PT + 18), (xa + 3, PT + 5),
+            (xa + 3, PT - 40), (xa, PT - 40)], "alu", "D-CORTE-FINO")
+    M.rect(xa + 3, PT, xb - 3, PT + 8, "xps", "D-CORTE-FINO")
+
+# --- formación de pendientes 1,5 % hacia el sumidero oeste (hormigón aligerado)
+SUM_R = 4900
+fpr = lambda x: RT + 30 + abs(x - SUM_R) * 0.015
+xin0, xin1 = XSL0 + 150, XB1 - 150
+xs_r = [xin0, SUM_R - 70, SUM_R + 70, xin1]
+M.poly([(xin0, RT)] + [(x, fpr(x)) for x in xs_r] + [(xin1, RT)], "ligero", "D-CORTE-FINO")
+# lámina bicapa GLASDAN 40 P ELAST + ESTERDAN PLUS 50/GP ELAST VERDE JARDÍN (antirraíces)
+mbr = [(xin0 + 4, PT - 80), (xin0 + 4, fpr(xin0) + 4)] + [(x, fpr(x) + 4) for x in xs_r[1:-1]] + \
+      [(xin1 - 4, fpr(xin1) + 4), (xin1 - 4, PT - 80)]
+M.memb(mbr, 8)
+M.geo([(x, y + 9) for x, y in mbr[1:-1]])                                   # DANOFELT PY 200
+# aislamiento DANOPREN TR 100 (XPS) siguiendo la pendiente (hueco en el sumidero)
+for a, b in ((xin0 + 10, SUM_R - 160), (SUM_R + 160, xin1 - 10)):
+    M.poly([(a, fpr(a) + 12), (b, fpr(b) + 12), (b, fpr(b) + 112), (a, fpr(a) + 112)], "xps", "D-CORTE-FINO")
+    M.geo([(a, fpr(a) + 115), (b, fpr(b) + 115)])                           # DANOFELT PY 200
+
+
+def _sloped_nodular(a, b, f, off, h=18, p=24):
+    pts = []
+    x = a
+    while x < b:
+        xa = min(x + p * 0.25, b); xb = min(x + p * 0.75, b); xc = min(x + p, b)
+        pts += [(x, f(x) + off), (xa, f(xa) + off), (xa + 2, f(xa) + off + h), (xb - 2, f(xb) + off + h),
+                (xb, f(xb) + off), (xc, f(xc) + off)]
+        x += p
+    M.line(pts, "D-CORTE-FINO")
+
+
+# DANODREN R-20 + DANOFELT PY 200 filtrante + sustrato DANOGREEN TERRA 60 + DANOGREEN SEDUM
+GRV = 420    # banda perimetral de grava (zona estéril) junto a petos
+for a, b in ((xin0 + 10, SUM_R - 160), (SUM_R + 160, xin1 - 10)):
+    _sloped_nodular(a, b, fpr, 117, h=18)
+    M.geo([(a, fpr(a) + 138), (b, fpr(b) + 138)])
+xg_w = (xin0 + 10, xin0 + GRV)
+xg_e = (xin1 - GRV, xin1 - 10)
+xs_s = (SUM_R - 300, SUM_R + 300)
+# grava 16/32 en bandas perimetrales y alrededor del sumidero
+for a, b in (xg_w, xg_e, xs_s):
+    top = max(fpr(a), fpr(b)) + 250
+    M.poly([(a, fpr(a) + 140), (b, fpr(b) + 140), (b, top), (a, top)], "grava", "D-CORTE-FINO")
+# sustrato entre bandas (cara superior paralela a la pendiente)
+for a, b in ((xg_w[1] + 8, xs_s[0] - 8), (xs_s[1] + 8, xg_e[0] - 8)):
+    M.poly([(a, fpr(a) + 140), (b, fpr(b) + 140), (b, fpr(b) + 200), (a, fpr(a) + 200)], "sustrato", "D-CORTE-FINO")
+    # sedum (manta precultivada 20–40)
+    x = a + 30
+    pts = []
+    while x < b - 30:
+        y = fpr(x) + 200
+        pts += [(x, y), (x + 12, y + 28), (x + 25, y + 6), (x + 38, y + 34), (x + 52, y)]
+        x += 60
+    M.line(pts, "D-VEGETACION")
+# perfiles separadores grava/sustrato (acero galvanizado perforado h=120)
+for x in (xg_w[1], xs_s[0], xs_s[1], xg_e[0]):
+    M.rect(x, fpr(x) + 140, x + 6, fpr(x) + 262, "acero", "D-CORTE-FINO")
+# remate perimetral: banda de refuerzo + banda de terminación + perfil Danosa + sellado
+for xw, s in ((xin0, 1), (xin1, -1)):
+    y = PT - 110
+    M.rect(xw if s > 0 else xw - 8, y, xw + 8 if s > 0 else xw, y + 30, "alu", "D-CORTE-FINO")
+    M.rect(xw if s > 0 else xw - 12, y + 30, xw + 12 if s > 0 else xw, y + 42, "sellado", "D-CORTE-FINO")
+# sumidero: cazoleta DANOSA de EPDM soldada a la banda de adherencia + paragravillas
+M.rect(SUM_R - 55, ROOF - 400, SUM_R - 52, fpr(SUM_R) + 4, "pvc", "D-INSTALACIONES")
+M.rect(SUM_R + 52, ROOF - 400, SUM_R + 55, fpr(SUM_R) + 4, "pvc", "D-INSTALACIONES")
+M.rect(SUM_R - 200, fpr(SUM_R) - 2, SUM_R - 55, fpr(SUM_R) + 4, "epdm", "D-CORTE-FINO")
+M.rect(SUM_R + 55, fpr(SUM_R) - 2, SUM_R + 200, fpr(SUM_R) + 4, "epdm", "D-CORTE-FINO")
+pg0, pg1 = fpr(SUM_R) + 8, fpr(SUM_R) + 250
+M.rect(SUM_R - 95, pg0, SUM_R + 95, pg1, None, "D-CORTE-FINO")              # paragravillas
+for i in range(1, 8):
+    yy = pg0 + i * (pg1 - pg0) / 8
+    M.line([(SUM_R - 95, yy), (SUM_R + 95, yy)], "D-CORTE-FINO")
+M.rect(SUM_R - 95, pg1, SUM_R + 95, pg1 + 10, "acero", "D-CORTE-FINO")
+# conexión del sumidero con la bajante del patinillo (codo bajo forjado)
+M.line([(SUM_R - 55, ROOF - 400), (SUM_R - 55, ROOF - 470), (BAJ_X + BAJ_R, ROOF - 560)], "D-INSTALACIONES")
+M.line([(SUM_R + 55, ROOF - 400), (SUM_R + 55, ROOF - 520), (BAJ_X + BAJ_R + 70, ROOF - 640)], "D-INSTALACIONES")
+
+# ============================================================ PLANTA BAJA
+L0 = 0
+# losa de PB (techo del sótano): continua desde el patio hasta el muro este
+M.rect(XP0 - 400, -400, 11400, -100, "ha", "D-ESTRUCTURA")
+suelo_int(0, XW_INT, XC0)
+# aislamiento bajo forjado en el techo del garaje: lana mineral 60 (+ retorno 600 en el muro)
+M.rect(3200, -460, 11100, -400, "lana", "D-CORTE-FINO")
+M.rect(11040, -1060, 11100, -460, "lana", "D-CORTE-FINO")
+M.rect(3200, -472, 11100, -460, "pyl", "D-CORTE-FINO")
+# fachada este PB: corredera Cortizo 4600 HI (escaparate) con cierre superior
+fachada_este(0)
+# fachada oeste PB (a patio): doble hoja con ventana sobre la losa de PB
+lp0, lp1 = XW["lp"]
+M.rect(lp0, -90, lp1, 1000 - 30, "ladrillo")
+M.rect(XW["mono"][0], 50, XW["mono"][1], 970, "monocapa", "D-CORTE-FINO")
+M.rect(XW["mono"][0], -90, XW["mono"][1], 50, "mortero", "D-CORTE-FINO")
+M.rect(lp0, 3508, lp1, 3680, "ladrillo")
+M.rect(XW["mono"][0], 3508, XW["mono"][1], 3680, "monocapa", "D-CORTE-FINO")
+M.rect(XW["mono"][0], 3680, XW["lp"][1], 3700, "sellado", "D-CORTE-FINO")
+M.rect(XW["mw"][0], -100, XW["mw"][1], 970, "lana", "D-CORTE-FINO")
+M.rect(XW["mw"][0], 3508, XW["mw"][1], 3700, "lana", "D-CORTE-FINO")
+trasdosado(XW["mont"][0], XW["mont"][1], XW["pyl"][1], -100, 985)
+trasdosado(XW["mont"][0], XW["mont"][1], XW["pyl"][1], 3500, 3600)
+ventana_oeste(0, 1000, 3480)
+techo(0, 4873, XC0 - 55, hc=3500)
+techo(0, XW_INT, 4800, hc=3500)
+cajeado(0, hc=3500)
+# patio sobre el sótano (exterior, sin aislamiento): pendientes + bicapa + geotextil + plots + baldosa
+PAT_S = 3300
+fpp = lambda x: -100 + 25 + abs(x - PAT_S) * 0.015
+xs_p = [XP0 - 400, PAT_S - 60, PAT_S + 60, XW["mono"][0]]
+M.poly([(XP0 - 400, -100)] + [(x, fpp(x)) for x in xs_p] + [(XW["mono"][0], -100)], "ligero", "D-CORTE-FINO")
+mbp = [(x, fpp(x) + 4) for x in xs_p[:-1]] + [(XW["mono"][0] - 3, fpp(XW["mono"][0]) + 4), (XW["mono"][0] - 3, 150)]
+M.memb(mbp, 8)
+M.geo([(x, y + 9) for x, y in mbp[:-1]])
+for xp in range(XP0 - 300, XW["mono"][0] - 60, 600):
+    yb_ = fpp(xp) + 13
+    M.poly([(xp - 75, yb_), (xp + 75, yb_), (xp + 60, yb_ + 12), (xp + 15, yb_ + 12), (xp + 15, -52),
+            (xp + 40, -52), (xp + 40, -40), (xp - 40, -40), (xp - 40, -52), (xp - 15, -52),
+            (xp - 15, yb_ + 12), (xp - 60, yb_ + 12)], "pvc", "D-CORTE-FINO")
+M.rect(XP0 - 390, -40, XW["mono"][0] - 10, -20, "baldosa", "D-CORTE-FINO")
+M.rect(PAT_S - 42, -700, PAT_S - 39, fpp(PAT_S) + 4, "pvc", "D-INSTALACIONES")
+M.rect(PAT_S + 39, -700, PAT_S + 42, fpp(PAT_S) + 4, "pvc", "D-INSTALACIONES")
+M.rect(PAT_S - 160, fpp(PAT_S) - 2, PAT_S - 42, fpp(PAT_S) + 3, "epdm", "D-CORTE-FINO")
+M.rect(PAT_S + 42, fpp(PAT_S) - 2, PAT_S + 160, fpp(PAT_S) + 3, "epdm", "D-CORTE-FINO")
+M.rect(PAT_S - 90, fpp(PAT_S) + 12, PAT_S + 90, fpp(PAT_S) + 20, "acero", "D-CORTE-FINO")
+
+# ============================================================ SÓTANO Y CIMENTACIÓN
+ZT, ZB = -4300, -4900                 # zapata corrida: cara superior / inferior
+WX0, WX1 = 11100, 11400               # muro de sótano HA e=300
+M.rect(WX0, ZT, WX1, -400, "ha", "D-ESTRUCTURA")
+M.rect(10550, ZB, 11950, ZT, "ha", "D-ESTRUCTURA")
+M.rect(10450, ZB - 100, 12050, ZB, "ha_limp", "D-CORTE-FINO")
+M.rect(WX0 + 120, ZT - 2, WX0 + 180, ZT + 30, "epdm", "D-CORTE-FINO")       # junta hidroexpansiva
+# solera del sótano: encachado 150 + lámina PE + solera HA-25 150 fratasada
+M.rect(3200, -4300, WX0, -4150, "grava", "D-CORTE-FINO")
+M.memb([(3200, -4150), (WX0 - 10, -4150)], 1.5)
+M.rect(3200, -4150, WX0 - 10, -4000, "ha_limp", "D-CORTE-FINO")
+M.rect(WX0 - 10, -4150, WX0, -4000, "impacto", "D-CORTE-FINO")           # junta perimetral
+# terreno natural bajo la cimentación
+M.poly([(3200, -4300), (10550, -4300), (10550, ZB), (10450, ZB), (10450, ZB - 100), (12050, ZB - 100),
+        (12050, -5600), (3200, -5600)], "terreno", "D-CORTE-FINO")
+# trasdós del muro (Danosa MUR1): IMPRIDAN 100 + ESTERDAN 30 P ELAST + DANODREN H15 PLUS
+M.memb([(11950, ZT + 4), (WX1 + 4, ZT + 4), (WX1 + 4, 150)], 4)
+M.nodular_v(WX1 + 8, ZT + 10, -80, h=8, p=22, out=1)
+M.line([(WX1 + 18, ZT + 10), (WX1 + 18, -80)], "D-GEOTEXTIL")
+# dren: TUBODAN 160 en lecho de grava filtrante envuelta en DANOFELT PY 200
+M.ring(12200, -4700, 80, 74, "pvc", "D-INSTALACIONES")
+GRF = [(11950, ZB), (12050, ZB), (12050, ZB - 100), (12550, ZB - 100), (12550, -4200), (11950, -4200)]
+M.poly(GRF, "grava_f", "D-CORTE-FINO")
+M.line(GRF + [GRF[0]], "D-GEOTEXTIL")
+# relleno compactado del trasdós y terreno exterior
+M.poly([(WX1 + 25, ZT), (11950, ZT), (11950, -4200), (12550, -4200), (12550, ZB - 100), (13900, ZB - 100),
+        (13900, -330), (WX1 + 75, -330), (WX1 + 75, -620), (WX1 + 25, -620)], "relleno", "D-CORTE-FINO")
+M.poly([(12050, ZB - 100), (13900, ZB - 100), (13900, -5600), (12050, -5600)], "terreno", "D-CORTE-FINO")
+# acera exterior: zahorra 200 + arena 30 + adoquín de hormigón 80 (cota -0,02)
+M.rect(WX1 + 75, -330, 13900, -130, "grava_f", "D-CORTE-FINO")
+M.rect(WX1 + 25, -130, 13900, -100, "mortero", "D-CORTE-FINO")
+for xa in range(int(WX1 + 25), 13900, 200):
+    M.rect(xa, -100, min(xa + 198, 13900), -20, "baldosa", "D-CORTE-FINO")
+# aislamiento perimetral XPS 50 en el arranque (cara exterior del muro, 600)
+M.rect(WX1 + 25, -620, WX1 + 75, -130, "xps", "D-CORTE-FINO")
+# remate de la impermeabilización sobre rasante (+0,15) con zócalo de chapa
+M.rect(XC1 + 2, -100, XC1 + 5, 160, "alu", "D-CORTE-FINO")
+M.rect(XC1 + 5, 140, XC1 + 17, 160, "sellado", "D-CORTE-FINO")
+# colector de pluviales colgado del techo del sótano (PVC Ø160, pte. 1,5 %)
+M.ring(BAJ_X + 350, -820, 80, 76, "pvc", "D-INSTALACIONES")
+M.line([(BAJ_X - BAJ_R, -700), (BAJ_X - BAJ_R, -760), (BAJ_X + 270, -760)], "D-INSTALACIONES")
+M.line([(BAJ_X + BAJ_R, -700), (BAJ_X + BAJ_R, -700), (BAJ_X + 270, -880)], "D-INSTALACIONES")
+# pilar del sótano y aparcamiento: solo líneas de proyección del muro opuesto omitidas
+
+# ============================================================ PARTICIONES INTERIORES (P5–P7 y PB, DWG)
+for n in (0, 5, 6, 7):
+    L = SAT(n)
+    for xa in (6820, 8250):
+        top = (L + 4000 - 400) if n == 0 else (L + 3000 - 400)
+        # tabique Pladur 100 (70-35) MW [15 + 70 + 15]
+        M.rect(xa, L - 90, xa + 15, top, "pyl", "D-CORTE-FINO")
+        M.rect(xa + 15, L - 90, xa + 85, top, "lana", "D-CORTE-FINO")
+        M.rect(xa + 85, L - 90, xa + 100, top, "pyl", "D-CORTE-FINO")
+
+# ============================================================ PASOS DE INSTALACIONES
+M.cut(BAJ_X - 95, -700, BAJ_X + 95, ROOF - 480)                  # patinillo bajante cubierta
+M.cut(BG_X - 50, -700, BG_X + 50, L7 - 480)                      # bajante de galerías (junto al peto)
+M.cut(SUM_R - 58, ROOF - 400, SUM_R + 58, fpr(SUM_R), lines=False)
+M.cut(SUM_T - 48, L7 - 300, SUM_T + 48, fp(SUM_T), lines=False)
+M.cut(PAT_S - 45, -400, PAT_S + 45, fpp(PAT_S), lines=False)
+bajante_patinillo(-700, ROOF - 480, cortafuego_en=[SAT(n) - 100 for n in range(1, 8)])
+bajante_galeria(-700, L7 - 480)
