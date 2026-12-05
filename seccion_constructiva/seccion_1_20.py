@@ -249,6 +249,16 @@ def upn(xw, L, sg):
     R(xw, bot, xw + sg * 65, bot + 10.5, "acero", "A-CORTE-FINO")
 
 
+def plot(xp, yb, yt):
+    """plot regulable: base trapezoidal + vástago + cabeza en T (estilo de clase)"""
+    hb = min(40, (yt - yb) * 0.4)
+    P([(xp - 45, yb), (xp + 45, yb), (xp + 22, yb + hb), (xp - 22, yb + hb)], "aire", "A-CORTE-FINO")
+    R(xp - 12, yb + hb, xp + 12, yt - 8, "aire", "A-CORTE-FINO")
+    P([(xp - 12, yt - 8), (xp + 12, yt - 8), (xp + 22, yt - 4), (xp - 22, yt - 4)], "aire", "A-CORTE-FINO")
+    R(xp - 40, yt - 4, xp + 40, yt, "aire", "A-CORTE-FINO")
+    Lin([(xp, yt), (xp, yt + 25)], "A-CORTE-FINO")
+
+
 def ym(L, x):
     return L - 110 - 0.015 * (x - X_BAL0)
 
@@ -276,9 +286,7 @@ def balcon(L, visera=False):
             R(x0, L - 50, x1, L - 30, "gres", "A-CORTE-FINO")
         for xp in (375, 975, 1580, 1690):
             yb = ym(L, xp)
-            R(xp - 50, yb, xp + 50, yb + 6, "inox", "A-CORTE-FINO")
-            R(xp - 12, yb + 6, xp + 12, L - 57, "aire", "A-CORTE-FINO")
-            R(xp - 45, L - 57, xp + 45, L - 50, "inox", "A-CORTE-FINO")
+            plot(xp, yb, L - 50)
         for k in range(3):
             R(323 + k * 15, L - 50, 330 + k * 15, L - 30, "inox", "A-CORTE-FINO")
     # remate de borde con goterón
@@ -456,9 +464,7 @@ def cubierta():
         x1 = min(x0 + 596, X_CAM1 - 160)
         R(x0, yt - 30, x1, yt, "gres", "A-CORTE-FINO")
         xp = x0 + 5
-        R(xp - 40, y_imp_i + 126, xp + 40, y_imp_i + 132, "inox", "A-CORTE-FINO")
-        R(xp - 12, y_imp_i + 132, xp + 12, yt - 36, "aire", "A-CORTE-FINO")
-        R(xp - 40, yt - 36, xp + 40, yt - 30, "inox", "A-CORTE-FINO")
+        plot(xp, y_imp_i + 126, yt - 30)
     # peto: fábrica LP 115 + aislamiento + fachada ventilada continua
     yr = 22650                     # coronación peto
     R(X_CAM1, sl_top, X_LAD1, yr, "ladrillo")
