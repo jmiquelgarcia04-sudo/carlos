@@ -38,8 +38,9 @@ SOT = -4000                                   # suelo sótano
 # ------------------------------------------------------------------ ejes X
 XP0, XP1 = 2220, 2320          # peto galería (HA e=100)
 # fachada oeste (exterior hacia x menores)
-# CAT-EC F 3.4 adaptada: RE(R1) 15 + LC 115 + RM enfoscado hidrófugo 15 + AT 80 + SP/cámara 10 + YL (Pladur 95 MW)
-XW = dict(mono=(4225, 4240), lp=(4240, 4355), enf=(4355, 4370), mw=(4370, 4450), air=(4450, 4460),
+# CAT-EC F 3.4 (RE LC SP AT YL) + enfoscado hidrófugo intermedio:
+# RE monocapa 15 (R1) | LC 115 (C1) | RM enfoscado hidrófugo 15 | SP cámara 10 sin ventilar | AT MW 80 no hidrófila (B2) | YL Pladur 95 MW
+XW = dict(mono=(4225, 4240), lp=(4240, 4355), enf=(4355, 4370), air=(4370, 4380), mw=(4380, 4460),
           mont=(4460, 4530), pyl=(4530, 4555))
 XW_INT = 4555
 # fachada este
@@ -47,7 +48,7 @@ XE = dict(pyl=(11195, 11220), mont=(11220, 11290), air=(11290, 11300), mw=(11300
           lp=(11380, 11495), mono=(11495, 11510))
 XC0, XC1 = 11250, 11411        # marco corredera Cortizo 4600 HI (160,6)
 XB1 = 13250                    # borde de balcón
-XSL0, XSL1 = 4450, 11300       # losa interior
+XSL0, XSL1 = 4460, 11300       # losa interior
 BAJ_X = 4700                   # eje bajante pluviales cubierta (patinillo)
 BAJ_R = 55                     # Ø110
 BG_X = 2390                    # eje bajante de galerías / terraza (Ø90)
@@ -147,9 +148,9 @@ def vidrio(xc, y0, y1, comp=(6, 16, 4)):
 def fachada_oeste(n, ventana=True, last=False):
     """paño de fachada a galería de la planta n (desde forjado n hasta forjado n+1).
     Composición (ext -> int), CAT-EC F 3.4 adaptada, GI 4 (R1 + B2 + C1):
-      monocapa 15 (R1) | LP 1/2 pie 115 (C1) | enfoscado hidrófugo 15 (N2) |
-      lana mineral hidrofugada 80 no hidrófila (B2, alineada con el Isokorb X80) |
-      cámara 10 sin ventilar | trasdosado autoportante Pladur 95 (70-35) MW
+      monocapa 15 (R1) | LP 1/2 pie 115 (C1) | enfoscado hidrófugo 15 |
+      cámara 10 sin ventilar + lana mineral 80 no hidrófila en la cara interior de la hoja principal (B2,
+      alineada con el Isokorb X80) | trasdosado autoportante Pladur 95 (70-35) MW
     last=True: la hoja exterior y el aislamiento suben pasantes hasta la coronación del peto"""
     L = SAT(n)
     Ln = L + 3000 if n > 0 else 4000
@@ -584,8 +585,8 @@ for xw, s in ((xin0, 1), (xin1, -1)):
     M.rect(xw if s > 0 else xw - 8, y, xw + 8 if s > 0 else xw, y + 30, "alu", "D-CORTE-FINO")
     M.rect(xw if s > 0 else xw - 12, y + 30, xw + 12 if s > 0 else xw, y + 42, "sellado", "D-CORTE-FINO")
 # sumidero: cazoleta DANOSA de EPDM soldada a la banda de adherencia + paragravillas
-M.rect(SUM_R - 55, ROOF - 520, SUM_R - 52, fpr(SUM_R) + 4, "pvc", "D-CORTE-FINO")
-M.rect(SUM_R + 52, ROOF - 520, SUM_R + 55, fpr(SUM_R) + 4, "pvc", "D-CORTE-FINO")
+M.rect(SUM_R - 55, ROOF - 470, SUM_R - 52, fpr(SUM_R) + 4, "pvc", "D-CORTE-FINO")
+M.rect(SUM_R + 52, ROOF - 470, SUM_R + 55, fpr(SUM_R) + 4, "pvc", "D-CORTE-FINO")
 M.rect(SUM_R - 200, fpr(SUM_R) - 2, SUM_R - 55, fpr(SUM_R) + 4, "epdm", "D-CORTE-FINO")
 M.rect(SUM_R + 55, fpr(SUM_R) - 2, SUM_R + 200, fpr(SUM_R) + 4, "epdm", "D-CORTE-FINO")
 pg0, pg1 = fpr(SUM_R) + 8, fpr(SUM_R) + 250
