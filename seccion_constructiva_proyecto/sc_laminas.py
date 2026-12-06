@@ -211,7 +211,7 @@ def sc00():
         (9900, L7_ + 2508, "FALSO TECHO PLADUR T-45 + LANA MINERAL 40"),
         (11340, RT - 100, "ISOKORB T TIPO K EN EL VUELO DE CUBIERTA"),
         (13335, L7_ + 1700, "PIEL MÓVIL: CELOSÍA CORREDERA DE LAMAS DE CEDRO"),
-        (11371, L7_ + 1300, "CORREDERA ELEVABLE CORTIZO 4600 HI · 4+4/16 Ar/6 BE"),
+        (11371, L7_ + 1300, "CORREDERA ELEVABLE CORTIZO 4600 HI · 4+4 ACÚSTICO/16 Ar/6 BE"),
         (13240, L7_ + 1008, "PASAMANOS DE MADERA A +1,10 m"),
         (12950, L7_ - 20, "CANAL DE BORDE INOX CON REJILLA (PUNTO BAJO)"),
         (12300, L7_ - 230, "LOSA DE BALCÓN HA e=20 cm · PTE. 1,5 % HACIA EL BORDE"),
@@ -246,7 +246,7 @@ def sc00():
         (2600, -250, "LOSA HA e=30 cm (TECHO DE SÓTANO)"),
     ], "L", 20, ymin=yc0, ymax=yc1)
     S.label(V["CE"], [
-        (11371, 900, "CORREDERA CORTIZO 4600 HI (LOCAL PB)"),
+        (11371, 900, "CORREDERA CORTIZO 4600 HI (OFICINAS PB)"),
         (11419, 150, "REMATE DE LA LÁMINA +15 cm: ZÓCALO DE CHAPA"),
         (12600, -60, "ADOQUÍN + ARENA + ZAHORRA (ACERA -0,02)"),
         (11450, -450, "XPS 50 PERIMETRAL EN EL ARRANQUE"),
@@ -280,7 +280,7 @@ def sc00():
     S.tag(V["AW"], 2950, L7_ + 1900, "TERRAZA COMUNITARIA")
     S.tag(V["AE"], 12350, L7_ + 1900, "BALCÓN")
     S.tag(V["CW"], 3000, 700, "PATIO")
-    S.tag(V["CW"], 5500, 700, "LOCAL PB")
+    S.tag(V["CW"], 5500, 700, "OFICINAS PB")
     S.tag(V["CE"], 12800, 700, "ACERA")
     S.tag(V["DW"], 5500, -3850, "SÓTANO · GARAJE")
     S.flecha(V["AW"], 3450, TER + 70, 180, "PTE. 1,5 %", L=12)
@@ -312,7 +312,7 @@ def detalles_l02(S):
     cab(xl, xr, 282, "A · ALFÉIZAR DE VENTANA (FACHADA OESTE)", "E 1/5")
     V = S.view((4140, sill - 110, 4440, sill + 130), 1062, 228, k=4.0)
     S.label(V, [
-        (4330, sill + 115, "VIDRIO 4/16 Ar/4 BAJO EMISIVO"),
+        (4330, sill + 115, "VIDRIO 4/16 Ar/6 BAJO EMISIVO"),
         (4300, sill + 85, "HOJA COR-70 RPT"),
         (4300, sill + 25, "CERCO COR-70 RPT"),
         (4277, sill - 27, "SELLADO SOBRE FONDO DE JUNTA"),
@@ -420,8 +420,8 @@ def panel_constructivo(S):
     S.text(x0, y, "HUECOS", 2.4)
     y -= 3.0
     S.line([(x0, y), (x0 + 138, y)], "D-MARCO")
-    for a, c in (("CORREDERA CORTIZO 4600 HI · 4+4/16 Ar/6 BE (ESTE)", "Uw ≈ 1,1–1,3"),
-                 ("OSCILOBATIENTE CORTIZO COR-70 · 4/16 Ar/4 BE (OESTE)", "Uw ≈ 1,5")):
+    for a, c in (("CORREDERA CORTIZO 4600 HI · 4+4 AC./16 Ar/6 BE (ESTE)", "Uw ≈ 1,1–1,3"),
+                 ("OSCILOBATIENTE CORTIZO COR-70 · 4/16 Ar/6 BE (OESTE)", "Uw ≈ 1,5")):
         S.text(x0 + 1.5, y - 3.3, a, 1.5); S.text(x0 + 136.5, y - 3.3, c, 1.5, "RIGHT")
         y -= 4.6
         S.line([(x0, y), (x0 + 138, y)], "D-MARCO-FINO")
@@ -474,11 +474,11 @@ def panel_constructivo(S):
             "ZAPATA CORRIDA HA-30 · SOLERA HA-25 15 cm SOBRE ENCACHADO"]),
         ("PROTECCIÓN FRENTE AL RUIDO · DB-HR (VER LÁMINA 3)", [
             "FACHADA CAT-EC F 3.4: m = 157 kg/m², RA = 60 dBA (HOJA LP + TRASDOSADO)",
-            "HUECOS CORTIZO 4600 HI 4/16/4: Rw = 43 dB · SELLADO PERIMETRAL DEL PREMARCO",
+            "HUECOS: ESTE 4600 HI VIDRIO ACÚSTICO Rw 43 dB · OESTE COR-70 4/16/6 RA,tr 30",
             "FORJADO: LOSA HA 30 cm (750 kg/m²) + IMPACTODAN 10 + MORTERO 75",
             "  → SUELO FLOTANTE DESOLIDARIZADO: BANDA PERIMETRAL EN EL ARRANQUE",
             "TRASDOSADO Y TECHO PLADUR CON MW: MEJORA ΔRA Y CORTA FLANCOS",
-            "FACHADA: D2m,nT,Atr ≥ 32 dBA (Ld 65 SUPUESTO) → ≈ 43 dBA · CUMPLE"]),
+            "FACHADAS: D2m,nT,Atr ≥ 37 (Ld 70 SUPUESTO, AVDA. ILUSTRACIÓN) → ≈ 40 · CUMPLE"]),
         ("FUENTES", [
             "DANOSA EXT1 / MUR1 · PLADUR 95 (70-35) MW, T-45 · SCHÖCK ISOKORB T K",
             "CORTIZO 4600 HI / COR-70 · RENSON LOGGIA · CTE DB-HE, HS 1, HS 5 · CAT-EC",
@@ -596,7 +596,7 @@ def sc02():
         (4330, ROOF - 250, "LLAVES DE ATADO DE ACERO INOXIDABLE DE LA HOJA PRINCIPAL AL CANTO DEL FORJADO"),
         (4300, head7 + 150, "DINTEL: PIEZA CERÁMICA EN U RELLENA DE HA + 2 BARRAS 10 mm (ENTREGA ≥ 15 cm)"),
         (4255, head7 + 22, "INTRADÓS DE MONOCAPA CON MALLA Y GOTERÓN + SELLADO AL PREMARCO"),
-        (4315, L6 + 1700, "VENTANA OSCILOBATIENTE ALUMINIO RPT CORTIZO COR-70 EN LA HOJA PRINCIPAL (MOCHETA 4 cm) · 4/16 Ar/4 BE"),
+        (4315, L6 + 1700, "VENTANA OSCILOBATIENTE ALUMINIO RPT CORTIZO COR-70 EN LA HOJA PRINCIPAL (MOCHETA 4 cm) · 4/16 Ar/6 BE"),
         (4220, sill7 - 45, "VIERTEAGUAS DE PIEDRA ARTIFICIAL PTE. 11º CON GOTERÓN, SOBRE LÁMINA IMPERMEABLE"),
         (4236, SUBS_TOP + 236, "REMONTE DE LA LÁMINA ANTIRRAÍCES 20 cm SOBRE SUSTRATO + PERFIL DANOSA + SELLADO"),
         (3850, SUBS_TOP + 230, "VEGETACIÓN ARBUSTIVA / TAPIZANTE DE BAJO CONSUMO HÍDRICO"),
@@ -685,7 +685,7 @@ def sc02():
 # =========================================================== SC-03 · ARRANQUES
 def sc03():
     S = Sheet(4, "SC-03", "ARRANQUES · PATIO SOBRE SÓTANO, MURO DE SÓTANO Y CIMENTACIÓN",
-              "PLANTA BAJA ±0,00 SOBRE GARAJE (LOCAL NO HABITABLE) · PATIO EXTERIOR SOBRE SÓTANO · MURO DE SÓTANO CON IMPERMEABILIZACIÓN Y DRENAJE DANOSA MUR1",
+              "PLANTA BAJA ±0,00 SOBRE GARAJE (ESPACIO NO HABITABLE A EFECTOS DEL DB-HE) · PATIO EXTERIOR SOBRE SÓTANO · MURO DE SÓTANO CON IMPERMEABILIZACIÓN Y DRENAJE DANOSA MUR1",
               "E 1/20")
     mid = SW / 2
     S.line([(mid, 34), (mid, SH - 48)], "D-MARCO-FINO")
@@ -789,7 +789,7 @@ def sc03():
     S.nivel(V2, 10150, 0, "±0,00 PB", "R", 14)
     S.nivel(V2, 13700, -20, "-0,02", "L", 10)
     S.nivel(V3, 10150, -4000, "-4,00 SÓTANO", "R", 18)
-    S.tag(V2, 10600, 1800, "LOCAL · PB")
+    S.tag(V2, 10600, 1800, "OFICINAS · PB")
     S.tag(V2, 12800, 1800, "ACERA")
     S.tag(V2, 10450, -900, "GARAJE")
     S.nota("COTAS EN METROS. EL TRAMO INTERMEDIO DEL MURO SE INTERRUMPE (CONTINUIDAD IDÉNTICA). EL FORJADO DE PB SOBRE EL GARAJE SE AÍSLA POR SU CARA INFERIOR.")
@@ -865,7 +865,7 @@ def sc04():
             ["CORTIZO 4600 HI · BALCÓN CON PTE. HACIA EL BORDE (CANAL EN EL PUNTO BAJO) · ISOKORB T TIPO K EN EL PLANO DEL AISLAMIENTO"], "E 1/10")
     V = S.view((10900, L - 420, 12100, L + 320), 150, 110, k=K)
     it = [
-        (11371, L + 250, "HOJA CORREDERA + VIDRIO 4+4/16/6"),
+        (11371, L + 250, "HOJA CORREDERA + VIDRIO 4+4 ACÚSTICO/16/6"),
         (11330, L - 36, "CERCO INFERIOR (CARRIL ELEVABLE)"),
         (11330, L - 66, "PREMARCO DE ALUMINIO"),
         (11330, L - 85, "RECRECIDO DE NIVELACIÓN"),
@@ -1103,8 +1103,8 @@ def sc05():
     # huecos
     S.text(x0, y, "HUECOS", 2.4)
     y -= 3.0
-    hx = [("CORREDERA ELEVABLE CORTIZO 4600 HI (ESTE)", "VIDRIO 4+4/16 Ar/6 BE", "Uw ≈ 1,1–1,3 (FICHA: DESDE 0,9)"),
-          ("OSCILOBATIENTE CORTIZO COR-70 RPT (OESTE)", "VIDRIO 4/16 Ar/4 BE", "Uw ≈ 1,5 (EN ISO 10077, ESTIMADO)")]
+    hx = [("CORREDERA ELEVABLE CORTIZO 4600 HI (ESTE)", "VIDRIO 4+4 ACÚSTICO/16 Ar/6 BE", "Uw ≈ 1,1–1,3 (FICHA: DESDE 0,9)"),
+          ("OSCILOBATIENTE CORTIZO COR-70 RPT (OESTE)", "VIDRIO 4/16 Ar/6 BE", "Uw ≈ 1,5 (EN ISO 10077, ESTIMADO)")]
     S.line([(x0, y), (x0 + 138, y)], "D-MARCO")
     for a, b, cc in hx:
         S.text(x0 + 1.5, y - 3.3, a, 1.55); S.text(x0 + 76, y - 3.3, b, 1.55); S.text(x0 + 136.5, y - 3.3, cc, 1.55, "RIGHT")
@@ -1238,7 +1238,7 @@ def sc06():
         (4250, head + 22, "INTRADÓS MONOCAPA CON MALLA Y GOTERÓN"),
         (4277, head - 4, "SELLADO EXTERIOR SOBRE FONDO DE JUNTA"),
         (4300, head - 30, "CERCO CORTIZO COR-70 RPT"),
-        (4330, head - 140, "VIDRIO 4/16 Ar/4 BAJO EMISIVO"),
+        (4330, head - 140, "VIDRIO 4/16 Ar/6 BAJO EMISIVO"),
     ], "L", x0 + 2, ymin=340, ymax=520, gap=3.4)
     S.label(V, [
         (4420, 21800, "ISOKORB T TIPO K X80"),
@@ -1257,7 +1257,7 @@ def sc06():
             ["VIERTEAGUAS PTE. 11º (≥ 10º) CON GOTERÓN SOBRE LÁMINA · CERCO EN LA LÍNEA DEL PREMARCO"], "E 1/5")
     V = S.view((4120, sill - 140, 4640, sill + 180), x0 + 82, 420, k=K)
     S.label(V, [
-        (4330, sill + 150, "VIDRIO 4/16 Ar/4 BE"),
+        (4330, sill + 150, "VIDRIO 4/16 Ar/6 BE"),
         (4300, sill + 90, "HOJA OSCILOBATIENTE COR-70"),
         (4300, sill + 25, "CERCO CON RPT DE POLIAMIDA"),
         (4277, sill - 27, "SELLADO EXTERIOR"),
@@ -1321,7 +1321,7 @@ def sc06():
         (JX + 15, 4330, "PREMARCO RELLENO DE XPS"),
         (JX + 57, 4300, "CERCO COR-70 RPT"),
         (JX + 120, 4290, "HOJA OSCILOBATIENTE"),
-        (1200, 4323, "VIDRIO 4/16 Ar/4 BE"),
+        (1200, 4323, "VIDRIO 4/16 Ar/6 BE"),
         (JX + 5, 4470, "RETORNO PLADUR 15 + GUARDAVIVOS"),
         (600, 4420, "AISLAMIENTO CONTINUO (SIN PUENTE TÉRMICO)"),
     ], "R", S.ox + mm(545), h=mm(H_TXT), gap=mm(3.6), ymin=S.oy + mm(40), ymax=S.oy + mm(280))
@@ -1367,7 +1367,7 @@ HR_K = 1000.0 / 21.66 / 300.0   # mm de papel por px de las plantas (A2 1/200 ->
 HR_COL = [("P", "RECINTO PROTEGIDO", "DORMITORIOS, ESTARES, COMEDORES Y COCINAS ABIERTAS AL ESTAR"),
           ("H", "RECINTO HABITABLE", "BAÑOS, ASEOS, COCINAS CERRADAS"),
           ("C", "ZONA COMÚN (RECINTO HABITABLE)", "ESCALERAS, VESTÍBULOS, COMEDOR, SALA Y GIMNASIO COMUNITARIOS"),
-          ("A", "RECINTO DE ACTIVIDAD", "LOCALES DE PB, SALA POLIVALENTE Y GARAJE"),
+          ("A", "RECINTO DE ACTIVIDAD", "OFICINAS DE PB, SALA POLIVALENTE Y GARAJE"),
           ("I", "RECINTO DE INSTALACIONES", "CUARTOS TÉCNICOS (VER NOTA)"),
           ("N", "RECINTO NO HABITABLE", "TRASTEROS, CÁMARAS, PATINILLOS")]
 
@@ -1466,7 +1466,7 @@ def sc_hr():
     o = org["04"]
     for px, py, c, dx, dy in [(140, 557, "S1", -9, 6), (218, 700, "S2", 8, 4), (180, 690, "T1", 0, 0),
                               (68, 640, "F1", -10, 0), (553, 700, "F1", 10, 0), (553, 760, "H1", 10, -4),
-                              (450, 1210, "S1", 0, 0), (300, 430, "R1", 0, 0)]:
+                              (450, 1210, "S1", 0, 0), (300, 430, "R1", 0, 0), (405, 640, "H2", -8, 0)]:
         hr_tag(S, o, px, py, c, dx, dy)
     o = org["02"]
     hr_tag(S, o, 1520 - 1080, 1050 - 300 + 40, "R2")
@@ -1487,15 +1487,17 @@ def sc_hr():
     y -= 12
     S.text(xr, y, "CRITERIOS", 2.2)
     y -= 5
-    for l_ in ["· CADA VIVIENDA ES UNA UNIDAD DE USO. LOS LOCALES DE PB, LA",
-               "  SALA POLIVALENTE Y EL GARAJE SON RECINTOS DE ACTIVIDAD.",
-               "· LAS GALERÍAS DE ACCESO SON ABIERTAS: LA PARED VIVIENDA-",
-               "  GALERÍA ES FACHADA A ZONA COMÚN (PUERTA + MURO).",
+    for l_ in ["· VIVIENDA SOCIAL: CADA VIVIENDA ES UNA UNIDAD DE USO. LAS OFICINAS",
+               "  DE PB (OTRO USO), LA SALA POLIVALENTE Y EL GARAJE DE RESIDENTES",
+               "  SON RECINTOS DE ACTIVIDAD (CRITERIO DEL LADO DE LA SEGURIDAD).",
+               "· PB ABIERTA AL RECORRIDO PÚBLICO: EL FORJADO DE P1 SOBRE EL",
+               "  PASAJE ES SUELO EN CONTACTO CON EL AIRE EXTERIOR (D2m,nT,Atr).",
+               "· GALERÍAS DE ACCESO ABIERTAS = ESPACIO EXTERIOR: LA PARED",
+               "  VIVIENDA-GALERÍA ES FACHADA (F1) CON PUERTA DE ENTRADA.",
                "· COMEDOR, SALA COMÚN Y GIMNASIO: ZONA COMÚN HABITABLE",
                "  (GIMNASIO EN P5: SE AÍSLA COMO ACTIVIDAD, R2 BAJO P6).",
                "· INSTALACIONES: EL PROYECTO NO GRAFÍA CUARTOS TÉCNICOS;",
-               "  SE PREVÉN EN SÓTANO JUNTO AL NÚCLEO, CON DnT,A ≥ 55 dBA",
-               "  A RECINTOS PROTEGIDOS (AQUÍ NINGUNO COLINDANTE).",
+               "  SE PREVÉN EN SÓTANO JUNTO AL NÚCLEO (DnT,A ≥ 55 dBA).",
                "· ASCENSOR SIN CUARTO DE MÁQUINAS: HUECO DE HA, MÁQUINA",
                "  SOBRE APOYOS ELÁSTICOS; NO COLINDA CON DORMITORIOS."]:
         S.text(xr, y, l_, 1.35)
@@ -1503,8 +1505,9 @@ def sc_hr():
     y -= 4
     S.text(xr, y, "CÓDIGOS DE ELEMENTOS (PLANTA SEGUNDA)", 2.2)
     y -= 5
-    for c, d in [("F1", "FACHADA CAT-EC F 3.4"), ("H1", "HUECO CORTIZO 4600 HI"),
-                 ("S1", "SEPARACIÓN ENTRE VIVIENDAS"), ("S2", "SEPARACIÓN VIVIENDA-ZONA COMÚN"),
+    for c, d in [("F1", "FACHADA CAT-EC F 3.4"), ("H1", "HUECO EXTERIOR CORTIZO 4600 HI"),
+                 ("H2", "HUECO A GALERÍA CORTIZO COR-70"),
+                 ("S1", "SEPARACIÓN ENTRE VIVIENDAS"), ("S2", "FACHADA A GALERÍA + PUERTA"),
                  ("T1", "TABIQUERÍA INTERIOR"), ("R1", "FORJADO ENTRE VIVIENDAS"),
                  ("R2", "FORJADO SOBRE ACTIVIDAD")]:
         S.text(xr, y, c, 1.6)
@@ -1517,19 +1520,22 @@ def sc_hr():
     rows = [
         ["F1", ["MONOCAPA 15 + LP 115 + ENFOSCADO 15 + CÁMARA 10 + MW 80 + PLADUR 95 (70-35) MW",
                 "CAT-EC F 3.4 (RE LC SP AT YL) · m = 157 kg/m²"], "RA = 60 dBA", "CAT-EC"],
-        ["H1", ["CORTIZO 4600 HI CORREDERA ELEVABLE, VIDRIO 4/16/4",
-                "PREMARCO AISLADO Y SELLADO PERIMETRAL CONTINUO"], "Rw = 43 dB", "FICHA CORTIZO"],
+        ["H1", ["EXTERIOR: CORTIZO 4600 HI CORREDERA ELEVABLE, VIDRIO 4+4 ACÚSTICO/16 Ar/6 BE",
+                "(CONFIG. DE ENSAYO). CON VIDRIO ESTÁNDAR CAT-EC: RA,tr 27 − 3 (TAMAÑO) = 24 → NO CUMPLE"],
+         ["Rw = 43 dB", "RA,tr ≈ 36 (**)"], "FICHA CORTIZO"],
+        ["H2", ["A GALERÍA: CORTIZO COR-70 OSCILOBATIENTE RPT, VIDRIO 4/16 Ar/6 BE,",
+                "DOS JUNTAS DE ESTANQUIDAD, CLASE DE AIRE ≥ 3 · VENTANA ≤ 2,7 m²"], "RA,tr = 30 dBA", "CAT-EC 4.3.2"],
         ["S1", ["PLADUR 146 (48-35 + e + 48-35) 2MW · 4 x 12,5 · DOBLE ESTRUCTURA",
                 "ARRIOSTRADA SOLO EN EL CANTO · BANDA ELÁSTICA EN SUELO Y TECHO"], "RA = 62,8 dBA", "PLADUR · P. 08"],
-        ["S2", ["SOLUCIÓN S1 HACIA LA GALERÍA + PUERTA DE ENTRADA ACÚSTICA",
-                "CON BURLETE PERIMETRAL Y CIERRE AUTOMÁTICO INFERIOR"], ["RA = 62,8 dBA", "PUERTA RA ≥ 30"], "PLADUR"],
+        ["S2", ["FACHADA F1 HACIA LA GALERÍA ABIERTA (ESPACIO EXTERIOR) + PUERTA DE",
+                "ENTRADA ACÚSTICA CON BURLETE PERIMETRAL Y CIERRE AUTOMÁTICO INFERIOR"], ["RA = 60 dBA", "PUERTA RA ≥ 30"], "CAT-EC"],
         ["T1", ["PLADUR 100 (70-35) MW · 1 x 15 + 70 + 1 x 15 · ENTRE ESTANCIAS (COMO EN LA SECCIÓN)"],
          "RA = 46,9 dBA", "PLADUR · TAB. M"],
         ["R1", ["LOSA HA 30 cm (≈ 750 kg/m²) + IMPACTODAN 10 + MORTERO 75 + GRES",
                 "+ TECHO PLADUR T-45 1 x 12,5 + PL75 MW (FORJADO BASE 500 kg/m²)"],
          ["RA ≥ 66 dBA", "Ln,w ≤ 70 − ΔLw"], "PLADUR · DANOSA"],
-        ["R2", ["R1 CON TECHO PLADUR T-45 2 x 12,5 + PL75 MW BAJO VIVIENDAS",
-                "COLINDANTES CON LOCALES, GARAJE (FORJADO PB) Y GIMNASIO P5"], ["RA ≥ 71 dBA", "Ln,w ≤ 70 − ΔLw"], "PLADUR"],
+        ["R2", ["R1 CON TECHO PLADUR T-45 2 x 12,5 + PL75 MW: FORJADO DE P1 SOBRE LAS",
+                "OFICINAS Y EL PASAJE PÚBLICO DE PB, Y FORJADO DE P6 SOBRE EL GIMNASIO"], ["RA ≥ 71 dBA", "Ln,w ≤ 70 − ΔLw"], "PLADUR"],
     ]
     yy = hr_table(S, xS, yS - 4, cols, rows, ["", "COMPOSICIÓN", "AISLAMIENTO", "FUENTE"], rh=5.6, hs=1.9)
     S.text(xS, yy - 5, "RA: ÍNDICE GLOBAL DE REDUCCIÓN ACÚSTICA EN LABORATORIO (dBA). Ln,w DEL CONJUNTO FORJADO + TECHO SEGÚN GUÍA PLADUR;", 1.7)
@@ -1543,12 +1549,14 @@ def sc_hr():
     rows = [
         ["PROTEGIDO ↔ OTRA VIVIENDA (MISMA PLANTA)", "DnT,A ≥ 50 dBA", "NO EXIGIDO", "S1", "RA 62,8 dBA (> 50 + MARGEN FLANCOS)", "", "", "CUMPLE"],
         ["PROTEGIDO ↔ VIVIENDA SUPERIOR / INFERIOR", "DnT,A ≥ 50 dBA", "L'nT,w ≤ 65 dB", "R1", "RA ≥ 66 dBA · SUELO FLOTANTE", "", "", "CUMPLE"],
-        ["PROTEGIDO ↔ ZONA COMÚN (GALERÍA, ESCALERA)", "DnT,A ≥ 50 dBA (*)", "L'nT,w ≤ 65 dB", "S2", "PUERTA RA ≥ 30 · MURO RA ≥ 50", "", "", "CUMPLE"],
-        ["PROTEGIDO ↔ ACTIVIDAD (LOCALES, GARAJE, GIMNASIO)", "DnT,A ≥ 55 dBA", "L'nT,w ≤ 60 dB", "R2", "RA ≥ 71 dBA · SUELO FLOTANTE", "", "", "CUMPLE"],
+        ["PROTEGIDO ↔ ZONA COMÚN CERRADA (ESCALERA, SALAS)", "DnT,A ≥ 50 dBA (*)", "L'nT,w ≤ 65 dB", "S1", "PUERTA RA ≥ 30 · MURO RA 62,8 ≥ 50", "", "", "CUMPLE"],
+        ["PROTEGIDO ↔ ACTIVIDAD (OFICINAS PB, GIMNASIO P5)", "DnT,A ≥ 55 dBA", "L'nT,w ≤ 60 dB", "R2", "RA ≥ 71 dBA · SUELO FLOTANTE", "", "", "CUMPLE"],
         ["PROTEGIDO ↔ INSTALACIONES", "DnT,A ≥ 55 dBA", "L'nT,w ≤ 60 dB", "-", "SIN COLINDANCIA (NOTA)", "", "", "-"],
-        ["HABITABLE ↔ OTRA VIVIENDA / ZONA COMÚN", "DnT,A ≥ 45 dBA (*)", "NO EXIGIDO", "S1 / S2", "PUERTA RA ≥ 20 · MURO RA ≥ 50", "", "", "CUMPLE"],
+        ["HABITABLE ↔ OTRA VIVIENDA / ZONA COMÚN", "DnT,A ≥ 45 dBA (*)", "NO EXIGIDO", "S1", "PUERTA RA ≥ 20 · MURO RA ≥ 50", "", "", "CUMPLE"],
         ["TABIQUERÍA DE LA MISMA VIVIENDA", "RA ≥ 33 dBA", "NO EXIGIDO", "T1", "RA 46,9 dBA", "", "", "CUMPLE"],
-        ["FACHADA · RUIDO EXTERIOR (Ld SUPUESTO 65 dBA)", "D2m,nT,Atr ≥ 32 / 30", "NO EXIGIDO", "F1 + H1", "≈ 43 dBA (40 % HUECO, ESTIMADO)", "", "", "CUMPLE"],
+        ["FACHADA EXTERIOR (Ld 70 SUPUESTO)", "D2m,nT,Atr ≥ 37 / 32", "NO EXIGIDO", "F1 + H1", "≈ 40 dBA (60 % HUECO) (**)", "", "", "CUMPLE"],
+        ["FACHADA A LA GALERÍA ABIERTA", "D2m,nT,Atr ≥ 37 / 32", "NO EXIGIDO", "S2 + H2", "≈ 40 dBA (16 % HUECO) (**)", "", "", "CUMPLE"],
+        ["SUELO DE P1 SOBRE EL PASAJE PÚBLICO DE PB", "D2m,nT,Atr ≥ 37", "NO EXIGIDO", "R2", "RA ≥ 71 dBA (SIN HUECOS)", "", "", "CUMPLE"],
         ["ZONAS COMUNES CERRADAS (COMEDOR, SALA, GIMNASIO)", "A ≥ 0,2 m²/m³", "NO EXIGIDO", "TECHO", "PLADUR FONOABSORBENTE PERFORADO", "", "", "CUMPLE"],
     ]
     rows = [[r[0], r[1], r[2], r[3], r[4], r[7]] for r in rows]
@@ -1558,19 +1566,19 @@ def sc_hr():
              rh=5.0, hs=1.8)
     xn = 14 + sum(cols) + 10
     for i, l_ in enumerate([
-            "(*) CON PUERTA O VENTANA: SE EXIGE RA ≥ 30 dBA A LA PUERTA",
-            "    Y RA ≥ 50 dBA AL MURO (PROTEGIDO); RA ≥ 20 Y ≥ 50 (HABITABLE).",
-            "Ld: ÍNDICE DE RUIDO DÍA. NO SE DISPONE DEL MAPA DE RUIDO; SE",
-            "    ADOPTA 65 dBA (VÍA URBANA PRINCIPAL PRÓXIMA) DEL LADO DE LA",
-            "    SEGURIDAD · TABLA 2.1: DORMITORIOS 32 dBA, ESTANCIAS 30 dBA.",
-            "FACHADA: R COMPUESTO = −10 log(0,6·10^-6,0 + 0,4·10^-3,9) ≈ 43 dBA",
-            "    (CIEGO RA 60, HUECO Rw+Ctr ≈ 39); D2m,nT,Atr ≈ R ≥ 32 · CUMPLE.",
-            "ENCUENTROS: TABIQUES Y SEPARADORES SOBRE BANDA ELÁSTICA, SIN",
-            "    CONTINUIDAD DEL SUELO FLOTANTE ENTRE VIVIENDAS; CAJAS DE",
-            "    MECANISMOS NO ENFRENTADAS; PASOS DE INSTALACIONES SELLADOS."]):
+            "(*) CON PUERTA: RA ≥ 30 dBA PUERTA Y ≥ 50 MURO (PROTEGIDO); ≥ 20 / ≥ 50 (HABITABLE).",
+            "Ld (RUIDO DÍA): PARCELA JUNTO AL PTS, EN LA AVDA. DE LA ILUSTRACIÓN (VÍA",
+            "    PRINCIPAL). SIN DATO DEL MAPA DE RUIDO POR CALLE SE ADOPTA 70 dBA PARA",
+            "    TODAS LAS FACHADAS → TABLA 2.1: DORMITORIOS 37, ESTANCIAS 32 dBA.",
+            "(**) R'A,tr = −10 log Σ (Si/S)·10^(−Ri/10) ; D2m,nT,Atr = R'A,tr + 10 log(V / 3S)",
+            "    EXTERIOR: CIEGO RA,tr ≈ 55 (40 %), HUECO 36 (60 %) → 38,2 + 1,8 = 40 ≥ 37",
+            "    GALERÍA: CIEGO 55 (84 %), HUECO 30 (16 %) → 37,9 + 1,8 = 39,7 ≥ 37",
+            "    (ESTANCIA TIPO V ≈ 45 m³, S ≈ 10 m²; HUECO 4600 HI: Rw + Ctr − 3 POR TAMAÑO)",
+            "ENCUENTROS: TABIQUES SOBRE BANDA ELÁSTICA, SUELO FLOTANTE INTERRUMPIDO",
+            "    ENTRE VIVIENDAS, CAJAS NO ENFRENTADAS, PASOS DE INSTALACIONES SELLADOS."]):
         S.text(xn, yE - 7 - i * 4.4, l_, 1.75)
     S.nota("PLANTAS DEL PROYECTO (LÁMINAS 01-09, E 1/200) REDUCIDAS A E 1/300 Y COLOREADAS POR TIPO DE RECINTO. "
-           "VALORES DE AISLAMIENTO DE LAS FICHAS DE PLADUR, CORTIZO, DANOSA Y DEL CAT-EC. Ld A CONFIRMAR EN EL MAPA DE RUIDO DE GRANADA.")
+           "VALORES DE PLADUR, CORTIZO, DANOSA Y CAT-EC. Ld 70 dBA A CONFIRMAR EN EL MAPA ESTRATÉGICO DE RUIDO DE GRANADA.")
     S.scalebar(SW - 150, 13.0, 300, 20, 5)
     return S
 
