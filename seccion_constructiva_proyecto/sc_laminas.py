@@ -178,7 +178,8 @@ def sc00():
     ya0, ya1 = V["A"]
     S.label(V["AW"], [
         (4300, PT + 15, "ALBARDILLA DE ALUMINIO PLEGADO CON GOTERÓN SOBRE XPS"),
-        (4300, ROOF + 250, "HOJA PRINCIPAL LADRILLO PERFORADO 11,5 cm PASANTE HASTA CORONACIÓN"),
+        (4400, 25298, "REBOSADERO PVC Ø75, PTE. 3 %, VUELO 6 cm (DB-HS 1)"),
+        (4300, ROOF + 120, "HOJA PRINCIPAL LADRILLO PERFORADO 11,5 cm PASANTE HASTA CORONACIÓN"),
         (4330, ROOF - 250, "LLAVES DE ATADO INOX DE LA HOJA PRINCIPAL A LA LOSA"),
         (4300, L7_ + 2200, "PAÑO CIEGO · HOJA PRINCIPAL LADRILLO PERFORADO 11,5 (C1)"),
         (4362, L7_ + 2000, "ENFOSCADO HIDRÓFUGO 15 mm (CARA INTERIOR DE LA LP)"),
@@ -205,6 +206,7 @@ def sc00():
         (9900, fpr(9900) + 62, "XPS DANOPREN TR e=100 mm (CUBIERTA INVERTIDA)"),
         (9900, fpr(9900) + 4, "BICAPA GLASDAN 40 P + ESTERDAN PLUS 50/GP VERDE JARDÍN"),
         (9900, (RT + fpr(9900)) / 2, "HORMIGÓN ALIGERADO DE PENDIENTES 1,5 %"),
+        (13085, fpr(13085) + 15, "CHAFLÁN 45º 5 cm + JUNTA PERIMETRAL EPS 12 mm"),
         (9900, ROOF - 250, "LOSA MACIZA HA-30 e=30 cm"),
         (9900, L7_ + 2508, "FALSO TECHO PLADUR T-45 + LANA MINERAL 40"),
         (11340, RT - 100, "ISOKORB T TIPO K EN EL VUELO DE CUBIERTA"),
@@ -236,8 +238,8 @@ def sc00():
     S.label(V["CW"], [
         (4220, 1000 - 45, "VIERTEAGUAS DE PIEDRA ARTIFICIAL"),
         (4300, 500, "HOJA PRINCIPAL LP 11,5 + MONOCAPA"),
-        (4232, 60, "ZÓCALO HIDRÓFUGO h=15 cm"),
-        (4237, -80, "LÁMINA ANTICAPILARIDAD + REMONTE BICAPA ≥ 15 cm"),
+        (4232, 60, "ZÓCALO DE MORTERO HIDRÓFUGO h=31 cm (> 30 cm)"),
+        (4237, -80, "LÁMINA ANTICAPILARIDAD + REMONTE BICAPA ≥ 20 cm"),
         (2700, -30, "BALDOSA 60x60x2 SOBRE PLOTS (PATIO)"),
         (PAT_S - 60, fpp(PAT_S) + 16, "SUMIDERO DEL PATIO CON CAZOLETA EPDM"),
         (2700, fpp(2700) + 4, "BICAPA + GEOTEXTIL SOBRE PENDIENTES 1,5 %"),
@@ -288,7 +290,119 @@ def sc00():
            "FORMATO A1 ALARGADO 594 x 1189. DETALLES AMPLIADOS EN LAS LÁMINAS EXTRA SC-01…SC-06.")
     S.scalebar(SW - 150, 13.0, 20, 2.0, 0.5)
     panel_constructivo(S)
+    detalles_l02(S)
     return S
+
+
+def detalles_l02(S):
+    """detalles pequeños en el hueco libre de L-02 (bajo la justificación y bajo el esquema 1/200)"""
+    L6 = SAT(6)
+    sill, head = L6 + 1000, L6 + 2300
+    xin0 = SM.XSL0 + 150
+    H, G = 1.3, 2.7
+    xl, xr = 1004.0, 1180.0                        # columna 2
+    S.line([(xl, 296), (xr, 296)], "D-MARCO-FINO")
+    S.text(xl, 289.5, "DETALLES DE FACHADA Y CUBIERTA (PUNTOS SINGULARES DB-HS 1)", 2.4)
+
+    def cab(x0, x1, y, t, esc):
+        S.text(x0, y, t, 1.9)
+        S.text(x1, y, esc, 1.6, "RIGHT")
+
+    # ---- A · alféizar 1/5
+    cab(xl, xr, 282, "A · ALFÉIZAR DE VENTANA (FACHADA OESTE)", "E 1/5")
+    V = S.view((4140, sill - 110, 4440, sill + 130), 1062, 228, k=4.0)
+    S.label(V, [
+        (4330, sill + 115, "VIDRIO 4/16 Ar/4 BAJO EMISIVO"),
+        (4300, sill + 85, "HOJA COR-70 RPT"),
+        (4300, sill + 25, "CERCO COR-70 RPT"),
+        (4277, sill - 27, "SELLADO SOBRE FONDO DE JUNTA"),
+        (4200, sill - 46, "VIERTEAGUAS PIEDRA ART. 11º (≥ 10º)"),
+        (4184, sill - 71, "GOTERÓN A 37 mm (≥ 20 mm)"),
+        (4232, sill - 100, "MONOCAPA (R1)"),
+    ], "L", xl, ymin=228, ymax=278, h=H, gap=G, step=0)
+    S.label(V, [
+        (4430, sill - 10, "ALFÉIZAR INTERIOR DE MADERA"),
+        (4330, sill - 15, "PREMARCO ALU RELLENO DE XPS"),
+        (4340, sill - 50, "XPS BAJO EL PREMARCO"),
+        (4302, sill - 62, "LÁMINA BAJO Y TRAS EL VIERTEAGUAS"),
+        (4300, sill - 100, "HOJA PRINCIPAL LP 11,5 (C1)"),
+        (4420, sill - 95, "LANA MINERAL 80 (B2)"),
+    ], "R", xr, ymin=228, ymax=278, h=H, gap=G, step=0)
+
+    # ---- B · dintel y frente de forjado 1/10
+    cab(xl, xr, 220, "B · DINTEL Y FRENTE DE FORJADO", "E 1/10")
+    V = S.view((4140, head - 120, 4640, L6 + 3000 - 10), 1067, 136, k=2.0)
+    S.label(V, [
+        (4170, L6 + 2800, "VOLADIZO HA e=20 cm"),
+        (4232, L6 + 2690, "JUNTA ELÁSTICA 2 cm BAJO EL VOLADIZO"),
+        (4300, L6 + 2560, "HOJA PRINCIPAL LP 11,5 (C1)"),
+        (4300, head + 150, "DINTEL CERÁMICO EN U ARMADO"),
+        (4250, head + 22, "INTRADÓS CON MALLA Y GOTERÓN"),
+        (4300, head - 40, "CERCO COR-70 RPT"),
+    ], "L", xl, ymin=138, ymax=215, h=H, gap=G, step=0)
+    S.label(V, [
+        (4420, L6 + 2800, "ISOKORB T TIPO K X80"),
+        (4600, L6 + 2750, "LOSA HA e=30 cm"),
+        (4420, L6 + 2560, "LANA MINERAL 80 CONTINUA (B2)"),
+        (4600, head + 208, "FALSO TECHO PLADUR T-45"),
+        (4495, head + 110, "TRASDOSADO PLADUR 95 MW"),
+        (4340, head + 15, "PREMARCO RELLENO DE XPS"),
+    ], "R", xr, ymin=138, ymax=215, h=H, gap=G, step=0)
+
+    # ---- C · peto de cubierta con rebosadero 1/10
+    cab(xl, xr, 129, "C · PETO DE CUBIERTA Y REBOSADERO", "E 1/10")
+    V = S.view((4140, 24870, 4900, 25720), 1054, 36, k=2.0)
+    S.label(V, [
+        (4260, PT + 60, "ALBARDILLA ALU 10,5º, GOTERONES ≥ 2 cm"),
+        (4232, 25480, "MONOCAPA (R1)"),
+        (4300, 25290, "REBOSADERO PVC Ø75 · VUELO 6 cm"),
+        (4300, 25060, "HOJA PRINCIPAL LP PASANTE"),
+        (4420, 24960, "LANA MINERAL 80"),
+    ], "L", xl, ymin=38, ymax=124, h=H, gap=G, step=0)
+    S.label(V, [
+        (xin0 + 6, PT - 95, "PERFIL DE REMATE + SELLADO"),
+        (xin0 + 6, 25420, "REMONTE BICAPA ≥ 20 cm"),
+        (xin0 - 70, 25150, "PETO HA e=15 cm"),
+        (4820, 25150, "GRAVA 16/32 · ZONA ESTÉRIL"),
+        (xin0 + 22, fpr(xin0 + 22) + 22, "CHAFLÁN 45º + JUNTA EPS 12"),
+        (4700, fpr(4700) + 60, "XPS 100 · CUBIERTA INVERTIDA"),
+    ], "R", xr, ymin=38, ymax=124, h=H, gap=G, step=0)
+
+    # ---- D · borde de galería con canal y barandilla 1/10 (columna 1)
+    xl1, xr1 = 848.0, 1000.0
+    S.line([(xl1, 146), (xr1, 146)], "D-MARCO-FINO")
+    cab(xl1, xr1, 140, "D · BORDE DE GALERÍA", "E 1/10")
+    xe = XP0
+    t0 = L6 - 100
+    V = S.view((xe - 80, L6 - 330, xe + 300, L6 + 260), 905, 74, k=2.0)
+    S.label(V, [
+        (xe - 15, L6 + 200, "PLETINA 50x12 ANCLADA AL CANTO"),
+        (xe - 9, t0 + 75, "TRAVESAÑO A 3 cm DEL SUELO"),
+        (xe - 3, t0 - 30, "PERFIL DE BORDE ALU"),
+        (xe - 1.5, t0 - 45, "LÁMINA POR EL CANTO"),
+        (xe + 47, L6 - 292, "GOTERÓN"),
+    ], "L", xl1, ymin=76, ymax=136, h=H, gap=G, step=0)
+    S.label(V, [
+        (xe + 120, t0 + 50, "CANAL INOX CON REJILLA"),
+        (xe + 270, t0 + 45, "GRES + MORTERO PTE. 1 %"),
+        (xe + 260, t0 + 4, "IMPERMEABILIZACIÓN ADHERIDA"),
+        (xe + 60, L6 - 245, "ANCLAJE QUÍMICO M12"),
+        (xe + 250, L6 - 200, "VOLADIZO HA e=20 cm"),
+    ], "R", xr1, ymin=76, ymax=136, h=H, gap=G, step=0)
+    # ---- comprobaciones
+    y = 66
+    S.text(xl1, y, "COMPROBACIÓN DE PUNTOS SINGULARES", 1.9)
+    for l_ in ["DB-HS 1 · VIERTEAGUAS 11º ≥ 10º, GOTERÓN 37 ≥ 20 mm, ENTREGA LATERAL 2 cm",
+               "DB-HS 1 · ALBARDILLAS 10,5º ≥ 10º, GOTERONES SEPARADOS ≥ 2 cm",
+               "DB-HS 1 · ZÓCALO 31 > 30 cm · BARRERA BAJO LA FÁBRICA > 15 cm",
+               "DB-HS 1 · FORJADOS: JUNTA 2 cm + GOTERÓN DEL VOLADIZO (SOLUCIÓN a)",
+               "DB-HS 1 · REMONTES ≥ 20 cm SOBRE LA PROTECCIÓN, CON REMATE",
+               "DB-HS 1 · REBOSADERO EN PETO (UN SUMIDERO POR PAÑO), VUELO ≥ 5 cm",
+               "DB-HS 1 · JUNTA PERIMETRAL EPS 12 mm Y CHAFLÁN 45º EN PETOS",
+               "DB-SUA 1 · BARANDILLA h 1,10 m, LUZ ≤ 10 cm, HUECO INFERIOR ≤ 5 cm,",
+               "     SIN PUNTOS ESCALABLES ENTRE 30 Y 50 cm"]:
+        y -= 3.3
+        S.text(xl1, y, l_, 1.3)
 
 
 def panel_constructivo(S):
@@ -345,8 +459,8 @@ def panel_constructivo(S):
             "R1 MONOCAPA 15 · C1 LP 11,5 · B2 CÁMARA 1 cm + MW NO HIDRÓFILA",
             "ENFOSCADO HIDRÓFUGO EN LA CARA INTERIOR DE LA HOJA PRINCIPAL",
             "FRENTES DE FORJADO: ISOKORB X80 EN EL PLANO DEL AISLAMIENTO",
-            "HUECOS: PREMARCO AISLADO, VIERTEAGUAS 10 % CON GOTERÓN",
-            "ARRANQUE: LÁMINA BAJO LA FÁBRICA + ZÓCALO HIDRÓFUGO 15 cm",
+            "HUECOS: PREMARCO AISLADO, VIERTEAGUAS 11º (≥ 10º), GOTERÓN A 37 mm",
+            "ARRANQUE: LÁMINA BAJO LA FÁBRICA + ZÓCALO HIDRÓFUGO 31 cm",
             "DB-SI: AISLANTE EN CÁMARA A1 (LANA MINERAL), ALTURA > 18 m"]),
         ("CUBIERTAS Y TERRAZAS · DB-HS 1 / HS 5", [
             "CUBIERTA INVERTIDA AJARDINADA DANOSA EXT1, PTE. 1,5 % A SUMIDERO",
@@ -368,7 +482,7 @@ def panel_constructivo(S):
         ("FUENTES", [
             "DANOSA EXT1 / MUR1 · PLADUR 95 (70-35) MW, T-45 · SCHÖCK ISOKORB T K",
             "CORTIZO 4600 HI / COR-70 · RENSON LOGGIA · CTE DB-HE, HS 1, HS 5 · CAT-EC",
-            "PLADUR 146 (48-35+e+48-35) 2MW, 98 (48-35) MW, TECHO T-45 · CTE DB-HR"]),
+            "PLADUR 146 (48-35+e+48-35) 2MW, 100 (70-35) MW, TECHO T-45 · CTE DB-HR"]),
     ]
     for tit, ls in bloques:
         S.text(x1, yy, tit, 2.2)
@@ -483,7 +597,7 @@ def sc02():
         (4300, head7 + 150, "DINTEL: PIEZA CERÁMICA EN U RELLENA DE HA + 2 BARRAS 10 mm (ENTREGA ≥ 15 cm)"),
         (4255, head7 + 22, "INTRADÓS DE MONOCAPA CON MALLA Y GOTERÓN + SELLADO AL PREMARCO"),
         (4315, L6 + 1700, "VENTANA OSCILOBATIENTE ALUMINIO RPT CORTIZO COR-70 EN LA HOJA PRINCIPAL (MOCHETA 4 cm) · 4/16 Ar/4 BE"),
-        (4220, sill7 - 45, "VIERTEAGUAS DE PIEDRA ARTIFICIAL PTE. 10 % CON GOTERÓN, SOBRE LÁMINA IMPERMEABLE"),
+        (4220, sill7 - 45, "VIERTEAGUAS DE PIEDRA ARTIFICIAL PTE. 11º CON GOTERÓN, SOBRE LÁMINA IMPERMEABLE"),
         (4236, SUBS_TOP + 236, "REMONTE DE LA LÁMINA ANTIRRAÍCES 20 cm SOBRE SUSTRATO + PERFIL DANOSA + SELLADO"),
         (3850, SUBS_TOP + 230, "VEGETACIÓN ARBUSTIVA / TAPIZANTE DE BAJO CONSUMO HÍDRICO"),
         (3800, L7_ + 200, "SUSTRATO DANOGREEN (SEMI-INTENSIVO) e=25–33 cm"),
@@ -586,10 +700,10 @@ def sc03():
         (4300, 3690, "JUNTA ELÁSTICA BAJO VOLADIZO"),
         (4300, 3450, "DINTEL CERÁMICO EN U + HA · PREMARCO AISLADO"),
         (4315, 2200, "VENTANA ALUMINIO RPT COR-70 EN LA HOJA PRINCIPAL"),
-        (4220, 955, "VIERTEAGUAS DE PIEDRA ARTIFICIAL PTE. 10 %"),
+        (4220, 955, "VIERTEAGUAS DE PIEDRA ARTIFICIAL PTE. 11º (≥ 10º)"),
         (4300, 500, "HOJA PRINCIPAL LP 1/2 PIE + MONOCAPA"),
-        (4232, 60, "ZÓCALO HIDRÓFUGO h=15 cm"),
-        (4237, 100, "REMONTE DE LA BICAPA ≥ 15 cm"),
+        (4232, 60, "ZÓCALO DE MORTERO HIDRÓFUGO h=31 cm (> 30 cm)"),
+        (4237, 100, "REMONTE DE LA BICAPA ≥ 20 cm BAJO EL ZÓCALO"),
         (2700, -30, "BALDOSA 60x60x2 SOBRE PLOTS"),
         (2520, -55, "PLOTS REGULABLES"),
         (3300, fpp(PAT_S) + 16, "SUMIDERO CON CAZOLETA EPDM"),
@@ -1140,14 +1254,14 @@ def sc06():
     # ------------------------------------------------ D10 · alféizar
     x0 = cols[1]
     S.panel(x0, x0 + 260, SH - 52, "DETALLE 10", "ALFÉIZAR",
-            ["VIERTEAGUAS PTE. ≥ 10 % CON GOTERÓN SOBRE LÁMINA · CERCO EN LA LÍNEA DEL PREMARCO"], "E 1/5")
+            ["VIERTEAGUAS PTE. 11º (≥ 10º) CON GOTERÓN SOBRE LÁMINA · CERCO EN LA LÍNEA DEL PREMARCO"], "E 1/5")
     V = S.view((4120, sill - 140, 4640, sill + 180), x0 + 82, 420, k=K)
     S.label(V, [
         (4330, sill + 150, "VIDRIO 4/16 Ar/4 BE"),
         (4300, sill + 90, "HOJA OSCILOBATIENTE COR-70"),
         (4300, sill + 25, "CERCO CON RPT DE POLIAMIDA"),
         (4277, sill - 27, "SELLADO EXTERIOR"),
-        (4200, sill - 44, "VIERTEAGUAS DE PIEDRA ARTIFICIAL 10 %"),
+        (4200, sill - 44, "VIERTEAGUAS DE PIEDRA ARTIFICIAL 11º"),
         (4205, sill - 71, "GOTERÓN"),
         (4250, sill - 80, "CAMA DE MORTERO"),
         (4232, sill - 120, "MONOCAPA (R1)"),
@@ -1165,12 +1279,11 @@ def sc06():
     # ------------------------------------------------ D11 · arranque sobre el voladizo
     x0 = cols[2]
     S.panel(x0, x0 + 260, SH - 52, "DETALLE 11", "ARRANQUE SOBRE EL VOLADIZO",
-            ["LÁMINA ANTICAPILARIDAD BAJO LA FÁBRICA · ZÓCALO HIDRÓFUGO · REMONTES ≥ 15 cm"], "E 1/5")
+            ["LÁMINA ANTICAPILARIDAD BAJO LA FÁBRICA · ZÓCALO HIDRÓFUGO 31 cm · REMONTE ≥ 20 cm"], "E 1/5")
     V = S.view((4120, L6 - 320, 4640, L6 + 260), x0 + 82, 380, k=K)
     S.label(V, [
-        (4232, L6 + 220, "MONOCAPA (R1)"),
-        (4232, L6 + 110, "ZÓCALO DE MORTERO HIDRÓFUGO h=15 cm"),
-        (4222, L6 + 40, "REMONTE DE LA IMPERMEABILIZACIÓN ≥ 15 cm"),
+        (4232, L6 + 220, "ZÓCALO DE MORTERO HIDRÓFUGO h=31 cm (> 30 cm)"),
+        (4227, L6 + 150, "REMONTE ≥ 20 cm SOBRE EL PAVIMENTO, BAJO EL ZÓCALO"),
         (4160, L6 - 55, "GRES C3 + MORTERO PTE. 1 %"),
         (4160, L6 - 96, "IMPERMEABILIZACIÓN ADHERIDA"),
         (4160, L6 - 220, "VOLADIZO DE GALERÍA HA e=20 cm"),
@@ -1230,10 +1343,10 @@ def sc06():
         ("  + ENFOSCADO HIDRÓFUGO INTERMEDIO EN LA CARA INTERIOR DE LA LP (MEJORA)", 1.5),
         ("  CAT-EC: CON AISLANTE HIDRÓFILO EL GI BAJA UN GRADO → LANA HIDROFUGADA", 1.5),
         ("PUNTOS SINGULARES (DB-HS 1, 2.3.3)", 2.2),
-        ("  ARRANQUE: BARRERA IMPERMEABLE BAJO LA FÁBRICA, ZÓCALO ≥ 15 cm (D11)", 1.5),
+        ("  ARRANQUE: BARRERA BAJO LA FÁBRICA, ZÓCALO 31 cm > 30 cm, REMONTE ≥ 20 cm (D11)", 1.5),
         ("  FORJADOS: JUNTA ELÁSTICA BAJO EL VOLADIZO, HOJA PRINCIPAL APOYADA EN EL VOLADIZO (D9)", 1.5),
         ("  PILARES: AISLAMIENTO CONTINUO POR DELANTE + LLAVES DE ATADO (D12)", 1.5),
-        ("  HUECOS: PREMARCO AISLADO, SELLADO, VIERTEAGUAS 10 % CON GOTERÓN (D9, D10)", 1.5),
+        ("  HUECOS: PREMARCO AISLADO, SELLADO, VIERTEAGUAS 11º CON GOTERÓN A 37 mm (D9, D10)", 1.5),
         ("OTRAS EXIGENCIAS", 2.2),
         ("  DB-HE: U = %s W/m²K ≤ 0,49 (ZONA C) · ISOKORB X80 EN EL FRENTE DE FORJADO" % ("%.2f" % Uf).replace(".", ","), 1.5),
         ("  DB-HR (CAT-EC F 3.4): RA = 60 dBA [57] · m = 157 kg/m²", 1.5),
@@ -1410,8 +1523,8 @@ def sc_hr():
                 "ARRIOSTRADA SOLO EN EL CANTO · BANDA ELÁSTICA EN SUELO Y TECHO"], "RA = 62,8 dBA", "PLADUR · P. 08"],
         ["S2", ["SOLUCIÓN S1 HACIA LA GALERÍA + PUERTA DE ENTRADA ACÚSTICA",
                 "CON BURLETE PERIMETRAL Y CIERRE AUTOMÁTICO INFERIOR"], ["RA = 62,8 dBA", "PUERTA RA ≥ 30"], "PLADUR"],
-        ["T1", ["PLADUR 98 (48-35) MW · 2 x 12,5 · ENTRE ESTANCIAS DE LA VIVIENDA"],
-         "RA = 52,5 dBA", "PLADUR · TAB. M"],
+        ["T1", ["PLADUR 100 (70-35) MW · 1 x 15 + 70 + 1 x 15 · ENTRE ESTANCIAS (COMO EN LA SECCIÓN)"],
+         "RA = 46,9 dBA", "PLADUR · TAB. M"],
         ["R1", ["LOSA HA 30 cm (≈ 750 kg/m²) + IMPACTODAN 10 + MORTERO 75 + GRES",
                 "+ TECHO PLADUR T-45 1 x 12,5 + PL75 MW (FORJADO BASE 500 kg/m²)"],
          ["RA ≥ 66 dBA", "Ln,w ≤ 70 − ΔLw"], "PLADUR · DANOSA"],
@@ -1434,7 +1547,7 @@ def sc_hr():
         ["PROTEGIDO ↔ ACTIVIDAD (LOCALES, GARAJE, GIMNASIO)", "DnT,A ≥ 55 dBA", "L'nT,w ≤ 60 dB", "R2", "RA ≥ 71 dBA · SUELO FLOTANTE", "", "", "CUMPLE"],
         ["PROTEGIDO ↔ INSTALACIONES", "DnT,A ≥ 55 dBA", "L'nT,w ≤ 60 dB", "-", "SIN COLINDANCIA (NOTA)", "", "", "-"],
         ["HABITABLE ↔ OTRA VIVIENDA / ZONA COMÚN", "DnT,A ≥ 45 dBA (*)", "NO EXIGIDO", "S1 / S2", "PUERTA RA ≥ 20 · MURO RA ≥ 50", "", "", "CUMPLE"],
-        ["TABIQUERÍA DE LA MISMA VIVIENDA", "RA ≥ 33 dBA", "NO EXIGIDO", "T1", "RA 52,5 dBA", "", "", "CUMPLE"],
+        ["TABIQUERÍA DE LA MISMA VIVIENDA", "RA ≥ 33 dBA", "NO EXIGIDO", "T1", "RA 46,9 dBA", "", "", "CUMPLE"],
         ["FACHADA · RUIDO EXTERIOR (Ld SUPUESTO 65 dBA)", "D2m,nT,Atr ≥ 32 / 30", "NO EXIGIDO", "F1 + H1", "≈ 43 dBA (40 % HUECO, ESTIMADO)", "", "", "CUMPLE"],
         ["ZONAS COMUNES CERRADAS (COMEDOR, SALA, GIMNASIO)", "A ≥ 0,2 m²/m³", "NO EXIGIDO", "TECHO", "PLADUR FONOABSORBENTE PERFORADO", "", "", "CUMPLE"],
     ]
