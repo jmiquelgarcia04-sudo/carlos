@@ -1,3 +1,4 @@
+import re
 # -*- coding: utf-8 -*-
 """
 Motor de dibujo para la sección constructiva (DXF, modelo en mm 1:1).
@@ -429,7 +430,9 @@ def leaders(out, view, items, side, xcol, h=PAPER(1.45), gap=PAPER(3.4), ymin=No
         x, y, s = it[0], it[1], it[2]
         dy = it[3] if len(it) > 3 else 0.0
         X, Y = view.T(x, y)
-        lines = s.upper().replace("Λ", "λ").replace(" MM", " mm").replace("Ø", "Ø").split("\n")
+        s = s.upper().replace("Λ", "λ").replace(" MM", " mm").replace(" CM", " cm").replace("Ø", "Ø")
+        s = re.sub(r"(?<![A-ZÁÉÍÓÚÑ])E=", "e=", s).replace("KG/M", "kg/m").replace("W/MK", "W/mK")
+        lines = s.split("\n")
         pts.append([X, Y, Y + dy, lines])
     pts.sort(key=lambda p: p[2])
     n = len(pts)

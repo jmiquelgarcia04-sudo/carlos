@@ -301,7 +301,7 @@ def sc01():
                     "LOSA MACIZA HA-30 e=30 cm · VOLADIZOS e=20 cm CON SCHÖCK ISOKORB T TIPO K · CORREDERA ELEVABLE CORTIZO 4600 HI · CELOSÍA CORREDERA TIPO RENSON LOGGIA"],
                    "E 1/20")
     c = (8400, 18450, 13760, 25950)
-    V = S.view(c, 300, 86)
+    V = S.view(c, 300, 128)
     L6, L7_ = SAT(6), SAT(7)
     roof = lambda x, o: fpr(x) + o
     xr = 9800
@@ -383,7 +383,7 @@ def sc02():
              "GRADO DE IMPERMEABILIDAD 4 (R1 + B2 + C1) ≥ 3 EXIGIDO · VENTANA RECIBIDA EN LA HOJA PRINCIPAL CON PREMARCO AISLADO (VER SC-06)"],
             "E 1/20")
     c = (1850, 18450, 6300, 25950)
-    V = S.view(c, 330, 86)
+    V = S.view(c, 330, 128)
     L6, L7_ = SAT(6), SAT(7)
     sill7, head7 = L6 + 1000, L6 + 2300          # ventana de P6 (en P7 la sección pasa por un paño ciego)
     sill6 = L6 + 1000
@@ -489,7 +489,7 @@ def sc03():
     S.panel(18, mid - 10, SH - 52, "DETALLE 3", "ARRANQUE FACHADA OESTE · PATIO",
             ["PATIO SOBRE SÓTANO: PENDIENTE 1,5 % A SUMIDERO, BICAPA, PAVIMENTO FLOTANTE",
              "PB: DOBLE HOJA CON TRASDOSADO PLADUR · TECHO DEL GARAJE AISLADO (LANA 60)"], "E 1/20")
-    V = S.view((1650, -1250, 5500, 4300), 125, 160)
+    V = S.view((1650, -1250, 5500, 4300), 125, 205)
     left = [
         (XP0 - 15, 4400, "BARANDILLA ANCLADA AL CANTO (GALERÍA P1)"),
         (XP0 + 100, 3935, "CANAL INOX DE BORDE CON REJILLA"),
@@ -537,8 +537,8 @@ def sc03():
             ["MURO DE HA e=30 cm ENCOFRADO A DOS CARAS · SISTEMA DANOSA MUR1 (DIT 567R/25)",
              "ZAPATA CORRIDA · DREN TUBODAN 160 EN GRAVA FILTRANTE · SOLERA DE SÓTANO"], "E 1/20")
     xv = mid + 125
-    V2 = S.view((9950, -1250, 13900, 4300), xv, 160)
-    V3 = S.view((9950, -5250, 13900, -3700), xv, 72)
+    V2 = S.view((9950, -1250, 13900, 4300), xv, 205)
+    V3 = S.view((9950, -5250, 13900, -3700), xv, 105)
     lft = [
         (10400, 3508, "FALSO TECHO PLADUR T-45 (h=3,50)"),
         (11203, 3500, "CIERRE DEL CAPIALZADO PLADUR"),
@@ -550,7 +550,7 @@ def sc03():
         (11070, -800, "RETORNO DEL AISLAMIENTO EN EL MURO (60 cm)"),
         (11250, -1150, "MURO DE SÓTANO HA-30 e=30 cm"),
     ]
-    S.label(V2, lft, "L", mid + 14, ymin=200, ymax=505, gap=3.5)
+    S.label(V2, lft, "L", mid + 14, ymin=245, ymax=515, gap=3.5)
     lft3 = [
         (11250, -3900, "MURO DE SÓTANO HA-30 e=30 cm"),
         (10400, -4075, "SOLERA HA-25 e=15 cm FRATASADA"),
@@ -561,7 +561,7 @@ def sc03():
         (10800, -4600, "ZAPATA CORRIDA HA-30 (140x60)"),
         (10800, -4950, "HORMIGÓN DE LIMPIEZA e=10 cm"),
     ]
-    S.label(V3, lft3, "L", mid + 14, ymin=36, ymax=150, gap=3.5)
+    S.label(V3, lft3, "L", mid + 14, ymin=60, ymax=190, gap=3.5)
     rgt = [
         (13300, 4000 - 124, "GUÍA INFERIOR DE LA CELOSÍA (P1)"),
         (12400, 4000 - 230, "BALCÓN P1 CON ISOKORB"),
@@ -574,7 +574,7 @@ def sc03():
         (11412, -1100, "DANODREN H15 PLUS + DANOFELT PY 200"),
         (12500, -1000, "RELLENO COMPACTADO DEL TRASDÓS"),
     ]
-    S.label(V2, rgt, "R", SW - 22, ymin=200, ymax=505, gap=3.5)
+    S.label(V2, rgt, "R", SW - 22, ymin=245, ymax=515, gap=3.5)
     rgt3 = [
         (11412, -3950, "LÁMINA NODULAR DANODREN H15 PLUS"),
         (11404, -4150, "BANDA DE REFUERZO E 30 P ELAST EN EL ENCUENTRO"),
@@ -582,7 +582,7 @@ def sc03():
         (12200, -4700, "TUBO DRENANTE TUBODAN DN160"),
         (13300, -5000, "TERRENO NATURAL"),
     ]
-    S.label(V3, rgt3, "R", SW - 22, ymin=36, ymax=150, gap=3.5)
+    S.label(V3, rgt3, "R", SW - 22, ymin=60, ymax=190, gap=3.5)
     S.nivel(V2, 10150, 0, "±0,00 PB", "R", 14)
     S.nivel(V2, 13700, -20, "-0,02", "L", 10)
     S.nivel(V3, 10150, -4000, "-4,00 SÓTANO", "R", 18)
@@ -854,6 +854,7 @@ def sc05():
         else:
             OUT.txt(p0[0] - mm(1.2), p1[1] - mm(2.2), s, mm(1.8), "D-TEXTO", align="RIGHT")
     marco(8400, 18450, 13760, 25950, "SC-01")
+    marco(4120, 18680, 4640, 21980, "SC-06", "L")
     marco(1850, 18450, 6300, 25950, "SC-02", "L")
     marco(1650, -1250, 5500, 4300, "D3", "L")
     marco(9950, -5250, 13900, 4300, "D4")

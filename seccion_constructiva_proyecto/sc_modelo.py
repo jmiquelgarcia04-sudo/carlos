@@ -44,11 +44,11 @@ XW = dict(mono=(4225, 4240), lp=(4240, 4355), enf=(4355, 4370), air=(4370, 4380)
           mont=(4460, 4530), pyl=(4530, 4555))
 XW_INT = 4555
 # fachada este
-XE = dict(pyl=(11195, 11220), mont=(11220, 11290), air=(11290, 11300), mw=(11300, 11380),
+XE = dict(pyl=(11195, 11220), mont=(11220, 11290), mw=(11290, 11370), air=(11370, 11380),
           lp=(11380, 11495), mono=(11495, 11510))
 XC0, XC1 = 11250, 11411        # marco corredera Cortizo 4600 HI (160,6)
 XB1 = 13250                    # borde de balcón
-XSL0, XSL1 = 4460, 11300       # losa interior
+XSL0, XSL1 = 4460, 11290       # losa interior
 BAJ_X = 4700                   # eje bajante pluviales cubierta (patinillo)
 BAJ_R = 55                     # Ø110
 BG_X = 2390                    # eje bajante de galerías / terraza (Ø90)
