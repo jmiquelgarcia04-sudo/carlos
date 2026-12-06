@@ -989,12 +989,12 @@ def planta_fachada():
     x0, x1 = 4280, 4350
     P.rect(JX, x0, JX + 30, w0 + 2, "alu", "D-CORTE-FINO")
     P.rect(JX + 2, x0 + 2, JX + 28, w0, "xps", "D-CORTE-FINO")
-    for (a, b, c, d) in ((JX + 30, JX + 85, x0, x1), (JX + 85, JX + 155, x0 + 4, x1 + 8)):
+    for (a, b, c, d) in ((JX + 30, JX + 85, x0, x1), (JX + 85, JX + 155, x0, x1)):
         ym = (c + d) / 2
         P.rect(a, c, b, ym - 9, "alu", "D-CORTE-FINO")
         P.rect(a + 12, ym - 9, b - 12, ym + 9, "neopreno", "D-CORTE-FINO")
         P.rect(a, ym + 9, b, d, "alu", "D-CORTE-FINO")
-    yc = (x0 + x1) / 2 + 4
+    yc = (x0 + x1) / 2
     P.rect(JX + 125, yc - 12, 1500, yc - 8, "vidrio", "D-CORTE-FINO")
     P.rect(JX + 125, yc + 8, 1500, yc + 12, "vidrio", "D-CORTE-FINO")
     P.rect(JX + 125, yc - 8, JX + 140, yc + 8, "acero", "D-CORTE-FINO")

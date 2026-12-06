@@ -211,12 +211,12 @@ def ventana_oeste(L, sill, head):
     M.rect(x0, sill - 30, pm1, sill, "alu", "D-CORTE-FINO")                                # premarco tubular
     M.rect(x0 + 2, sill - 28, pm1 - 2, sill - 2, "xps", "D-CORTE-FINO")
     perfil_h(x0, x1, sill, sill + 55)                                                      # cerco
-    perfil_h(x0 + 4, x1 + 8, sill + 55, sill + 125)                                        # hoja
+    perfil_h(x0, x1, sill + 55, sill + 125)                                                # hoja (mismo plano que el cerco)
     M.rect(x0 - 6, sill - 32, x0, sill - 22, "sellado", "D-CORTE-FINO")                    # sellado exterior
     M.rect(pm1, sill - 20, XW_INT + 25, sill, "madera", "D-CORTE-FINO")                    # tablero alféizar interior
     M.rect(x1, sill, pm1, sill + 6, "sellado", "D-CORTE-FINO")
     # ---------------- DINTEL
-    perfil_h(x0 + 4, x1 + 8, head - 125, head - 55)
+    perfil_h(x0, x1, head - 125, head - 55)
     perfil_h(x0, x1, head - 55, head)
     M.rect(x0, head, pm1, head + 30, "alu", "D-CORTE-FINO")                                # premarco tubular
     M.rect(x0 + 2, head + 2, pm1 - 2, head + 28, "xps", "D-CORTE-FINO")
@@ -234,7 +234,7 @@ def ventana_oeste(L, sill, head):
     M.rect(x1, head - 6, pm1, head, "sellado", "D-CORTE-FINO")
     M.poly([(XW_INT - 2, head + 17), (XW_INT + 2, head + 17), (XW_INT + 2, head + 45), (XW_INT, head + 45),
             (XW_INT, head + 19), (XW_INT - 2, head + 19)], "acero", "D-CORTE-FINO")
-    vidrio((x0 + x1) / 2 + 4, sill + 95, head - 95, (4, 16, 4))
+    vidrio((x0 + x1) / 2, sill + 95, head - 95, (4, 16, 4))
 
 
 # ------------------------------------------------------------ fachada ESTE
