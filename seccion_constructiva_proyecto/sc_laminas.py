@@ -6,15 +6,11 @@ Las láminas se dibujan en espacio modelo a escala x20 (1 mm de papel = 20
 unidades): al trazar a 1:20 cada marco es un A1 (841 x 594). Las vistas a 1:10
 se amplían x2 dentro del mismo marco y el esquema general a 1:100 se reduce x0,2.
 
-  SC-00  Sección constructiva completa, acortada con interrupciones                  E 1/20
-  SC-01  Sección constructiva tipo · fachada ESTE (viviendas, balcones, piel móvil)   E 1/20
-  SC-02  Sección constructiva tipo · fachada OESTE (galería, terraza ajardinada)     E 1/20
-  SC-03  Arranques: patio sobre sótano / muro de sótano y cimentación               E 1/20
-  SC-04  Detalles: sumideros, jardinera, umbral con Isokorb, borde de balcón        E 1/10
-  SC-05  Esquema general, evacuación de pluviales, transmitancias y leyenda         E 1/100
-  SC-06  Fachada oeste: composición del muro (CAT-EC F 3.4), encuentros y planta    E 1/5
+  L-02   Sección constructiva completa, tramos interrumpidos (A1 alargado)          E 1/20
+  L-03   Protección frente al ruido DB-HR: plantas por tipo de recinto              E 1/300
+  SC-01…SC-06  Láminas extra de detalle (secciones tipo y detalles E 1/10, 1/5)
 
-Uso:  python3 sc_laminas.py            -> salida/SC_seccion_constructiva.dxf / .pdf / png
+Uso:  python3 sc_laminas.py  -> salida/ENTREGA_L-02_L-03.pdf, EXTRA_detalles_SC-01_SC-06.pdf, .dxf, png
 """
 import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,9 +22,11 @@ from sc_modelo import (SAT, ROOF, PT, XP0, XP1, XW, XW_INT, XE, XC0, XC1, XB1,
 
 OUT = Out()
 SW, SH = 841.0, 594.0
+ROWS = [("D", -5250, -3700), ("C", -700, 1250), ("B", 3050, 4450), ("A", 21550, 25950)]
+WL = 1189.0           # A1 alargado (594 x 1189) para la lámina constructiva
 H_TXT = 1.6          # altura de rotulación de llamadas (mm papel)
 GAP = 3.7            # separación mínima entre filas de llamadas
-NSHEETS = 7
+NSHEETS = 8
 AUTOR = "JORDI MIQUEL GARCÍA · GRUPO C · CURSO 25/26"
 
 
@@ -38,9 +36,10 @@ def mm(v):
 
 # ===================================================================== LÁMINA
 class Sheet:
-    def __init__(self, idx, code, title, subtitle, escala):
-        self.idx, self.code = idx, code
-        self.ox, self.oy = mm(idx * 1000.0), 0.0
+    def __init__(self, idx, code, title, subtitle, escala, W=SW, hoja=None, serie="SECCIÓN CONSTRUCTIVA"):
+        self.idx, self.code, self.W, self.serie = idx, code, W, serie
+        self.hoja = hoja or "EXTRA · HOJA %d / %d" % (idx - 1, NSHEETS - 2)
+        self.ox, self.oy = mm(idx * 1300.0), 0.0
         OUT.tag = code
         self._frame(title, subtitle, escala)
 
@@ -64,6 +63,7 @@ class Sheet:
 
     # --- marco y cabecera (estilo de las láminas de referencia: limpio, gris)
     def _frame(self, title, subtitle, escala):
+        SW = self.W
         self.rect(0, 0, SW, SH, "D-MARCO-FINO")
         self.rect(8, 8, SW - 8, SH - 8, "D-MARCO")
         self.line([(8, SH - 40), (SW - 8, SH - 40)], "D-MARCO")
@@ -71,13 +71,13 @@ class Sheet:
         self.text(18, SH - 32.5, subtitle, 2.3)
         # bloque derecho
         xr = SW - 62
-        self.text(xr, SH - 19, "SECCIÓN CONSTRUCTIVA  " + escala, 3.4, "RIGHT")
+        self.text(xr, SH - 19, self.serie + "  " + escala, 3.4, "RIGHT")
         self.text(xr, SH - 25.5, "CONSTRUCCIÓN 3 · ETSAG · PROF. FERNANDO ACALE", 1.9, "RIGHT")
         self.text(xr, SH - 30.0, "VIVIENDAS EN ZAIDÍN – CAMPUS DE LA SALUD, GRANADA · ZONA CLIMÁTICA C3", 1.9, "RIGHT")
         self.text(xr, SH - 34.5, AUTOR, 1.9, "RIGHT")
         self.line([(SW - 56, SH - 40), (SW - 56, SH - 8)], "D-MARCO")
         self.text(SW - 32, SH - 27, self.code, 7.5, "MIDDLE")
-        self.text(SW - 32, SH - 35, "HOJA %d / %d" % (self.idx + 1, NSHEETS), 1.9, "MIDDLE")
+        self.text(SW - 32, SH - 35, self.hoja, 1.9, "MIDDLE")
         # pie
         self.line([(8, 24), (SW - 8, 24)], "D-MARCO-FINO")
 
@@ -154,16 +154,16 @@ def ofs(n):
 
 # =========================================================== SC-00 · SECCIÓN COMPLETA
 def sc00():
-    S = Sheet(0, "SC-00", "SECCIÓN CONSTRUCTIVA COMPLETA A-A' · E 1/20",
+    S = Sheet(0, "L-02", "SECCIÓN CONSTRUCTIVA A-A' · E 1/20",
               "DE LA CIMENTACIÓN A LA CUBIERTA AJARDINADA · FACHADA OESTE (GALERÍA / TERRAZA) Y FACHADA ESTE (BALCONES / PIEL MÓVIL) · "
               "TRAMOS REPETIDOS INTERRUMPIDOS",
-              "E 1/20")
+              "E 1/20 · A1 ALARGADO", W=WL, hoja="LÁMINA 2 / 3")
     S.text(18, SH - 50, "SECCIÓN A-A'  ·  E 1/20  ·  LA SECCIÓN SE ACORTA EN ALTURA (PLANTAS 1ª–6ª Y SÓTANO IGUALES) Y EN PROFUNDIDAD (CRUJÍA INTERIOR): "
            "LÍNEAS DE INTERRUPCIÓN EN ZIG-ZAG", 2.0)
     XW0, XE0, GAPX = 192.0, None, 8.0
     cw, ce = (1650, 6300), (9600, 13950)
     XE0 = XW0 + (cw[1] - cw[0]) / 20.0 + GAPX
-    rows = [("D", -5250, -3700), ("C", -700, 1250), ("B", 3050, 4450), ("A", 21550, 25950)]
+    rows = ROWS
     y = 34.0
     V = {}
     for key, y0, y1 in rows:
@@ -284,15 +284,104 @@ def sc00():
     S.flecha(V["AW"], 3450, TER + 70, 180, "PTE. 1,5 %", L=12)
     S.flecha(V["AE"], 11800, PT - 300, 180, "PTE. 1,5 % → SUMIDERO", L=20)
     S.flecha(V["AE"], 11800, L7_ + 60, 0, "PTE. 1,5 %", L=10)
-    S.nota("COTAS EN METROS. TRAMOS INTERRUMPIDOS: PLANTAS 2ª A 6ª (IGUALES A LA 1ª Y 7ª), SÓTANO Y CRUJÍA INTERIOR. DETALLES AMPLIADOS EN SC-01…SC-04 Y COMPOSICIÓN DE FACHADA EN SC-06. "
-           "SUMIDEROS DIBUJADOS HASTA EL MANGUETÓN; LA RED DE BAJANTES NO SE REPRESENTA.")
+    S.nota("COTAS EN METROS. TRAMOS INTERRUMPIDOS: PLANTAS 2ª A 6ª (IGUALES A LA 1ª Y 7ª), SÓTANO Y CRUJÍA INTERIOR. SUMIDEROS DIBUJADOS HASTA EL MANGUETÓN (RED NO REPRESENTADA). "
+           "FORMATO A1 ALARGADO 594 x 1189. DETALLES AMPLIADOS EN LAS LÁMINAS EXTRA SC-01…SC-06.")
     S.scalebar(SW - 150, 13.0, 20, 2.0, 0.5)
+    panel_constructivo(S)
     return S
+
+
+def panel_constructivo(S):
+    """columna derecha de la lámina constructiva: transmitancias, leyenda, justificación"""
+    x0, x1 = 848.0, 1003.0
+    S.line([(838, 30), (838, SH - 46)], "D-MARCO-FINO")
+    y = SH - 52
+    S.text(x0, y, "TRANSMITANCIAS TÉRMICAS · CTE DB-HE 2019 (ZONA C3)", 2.8)
+    S.text(x0, y - 4.5, "λ Y R SEGÚN CAT-EC Y FICHAS DE FABRICANTE · Rsi / Rse SEGÚN DA DB-HE/1", 1.5)
+    y -= 12
+    y, Uf = table(S, x0, y, "FACHADA OESTE · CAT-EC F 3.4 + ENFOSCADO HIDRÓFUGO", FACHADA, "0,49 W/m²K",
+                  "CAT-EC F 3.4: U = 1/(0,57 + RAT) = 0,21 · RA = 60 dBA · m = 157 kg/m²")
+    y, Uc = table(S, x0, y, "CUBIERTA AJARDINADA INVERTIDA (DANOSA EXT1)", CUBIERTA, "0,40 W/m²K")
+    y, Us = table(S, x0, y, "SUELO DE PB SOBRE GARAJE (NO HABITABLE)", SUELO, "0,70 W/m²K")
+    S.text(x0, y, "HUECOS", 2.4)
+    y -= 3.0
+    S.line([(x0, y), (x0 + 138, y)], "D-MARCO")
+    for a, c in (("CORREDERA CORTIZO 4600 HI · 4+4/16 Ar/6 BE (ESTE)", "Uw ≈ 1,1–1,3"),
+                 ("OSCILOBATIENTE CORTIZO COR-70 · 4/16 Ar/4 BE (OESTE)", "Uw ≈ 1,5")):
+        S.text(x0 + 1.5, y - 3.3, a, 1.5); S.text(x0 + 136.5, y - 3.3, c, 1.5, "RIGHT")
+        y -= 4.6
+        S.line([(x0, y), (x0 + 138, y)], "D-MARCO-FINO")
+    S.text(x0 + 1.5, y - 3.6, "LÍMITE UH ≤ 2,1 W/m²K · CUMPLE · PERMEABILIDAD AL AIRE CLASE 4", 1.6)
+    y -= 6.0
+    S.line([(x0, y), (x0 + 138, y)], "D-MARCO")
+    y -= 7
+    S.text(x0, y, "RESUMEN: UM = %s · UC = %s · US = %s W/m²K → CUMPLE" %
+           (("%.2f" % Uf).replace(".", ","), ("%.2f" % Uc).replace(".", ","), ("%.2f" % Us).replace(".", ",")), 1.8)
+    # ---- esquema de situación de los tramos dibujados (E 1/200)
+    y -= 12
+    S.text(x0, y, "SITUACIÓN DE LOS TRAMOS DIBUJADOS · E 1/200", 2.4)
+    k = 0.1
+    VS = View(1650, -5400, 13950, 26100, X=S.ox + mm(x0 + 30), Y=S.oy + mm(y - 8 - 31500 * k / 20.0), k=k, simple=True, breaks=False)
+    VS.render(OUT, SM.M)
+    cw, ce = (1650, 6300), (9600, 13950)
+    for key, y0, y1 in ROWS:
+        for (a, b) in ((3300 if key == "D" else cw[0], cw[1]), ce):
+            p0 = VS.T(a, y0); p1 = VS.T(b, y1)
+            OUT.lw([p0, (p1[0], p0[1]), p1, (p0[0], p1[1])], "D-OCULTO", close=True, ltscale=0.2)
+    for n in range(8):
+        X, Y = VS.T(13950, SAT(n))
+        OUT.txt(X + mm(2), Y - mm(0.6), ("+%d,%02d" % (SAT(n) // 1000, (SAT(n) % 1000) // 10)) if n else "±0,00", mm(1.4), "D-NIVELES")
+    X, Y = VS.T(1650, 26100)
+    OUT.txt(X - mm(2), Y - mm(3), "DISCONTINUA: TRAMOS", mm(1.4), "D-TEXTO", align="RIGHT")
+    OUT.txt(X - mm(2), Y - mm(5.4), "DIBUJADOS A 1/20", mm(1.4), "D-TEXTO", align="RIGHT")
+    # ---- columna 2: leyenda + justificación
+    yy = SH - 52
+    S.text(x1, yy, "LEYENDA DE MATERIALES", 2.8)
+    yb = legend(S, x1, yy - 9)
+    yy = yb - 7
+    bloques = [
+        ("FACHADA · DB-HS 1", [
+            "GI MÍNIMO EXIGIDO 3 · ADOPTADO R1 + B2 + C1 → GI 4 · CUMPLE",
+            "R1 MONOCAPA 15 · C1 LP 11,5 · B2 CÁMARA 1 cm + MW NO HIDRÓFILA",
+            "ENFOSCADO HIDRÓFUGO EN LA CARA INTERIOR DE LA HOJA PRINCIPAL",
+            "FRENTES DE FORJADO: ISOKORB X80 EN EL PLANO DEL AISLAMIENTO",
+            "HUECOS: PREMARCO AISLADO, VIERTEAGUAS 10 % CON GOTERÓN",
+            "ARRANQUE: LÁMINA BAJO LA FÁBRICA + ZÓCALO HIDRÓFUGO 15 cm",
+            "DB-SI: AISLANTE EN CÁMARA A1 (LANA MINERAL), ALTURA > 18 m"]),
+        ("CUBIERTAS Y TERRAZAS · DB-HS 1 / HS 5", [
+            "CUBIERTA INVERTIDA AJARDINADA DANOSA EXT1, PTE. 1,5 % A SUMIDERO",
+            "REMONTES DE LA IMPERMEABILIZACIÓN ≥ 20 cm EN PETOS Y FACHADA",
+            "TERRAZA: PAVIMENTO FLOTANTE SOBRE PLOTS, SUMIDERO EN PUNTO BAJO",
+            "GALERÍAS Y BALCONES: PTE. HACIA EL BORDE → CANAL INOX CON REJILLA",
+            "BORDES CON BARANDILLA ANCLADA AL CANTO (h = 1,10 m, DB-SUA 1)"]),
+        ("ESTRUCTURA Y CIMENTACIÓN", [
+            "LOSAS MACIZAS HA-30 e=30 cm · VOLADIZOS e=20 cm CON ISOKORB T TIPO K",
+            "MURO DE SÓTANO HA-30 e=30 cm · DANOSA MUR1 + DREN TUBODAN 160",
+            "ZAPATA CORRIDA HA-30 · SOLERA HA-25 15 cm SOBRE ENCACHADO"]),
+        ("PROTECCIÓN FRENTE AL RUIDO · DB-HR (VER LÁMINA 3)", [
+            "FACHADA CAT-EC F 3.4: m = 157 kg/m², RA = 60 dBA (HOJA LP + TRASDOSADO)",
+            "HUECOS CORTIZO 4600 HI 4/16/4: Rw = 43 dB · SELLADO PERIMETRAL DEL PREMARCO",
+            "FORJADO: LOSA HA 30 cm (750 kg/m²) + IMPACTODAN 10 + MORTERO 75",
+            "  → SUELO FLOTANTE DESOLIDARIZADO: BANDA PERIMETRAL EN EL ARRANQUE",
+            "TRASDOSADO Y TECHO PLADUR CON MW: MEJORA ΔRA Y CORTA FLANCOS",
+            "FACHADA: D2m,nT,Atr ≥ 32 dBA (Ld 65 SUPUESTO) → ≈ 43 dBA · CUMPLE"]),
+        ("FUENTES", [
+            "DANOSA EXT1 / MUR1 · PLADUR 95 (70-35) MW, T-45 · SCHÖCK ISOKORB T K",
+            "CORTIZO 4600 HI / COR-70 · RENSON LOGGIA · CTE DB-HE, HS 1, HS 5 · CAT-EC",
+            "PLADUR 146 (48-35+e+48-35) 2MW, 98 (48-35) MW, TECHO T-45 · CTE DB-HR"]),
+    ]
+    for tit, ls in bloques:
+        S.text(x1, yy, tit, 2.2)
+        yy -= 4.6
+        for l_ in ls:
+            S.text(x1, yy, l_, 1.5)
+            yy -= 3.4
+        yy -= 3.0
 
 
 # =========================================================== SC-01 · ESTE
 def sc01():
-    S = Sheet(1, "SC-01", "SECCIÓN CONSTRUCTIVA TIPO · FACHADA ESTE",
+    S = Sheet(2, "SC-01", "SECCIÓN CONSTRUCTIVA TIPO · FACHADA ESTE",
               "VIVIENDAS: FORJADO INFERIOR (P6) · FACHADA CON CORREDERA Y BALCÓN · FORJADO SUPERIOR (P7) · ENCUENTRO CON CUBIERTA AJARDINADA",
               "E 1/20")
     ytop = S.panel(18, SW - 18, SH - 52, "SECCIÓN 1",
@@ -374,7 +463,7 @@ def sc01():
 
 # =========================================================== SC-02 · OESTE
 def sc02():
-    S = Sheet(2, "SC-02", "SECCIÓN CONSTRUCTIVA TIPO · FACHADA OESTE Y TERRAZA AJARDINADA",
+    S = Sheet(3, "SC-02", "SECCIÓN CONSTRUCTIVA TIPO · FACHADA OESTE Y TERRAZA AJARDINADA",
               "GALERÍA DE ACCESO (P6) · FACHADA DE DOBLE HOJA CON TRASDOSADO PLADUR · TERRAZA COMUNITARIA AJARDINADA +22,00 · CUBIERTA AJARDINADA Y SUMIDERO",
               "E 1/20")
     S.panel(18, SW - 18, SH - 52, "SECCIÓN 2",
@@ -481,7 +570,7 @@ def sc02():
 
 # =========================================================== SC-03 · ARRANQUES
 def sc03():
-    S = Sheet(3, "SC-03", "ARRANQUES · PATIO SOBRE SÓTANO, MURO DE SÓTANO Y CIMENTACIÓN",
+    S = Sheet(4, "SC-03", "ARRANQUES · PATIO SOBRE SÓTANO, MURO DE SÓTANO Y CIMENTACIÓN",
               "PLANTA BAJA ±0,00 SOBRE GARAJE (LOCAL NO HABITABLE) · PATIO EXTERIOR SOBRE SÓTANO · MURO DE SÓTANO CON IMPERMEABILIZACIÓN Y DRENAJE DANOSA MUR1",
               "E 1/20")
     mid = SW / 2
@@ -596,7 +685,7 @@ def sc03():
 
 # =========================================================== SC-04 · DETALLES 1/10
 def sc04():
-    S = Sheet(4, "SC-04", "DETALLES CONSTRUCTIVOS · E 1/10",
+    S = Sheet(5, "SC-04", "DETALLES CONSTRUCTIVOS · E 1/10",
               "SUMIDERO DE CUBIERTA AJARDINADA · JARDINERA DE TERRAZA · UMBRAL DE CORREDERA CON ISOKORB · BORDE DE BALCÓN CON PIEL MÓVIL",
               "E 1/10 · 1/5")
     mid, ym = SW / 2, 300
@@ -838,7 +927,7 @@ def legend(S, x, y):
 
 
 def sc05():
-    S = Sheet(5, "SC-05", "ESQUEMA GENERAL · EVACUACIÓN DE PLUVIALES · TRANSMITANCIAS",
+    S = Sheet(6, "SC-05", "ESQUEMA GENERAL · EVACUACIÓN DE PLUVIALES · TRANSMITANCIAS",
               "SITUACIÓN DE LAS SECCIONES Y DETALLES EN LA SECCIÓN A-A' · RECORRIDO DEL AGUA · CÁLCULO DE U (CTE DB-HE 2019) · LEYENDA · FUENTES",
               "E 1/100")
     S.panel(18, 250, SH - 52, "ESQUEMA", "SECCIÓN A-A' (CRUJÍA)", ["SITUACIÓN DE SC-00…SC-06 Y SUMIDEROS"], "E 1/100")
@@ -1010,7 +1099,7 @@ def planta_fachada():
 
 
 def sc06():
-    S = Sheet(6, "SC-06", "FACHADA OESTE · COMPOSICIÓN DEL MURO Y ENCUENTROS · E 1/5",
+    S = Sheet(7, "SC-06", "FACHADA OESTE · COMPOSICIÓN DEL MURO Y ENCUENTROS · E 1/5",
               "CAT-EC F 3.4 (RE LC SP AT YL) + ENFOSCADO HIDRÓFUGO · DINTEL Y FRENTE DE FORJADO · ALFÉIZAR · ARRANQUE SOBRE VOLADIZO · "
               "SECCIÓN HORIZONTAL POR PILAR Y JAMBA",
               "E 1/5")
@@ -1159,43 +1248,276 @@ def sc06():
     return S
 
 
+# ===================================================================== L-03 · RUIDO (DB-HR)
+IMGS = []                       # (lámina, ruta relativa a salida/, X0, Y0, X1, Y1) en unidades de modelo
+HR_K = 1000.0 / 21.66 / 300.0   # mm de papel por px de las plantas (A2 1/200 -> E 1/300)
+HR_COL = [("P", "RECINTO PROTEGIDO", "DORMITORIOS, ESTARES, COMEDORES Y COCINAS ABIERTAS AL ESTAR"),
+          ("H", "RECINTO HABITABLE", "BAÑOS, ASEOS, COCINAS CERRADAS"),
+          ("C", "ZONA COMÚN (RECINTO HABITABLE)", "ESCALERAS, VESTÍBULOS, COMEDOR, SALA Y GIMNASIO COMUNITARIOS"),
+          ("A", "RECINTO DE ACTIVIDAD", "LOCALES DE PB, SALA POLIVALENTE Y GARAJE"),
+          ("I", "RECINTO DE INSTALACIONES", "CUARTOS TÉCNICOS (VER NOTA)"),
+          ("N", "RECINTO NO HABITABLE", "TRASTEROS, CÁMARAS, PATINILLOS")]
+
+
+def swatch(S, x0, y0, x1, y1, rgb):
+    h = OUT.msp.add_hatch(dxfattribs={"layer": "D-MARCO-FINO"})
+    h.set_solid_fill(color=7, rgb=rgb)
+    X0, Y0 = S.P(x0, y0); X1, Y1 = S.P(x1, y1)
+    h.paths.add_polyline_path([(X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1)], is_closed=True)
+    OUT._reg(h)
+    S.rect(x0, y0, x1, y1, "D-MARCO-FINO")
+
+
+def hr_plan(S, meta, key, x, ytop, titulo):
+    """coloca la planta coloreada (imagen) con su título; devuelve (x0, ytop, k) para etiquetar"""
+    m = meta[key]
+    w, h = m["w"] * HR_K, m["h"] * HR_K
+    X0, Y0 = S.P(x, ytop - h); X1, Y1 = S.P(x + w, ytop)
+    IMGS.append((S.code, "img/" + m["file"], X0, Y0, X1, Y1, m["w"], m["h"]))
+    S.rect(x, ytop - h, x + w, ytop, "D-MARCO-FINO")
+    S.text(x, ytop + 2.5, titulo, 2.2)
+    for px, py, s in m["notes"]:
+        S.text(x + px * HR_K, ytop - py * HR_K, s, 1.3, "MIDDLE")
+    return (x, ytop)
+
+
+def hr_tag(S, org, px, py, code, dx=0.0, dy=0.0):
+    x0, yt = org
+    x, y = x0 + px * HR_K, yt - py * HR_K
+    xt, yt2 = x + dx, y + dy
+    if dx or dy:
+        S.line([(x, y), (xt, yt2)], "D-COTA" if "D-COTA" in [l.dxf.name for l in OUT.doc.layers] else "D-MARCO-FINO")
+    n = 16
+    S.line([(xt + 2.3 * math.cos(2 * math.pi * i / n), yt2 + 2.3 * math.sin(2 * math.pi * i / n)) for i in range(n)],
+           "D-MARCO", close=True)
+    hh = OUT.msp.add_hatch(dxfattribs={"layer": "D-MARCO-FINO"})
+    hh.set_solid_fill(color=7, rgb=(255, 255, 255))
+    hh.paths.add_polyline_path([S.P(xt + 2.3 * math.cos(2 * math.pi * i / n), yt2 + 2.3 * math.sin(2 * math.pi * i / n))
+                                for i in range(n)], is_closed=True)
+    OUT._reg(hh)
+    S.text(xt, yt2 - 0.75, code, 1.5, "CENTER")
+
+
+def hr_table(S, x, y, cols, rows, head, rh=4.2, hs=1.45):
+    ls = hs * 1.75
+    """tabla genérica: cols = anchos (mm); devuelve y final"""
+    W = sum(cols)
+    S.line([(x, y), (x + W, y)], "D-MARCO")
+    xx = x
+    for w, t in zip(cols, head):
+        S.text(xx + 1.2, y - rh + 1.1, t, hs + 0.15)
+        xx += w
+    y -= rh + 0.6
+    S.line([(x, y), (x + W, y)], "D-MARCO-FINO")
+    for r in rows:
+        nl = max(len(c) if isinstance(c, list) else 1 for c in r)
+        xx = x
+        for w, c in zip(cols, r):
+            for i, l_ in enumerate(c if isinstance(c, list) else [c]):
+                S.text(xx + 1.2, y - rh + 1.2 - i * ls, l_, hs)
+            xx += w
+        y -= rh + (nl - 1) * ls
+        S.line([(x, y), (x + W, y)], "D-MARCO-FINO")
+    xx = x
+    S.line([(x, y), (x, y + 0)], "D-MARCO-FINO")
+    return y
+
+
+def sc_hr():
+    import json
+    from ac_plantas import COL
+    meta = json.load(open(os.path.join(HERE, "salida", "img", "HR_meta.json")))
+    S = Sheet(1, "L-03", "PROTECCIÓN FRENTE AL RUIDO · DB-HR · PLANTAS E 1/300",
+              "CLASIFICACIÓN DE RECINTOS (CTE DB-HR, ANEJO A), EXIGENCIAS DE AISLAMIENTO ACÚSTICO (APDO. 2.1) Y SOLUCIONES "
+              "CONSTRUCTIVAS ADOPTADAS EN CADA ELEMENTO DE SEPARACIÓN",
+              "E 1/300 · A1", hoja="LÁMINA 3 / 3", serie="PROTECCIÓN FRENTE AL RUIDO")
+    # ---- fila 1: sótano, PB, P1, P2, P3
+    yt1, gap = 541.0, 4.0
+    org = {}
+    x = 14.0
+    for key in ["01", "02", "03", "04", "05"]:
+        F = __import__("ac_plantas").FLOORS[key]
+        org[key] = hr_plan(S, meta, key, x, yt1, "%s · %s" % (F["name"], F["lvl"]))
+        x += meta[key]["w"] * HR_K + gap
+    xr = x + 6
+    # ---- fila 2: P4..P7
+    yt2 = yt1 - max(meta[k]["h"] for k in ["02", "03"]) * HR_K - 12
+    x = 14.0
+    for key in ["06", "07", "08", "09"]:
+        F = __import__("ac_plantas").FLOORS[key]
+        org[key] = hr_plan(S, meta, key, x, yt2, "%s · %s" % (F["name"], F["lvl"]))
+        x += meta[key]["w"] * HR_K + gap
+    xs = x + 6
+    ybot2 = yt2 - meta["06"]["h"] * HR_K
+    # ---- códigos de elementos en la planta segunda (tipo)
+    o = org["04"]
+    for px, py, c, dx, dy in [(140, 557, "S1", -9, 6), (218, 700, "S2", 8, 4), (180, 690, "T1", 0, 0),
+                              (68, 640, "F1", -10, 0), (553, 700, "F1", 10, 0), (553, 760, "H1", 10, -4),
+                              (450, 1210, "S1", 0, 0), (300, 430, "R1", 0, 0)]:
+        hr_tag(S, o, px, py, c, dx, dy)
+    o = org["02"]
+    hr_tag(S, o, 1520 - 1080, 1050 - 300 + 40, "R2")
+    o = org["07"]
+    hr_tag(S, o, 1640 - 1100, 1400 - 300 + 40, "R2")
+    # ---- leyenda de recintos (columna derecha fila 1)
+    y = yt1 + 2.5
+    S.text(xr, y, "TIPOS DE RECINTO · DB-HR ANEJO A", 2.6)
+    y -= 8
+    for c, t, d in HR_COL:
+        swatch(S, xr, y - 2.2, xr + 12, y + 3.2, COL[c])
+        S.text(xr + 15, y + 0.6, t, 1.9)
+        S.text(xr + 15, y - 2.4, d, 1.3)
+        y -= 9.0
+    S.rect(xr, y - 2.2, xr + 12, y + 3.2, "D-MARCO-FINO")
+    S.text(xr + 15, y + 0.6, "ESPACIO EXTERIOR", 1.9)
+    S.text(xr + 15, y - 2.4, "GALERÍAS ABIERTAS, TERRAZAS, PATIOS (NO SON RECINTOS)", 1.3)
+    y -= 12
+    S.text(xr, y, "CRITERIOS", 2.2)
+    y -= 5
+    for l_ in ["· CADA VIVIENDA ES UNA UNIDAD DE USO. LOS LOCALES DE PB, LA",
+               "  SALA POLIVALENTE Y EL GARAJE SON RECINTOS DE ACTIVIDAD.",
+               "· LAS GALERÍAS DE ACCESO SON ABIERTAS: LA PARED VIVIENDA-",
+               "  GALERÍA ES FACHADA A ZONA COMÚN (PUERTA + MURO).",
+               "· COMEDOR, SALA COMÚN Y GIMNASIO: ZONA COMÚN HABITABLE",
+               "  (GIMNASIO EN P5: SE AÍSLA COMO ACTIVIDAD, R2 BAJO P6).",
+               "· INSTALACIONES: EL PROYECTO NO GRAFÍA CUARTOS TÉCNICOS;",
+               "  SE PREVÉN EN SÓTANO JUNTO AL NÚCLEO, CON DnT,A ≥ 55 dBA",
+               "  A RECINTOS PROTEGIDOS (AQUÍ NINGUNO COLINDANTE).",
+               "· ASCENSOR SIN CUARTO DE MÁQUINAS: HUECO DE HA, MÁQUINA",
+               "  SOBRE APOYOS ELÁSTICOS; NO COLINDA CON DORMITORIOS."]:
+        S.text(xr, y, l_, 1.35)
+        y -= 3.1
+    y -= 4
+    S.text(xr, y, "CÓDIGOS DE ELEMENTOS (PLANTA SEGUNDA)", 2.2)
+    y -= 5
+    for c, d in [("F1", "FACHADA CAT-EC F 3.4"), ("H1", "HUECO CORTIZO 4600 HI"),
+                 ("S1", "SEPARACIÓN ENTRE VIVIENDAS"), ("S2", "SEPARACIÓN VIVIENDA-ZONA COMÚN"),
+                 ("T1", "TABIQUERÍA INTERIOR"), ("R1", "FORJADO ENTRE VIVIENDAS"),
+                 ("R2", "FORJADO SOBRE ACTIVIDAD")]:
+        S.text(xr, y, c, 1.6)
+        S.text(xr + 8, y, d, 1.4)
+        y -= 3.4
+    # ---- soluciones (fila 2 a la derecha)
+    xS, yS = xs, yt2 + 2.5
+    S.text(xS, yS, "SOLUCIONES CONSTRUCTIVAS · VALORES DE ENSAYO DEL FABRICANTE", 2.6)
+    cols = [12, 196, 46, 50]
+    rows = [
+        ["F1", ["MONOCAPA 15 + LP 115 + ENFOSCADO 15 + CÁMARA 10 + MW 80 + PLADUR 95 (70-35) MW",
+                "CAT-EC F 3.4 (RE LC SP AT YL) · m = 157 kg/m²"], "RA = 60 dBA", "CAT-EC"],
+        ["H1", ["CORTIZO 4600 HI CORREDERA ELEVABLE, VIDRIO 4/16/4",
+                "PREMARCO AISLADO Y SELLADO PERIMETRAL CONTINUO"], "Rw = 43 dB", "FICHA CORTIZO"],
+        ["S1", ["PLADUR 146 (48-35 + e + 48-35) 2MW · 4 x 12,5 · DOBLE ESTRUCTURA",
+                "ARRIOSTRADA SOLO EN EL CANTO · BANDA ELÁSTICA EN SUELO Y TECHO"], "RA = 62,8 dBA", "PLADUR · P. 08"],
+        ["S2", ["SOLUCIÓN S1 HACIA LA GALERÍA + PUERTA DE ENTRADA ACÚSTICA",
+                "CON BURLETE PERIMETRAL Y CIERRE AUTOMÁTICO INFERIOR"], ["RA = 62,8 dBA", "PUERTA RA ≥ 30"], "PLADUR"],
+        ["T1", ["PLADUR 98 (48-35) MW · 2 x 12,5 · ENTRE ESTANCIAS DE LA VIVIENDA"],
+         "RA = 52,5 dBA", "PLADUR · TAB. M"],
+        ["R1", ["LOSA HA 30 cm (≈ 750 kg/m²) + IMPACTODAN 10 + MORTERO 75 + GRES",
+                "+ TECHO PLADUR T-45 1 x 12,5 + PL75 MW (FORJADO BASE 500 kg/m²)"],
+         ["RA ≥ 66 dBA", "Ln,w ≤ 70 − ΔLw"], "PLADUR · DANOSA"],
+        ["R2", ["R1 CON TECHO PLADUR T-45 2 x 12,5 + PL75 MW BAJO VIVIENDAS",
+                "COLINDANTES CON LOCALES, GARAJE (FORJADO PB) Y GIMNASIO P5"], ["RA ≥ 71 dBA", "Ln,w ≤ 70 − ΔLw"], "PLADUR"],
+    ]
+    yy = hr_table(S, xS, yS - 4, cols, rows, ["", "COMPOSICIÓN", "AISLAMIENTO", "FUENTE"], rh=5.6, hs=1.9)
+    S.text(xS, yy - 5, "RA: ÍNDICE GLOBAL DE REDUCCIÓN ACÚSTICA EN LABORATORIO (dBA). Ln,w DEL CONJUNTO FORJADO + TECHO SEGÚN GUÍA PLADUR;", 1.7)
+    S.text(xS, yy - 9, "EL SUELO FLOTANTE IMPACTODAN 10 RESTA SU ΔLw (FICHA DANOSA). LA COMPROBACIÓN IN SITU (DnT,A, L'nT,w) SE HACE CON LA", 1.7)
+    S.text(xS, yy - 13, "OPCIÓN GENERAL (UNE-EN 12354, HERRAMIENTA OFICIAL DEL CTE), CONSIDERANDO LAS TRANSMISIONES POR FLANCOS.", 1.7)
+    # ---- franja inferior: exigencias
+    yE = ybot2 - 9
+    S.line([(14, yE + 5), (SW - 14, yE + 5)], "D-MARCO-FINO")
+    S.text(14, yE, "EXIGENCIAS DE AISLAMIENTO ACÚSTICO · DB-HR 2.1 · JUSTIFICACIÓN", 2.6)
+    cols = [78, 44, 30, 64, 78, 50, 40, 26]
+    rows = [
+        ["PROTEGIDO ↔ OTRA VIVIENDA (MISMA PLANTA)", "DnT,A ≥ 50 dBA", "NO EXIGIDO", "S1", "RA 62,8 dBA (> 50 + MARGEN FLANCOS)", "", "", "CUMPLE"],
+        ["PROTEGIDO ↔ VIVIENDA SUPERIOR / INFERIOR", "DnT,A ≥ 50 dBA", "L'nT,w ≤ 65 dB", "R1", "RA ≥ 66 dBA · SUELO FLOTANTE", "", "", "CUMPLE"],
+        ["PROTEGIDO ↔ ZONA COMÚN (GALERÍA, ESCALERA)", "DnT,A ≥ 50 dBA (*)", "L'nT,w ≤ 65 dB", "S2", "PUERTA RA ≥ 30 · MURO RA ≥ 50", "", "", "CUMPLE"],
+        ["PROTEGIDO ↔ ACTIVIDAD (LOCALES, GARAJE, GIMNASIO)", "DnT,A ≥ 55 dBA", "L'nT,w ≤ 60 dB", "R2", "RA ≥ 71 dBA · SUELO FLOTANTE", "", "", "CUMPLE"],
+        ["PROTEGIDO ↔ INSTALACIONES", "DnT,A ≥ 55 dBA", "L'nT,w ≤ 60 dB", "-", "SIN COLINDANCIA (NOTA)", "", "", "-"],
+        ["HABITABLE ↔ OTRA VIVIENDA / ZONA COMÚN", "DnT,A ≥ 45 dBA (*)", "NO EXIGIDO", "S1 / S2", "PUERTA RA ≥ 20 · MURO RA ≥ 50", "", "", "CUMPLE"],
+        ["TABIQUERÍA DE LA MISMA VIVIENDA", "RA ≥ 33 dBA", "NO EXIGIDO", "T1", "RA 52,5 dBA", "", "", "CUMPLE"],
+        ["FACHADA · RUIDO EXTERIOR (Ld SUPUESTO 65 dBA)", "D2m,nT,Atr ≥ 32 / 30", "NO EXIGIDO", "F1 + H1", "≈ 43 dBA (40 % HUECO, ESTIMADO)", "", "", "CUMPLE"],
+        ["ZONAS COMUNES CERRADAS (COMEDOR, SALA, GIMNASIO)", "A ≥ 0,2 m²/m³", "NO EXIGIDO", "TECHO", "PLADUR FONOABSORBENTE PERFORADO", "", "", "CUMPLE"],
+    ]
+    rows = [[r[0], r[1], r[2], r[3], r[4], r[7]] for r in rows]
+    cols = [128, 58, 44, 26, 104, 24]
+    hr_table(S, 14, yE - 4, cols, rows,
+             ["RECINTOS (EMISOR ↔ RECEPTOR)", "RUIDO AÉREO", "RUIDO IMPACTO", "ELEM.", "SOLUCIÓN / VALOR", ""],
+             rh=5.0, hs=1.8)
+    xn = 14 + sum(cols) + 10
+    for i, l_ in enumerate([
+            "(*) CON PUERTA O VENTANA: SE EXIGE RA ≥ 30 dBA A LA PUERTA",
+            "    Y RA ≥ 50 dBA AL MURO (PROTEGIDO); RA ≥ 20 Y ≥ 50 (HABITABLE).",
+            "Ld: ÍNDICE DE RUIDO DÍA. NO SE DISPONE DEL MAPA DE RUIDO; SE",
+            "    ADOPTA 65 dBA (VÍA URBANA PRINCIPAL PRÓXIMA) DEL LADO DE LA",
+            "    SEGURIDAD · TABLA 2.1: DORMITORIOS 32 dBA, ESTANCIAS 30 dBA.",
+            "FACHADA: R COMPUESTO = −10 log(0,6·10^-6,0 + 0,4·10^-3,9) ≈ 43 dBA",
+            "    (CIEGO RA 60, HUECO Rw+Ctr ≈ 39); D2m,nT,Atr ≈ R ≥ 32 · CUMPLE.",
+            "ENCUENTROS: TABIQUES Y SEPARADORES SOBRE BANDA ELÁSTICA, SIN",
+            "    CONTINUIDAD DEL SUELO FLOTANTE ENTRE VIVIENDAS; CAJAS DE",
+            "    MECANISMOS NO ENFRENTADAS; PASOS DE INSTALACIONES SELLADOS."]):
+        S.text(xn, yE - 7 - i * 4.4, l_, 1.75)
+    S.nota("PLANTAS DEL PROYECTO (LÁMINAS 01-09, E 1/200) REDUCIDAS A E 1/300 Y COLOREADAS POR TIPO DE RECINTO. "
+           "VALORES DE AISLAMIENTO DE LAS FICHAS DE PLADUR, CORTIZO, DANOSA Y DEL CAT-EC. Ld A CONFIRMAR EN EL MAPA DE RUIDO DE GRANADA.")
+    S.scalebar(SW - 150, 13.0, 300, 20, 5)
+    return S
+
+
 # ===================================================================== SALIDA
 def export(sheets, outdir):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.backends.backend_pdf import PdfPages
+    from PIL import Image
     from ezdxf.addons.drawing import RenderContext, Frontend
     from ezdxf.addons.drawing.matplotlib import MatplotlibBackend
     from ezdxf.addons.drawing.config import Configuration, BackgroundPolicy, ColorPolicy, LineweightPolicy
 
     os.makedirs(outdir, exist_ok=True)
+    # imágenes raster (plantas DB-HR): entidad IMAGE en el DXF, ruta relativa a la carpeta salida/
+    for code, rel, X0, Y0, X1, Y1, pw, ph in IMGS:
+        idef = OUT.doc.add_image_def(filename=rel, size_in_pixel=(pw, ph))
+        e = OUT.msp.add_image(idef, insert=(X0, Y0), size_in_units=(X1 - X0, Y1 - Y0),
+                              dxfattribs={"layer": "D-IMAGEN"} if "D-IMAGEN" in OUT.doc.layers else {})
+        OUT.owner[e.dxf.handle] = code
     dxf = os.path.join(outdir, "SC_seccion_constructiva.dxf")
     OUT.doc.saveas(dxf)
     cfg = Configuration(background_policy=BackgroundPolicy.WHITE, color_policy=ColorPolicy.COLOR,
                         lineweight_scaling=1.0, min_lineweight=0.05)
-    pdf = os.path.join(outdir, "SC_seccion_constructiva.pdf")
-    with PdfPages(pdf) as pp:
-        for S in sheets:
-            fig = plt.figure(figsize=(SW / 25.4, SH / 25.4))
-            ax = fig.add_axes([0, 0, 1, 1])
-            ctx = RenderContext(OUT.doc)
-            code = S.code
-            Frontend(ctx, MatplotlibBackend(ax, adjust_figure=False), config=cfg).draw_layout(
-                OUT.msp, finalize=True, filter_func=lambda e, c=code: OUT.owner.get(e.dxf.handle) == c)
-            ax.set_xlim(S.ox, S.ox + mm(SW)); ax.set_ylim(S.oy, S.oy + mm(SH))
-            ax.set_aspect("equal"); ax.axis("off")
-            pp.savefig(fig)
-            fig.savefig(os.path.join(outdir, "%s.png" % code), dpi=int(os.environ.get("SC_DPI", "110")))
-            plt.close(fig)
-            print("lámina", code)
-    return dxf, pdf
+    grupos = [("ENTREGA_L-02_L-03.pdf", [S for S in sheets if S.code.startswith("L-")]),
+              ("EXTRA_detalles_SC-01_SC-06.pdf", [S for S in sheets if S.code.startswith("SC-")])]
+    pdfs = []
+    for name, grp in grupos:
+        if not grp:
+            continue
+        pdf = os.path.join(outdir, name)
+        with PdfPages(pdf) as pp:
+            for S in grp:
+                fig = plt.figure(figsize=(S.W / 25.4, SH / 25.4))
+                ax = fig.add_axes([0, 0, 1, 1])
+                for code, rel, X0, Y0, X1, Y1, pw, ph in IMGS:
+                    if code == S.code:
+                        ax.imshow(Image.open(os.path.join(outdir, rel)), extent=(X0, X1, Y0, Y1),
+                                  zorder=0, interpolation="antialiased")
+                ctx = RenderContext(OUT.doc)
+                code = S.code
+                Frontend(ctx, MatplotlibBackend(ax, adjust_figure=False), config=cfg).draw_layout(
+                    OUT.msp, finalize=True,
+                    filter_func=lambda e, c=code: e.dxftype() != "IMAGE" and OUT.owner.get(e.dxf.handle) == c)
+                ax.set_xlim(S.ox, S.ox + mm(S.W)); ax.set_ylim(S.oy, S.oy + mm(SH))
+                ax.set_aspect("equal"); ax.axis("off")
+                pp.savefig(fig, dpi=300)
+                fig.savefig(os.path.join(outdir, "%s.png" % S.code), dpi=int(os.environ.get("SC_DPI", "110")))
+                plt.close(fig)
+                print("lámina", S.code)
+        pdfs.append(pdf)
+    return dxf, pdfs
 
 
 def modelo_1a1(x=None):
     """el modelo completo a escala real junto a las láminas (sin etiqueta: no va al PDF)"""
     OUT.tag = None
-    X = mm(NSHEETS * 1000.0 + 200) if x is None else x
+    X = mm(NSHEETS * 1300.0 + 200) if x is None else x
     v = View(1500, -5700, 14000, 26200, X=X, Y=0, k=1.0, breaks=False)
     v.render(OUT, SM.M)
     OUT.txt(X, mm(-14), "MODELO 1:1 (mm) · SECCIÓN CONSTRUCTIVA COMPLETA · ORIGEN DE COORDENADAS = SECCION1.DWG",
@@ -1204,8 +1526,8 @@ def modelo_1a1(x=None):
 
 if __name__ == "__main__":
     only = sys.argv[1:]
-    fns = [sc00, sc01, sc02, sc03, sc04, sc05] + ([sc06] if "sc06" in globals() else [])
-    sheets = [f() for f in fns if not only or f.__name__[2:] in only]
+    fns = [sc00, sc_hr, sc01, sc02, sc03, sc04, sc05, sc06]
+    sheets = [f() for f in fns if not only or f.__name__[2:].strip('_') in only]
     if not only:
         modelo_1a1()
     export(sheets, os.path.join(HERE, "salida"))
