@@ -537,7 +537,7 @@ M.rect(XB1, ROOF - 300, XB1 + 40, PT, "xps", "D-CORTE-FINO")
 M.rect(XB1 + 40, ROOF - 310, XB1 + 43, PT, "alu", "D-CORTE-FINO")
 # albardillas de aluminio plegado: pendiente 10,5º (> 10º, DB-HS 1 2.3.3.7) hacia la cubierta, para no manchar
 # la fachada, y goterones separados > 20 mm de ambos paramentos del peto
-for xo, xi in ((XW["mono"][0] - 30, XSL0 + 175), (XB1 + 75, XB1 - 175)):
+for xo, xi in ((XW["mono"][0] - 30, XSL0 + 228), (XB1 + 75, XB1 - 175)):   # oeste: cubre también el XPS 40 interior del peto
     d = 0.185 * abs(xo - xi)
     hi, lo = PT + 8 + d, PT + 8
     sg = 1 if xi > xo else -1
@@ -592,6 +592,15 @@ for d in (0, RB_D - 4):
     M.poly([(xo, rb(xo) + d), (xin0 + 4, rb(xin0) + d), (xin0 + 4, rb(xin0) + d + 4), (xo, rb(xo) + d + 4)],
            "pvc", "D-CORTE-FINO")
 M.rect(xin0 + 4, rb(xin0) - 40, xin0 + 12, rb(xin0) + RB_D + 40, "epdm", "D-CORTE-FINO")   # collarín soldado a la lámina
+# XPS 40 en la cara interior del peto oeste (el peto de HA queda dentro del aislamiento de fachada; sin esta
+# capa su cara hacia la cubierta sería un puente térmico): desde el chaflán hasta la albardilla, con hueco
+# para el rebosadero, cuyo tubo lo atraviesa
+XPI0, XPI1 = xin0 + 13, xin0 + 53
+for y0_, y1_ in ((fpr(xin0) + CH + 12, rb(XPI1) - 6), (rb(xin0) + RB_D + 6, PT)):
+    M.rect(XPI0, y0_, XPI1, y1_, "xps", "D-CORTE-FINO")
+for d in (0, RB_D - 4):
+    M.poly([(xin0 + 4, rb(xin0 + 4) + d), (XPI1 + 6, rb(XPI1 + 6) + d), (XPI1 + 6, rb(XPI1 + 6) + d + 4),
+            (xin0 + 4, rb(xin0 + 4) + d + 4)], "pvc", "D-CORTE-FINO")
 
 # DANODREN R-20 + DANOFELT PY 200 filtrante + sustrato DANOGREEN TERRA 60 + DANOGREEN SEDUM
 GRV = 420    # banda perimetral de grava (zona estéril) junto a petos
@@ -600,7 +609,7 @@ for a, b in ((xin0 + CH + 12, SUM_R - 160), (SUM_R + 160, xin1 - CH - 12)):
     M.geo([(a, fpr(a) + 138), (b, fpr(b) + 138)])
 # grava 16/32: el sumidero está a 29 cm del peto oeste, así que la banda perimetral oeste y la del
 # sumidero forman una sola zona de grava; al este, banda perimetral de 42 cm
-xg_w = (xin0 + 10, SUM_R + 300)
+xg_w = (XPI1 + 4, SUM_R + 300)
 xg_e = (xin1 - GRV, xin1 - 10)
 for a, b in (xg_w, xg_e):
     top = max(fpr(a), fpr(b)) + 250

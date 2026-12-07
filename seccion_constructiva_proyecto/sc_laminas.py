@@ -73,7 +73,7 @@ class Sheet:
         xr = SW - 62
         self.text(xr, SH - 19, self.serie + "  " + escala, 3.4, "RIGHT")
         self.text(xr, SH - 25.5, "CONSTRUCCIÓN 3 · ETSAG · PROF. FERNANDO ACALE", 1.9, "RIGHT")
-        self.text(xr, SH - 30.0, "VIVIENDAS EN ZAIDÍN – CAMPUS DE LA SALUD, GRANADA · ZONA CLIMÁTICA C3", 1.9, "RIGHT")
+        self.text(xr, SH - 30.0, "VIVIENDA SOCIAL JUNTO AL PTS · AVDA. DE LA ILUSTRACIÓN, GRANADA · ZONA CLIMÁTICA C3", 1.9, "RIGHT")
         self.text(xr, SH - 34.5, AUTOR, 1.9, "RIGHT")
         self.line([(SW - 56, SH - 40), (SW - 56, SH - 8)], "D-MARCO")
         self.text(SW - 32, SH - 27, self.code, 7.5, "MIDDLE")
@@ -249,15 +249,15 @@ def sc00():
         (10000, -50, "GRES + MORTERO 75 + IMPACTODAN 10"),
         (10000, -250, "LOSA HA e=30 cm"),
         (11450, -400, "XPS 50 PERIMETRAL EN EL ARRANQUE"),
-        (10000, -440, "LANA MINERAL 60 BAJO FORJADO + PLACA (TECHO DEL GARAJE)"),
+        (10000, -440, "LANA DE ROCA 60 (A1, DB-SI) + PLACA · TECHO DEL GARAJE"),
         (11250, -500, "MURO DE SÓTANO HA-30 e=30 cm"),
     ], "R", SW - 18, ymin=yc0, ymax=yc1)
     # ------------------------------------------------ FILA D · solera y cimentación
     yd0, yd1 = V["D"]
     S.label(V["DW"], [
-        (4500, -4020, "SOLERA HA-25 e=15 cm FRATASADA + MALLAZO ME 15x15 Ø6"),
-        (4500, -4150, "LÁMINA DE POLIETILENO (BARRERA DE VAPOR)"),
-        (4500, -4225, "ENCACHADO DE GRAVA e=15 cm (CAPA DRENANTE)"),
+        (4500, -4020, "SOLERA HA-25 15 cm + MALLAZO ME 15x15 Ø6 · FRATASADO MECÁNICO CON CUARZO"),
+        (4500, -4150, "LÁMINA DE POLIETILENO (SEPARADORA, BAJO LA SOLERA)"),
+        (4500, -4225, "ENCACHADO DE GRAVA 15 cm (CAPA DRENANTE D1 · DB-HS 1 SUELOS)"),
         (4500, -4700, "TERRENO NATURAL"),
     ], "L", 20, ymin=yd0, ymax=yd1)
     S.label(V["DE"], [
@@ -361,6 +361,7 @@ def detalles_l02(S):
     ], "L", xl, ymin=38, ymax=124, h=H, gap=G, step=0)
     S.label(V, [
         (xin0 + 6, PT - 95, "PERFIL DE REMATE + SELLADO"),
+        (xin0 + 33, 25560, "XPS 40 EN LA CARA INTERIOR DEL PETO"),
         (xin0 + 6, 25420, "REMONTE BICAPA ≥ 20 cm"),
         (xin0 - 70, 25150, "PETO HA e=15 cm"),
         (4820, 25150, "GRAVA 16/32 · ZONA ESTÉRIL"),
@@ -392,16 +393,16 @@ def detalles_l02(S):
     # ---- comprobaciones
     y = 66
     S.text(xl1, y, "COMPROBACIÓN DE PUNTOS SINGULARES", 1.9)
-    for l_ in ["DB-HS 1 · VIERTEAGUAS 11º ≥ 10º, GOTERÓN 37 ≥ 20 mm, ENTREGA LATERAL 2 cm",
-               "DB-HS 1 · ALBARDILLAS 10,5º ≥ 10º, GOTERONES SEPARADOS ≥ 2 cm",
-               "DB-HS 1 · ZÓCALO 31 > 30 cm · BARRERA BAJO LA FÁBRICA > 15 cm",
-               "DB-HS 1 · FORJADOS: JUNTA 2 cm + GOTERÓN DEL VOLADIZO (SOLUCIÓN a)",
-               "DB-HS 1 · REMONTES ≥ 20 cm SOBRE LA PROTECCIÓN, CON REMATE",
-               "DB-HS 1 · REBOSADERO EN PETO (UN SUMIDERO POR PAÑO), VUELO ≥ 5 cm",
-               "DB-HS 1 · JUNTA PERIMETRAL EPS 12 mm Y CHAFLÁN 45º EN PETOS",
-               "DB-SUA 1 · BARANDILLA h 1,10 m, LUZ ≤ 10 cm, HUECO INFERIOR ≤ 5 cm,",
-               "     SIN PUNTOS ESCALABLES ENTRE 30 Y 50 cm",
-               "DB-HE 1 · PUENTES TÉRMICOS: ISOKORB EN VOLADIZOS, PATIO EN CUBIERTA INVERTIDA,",
+    for l_ in ["DB-HS 1 · VIERTEAGUAS 11º ≥ 10º, GOTERÓN A 37 ≥ 20 mm, ENTREGA LATERAL 2 cm, LÁMINA BAJO EL VIERTEAGUAS",
+               "DB-HS 1 · ALBARDILLAS 10,5º ≥ 10º, GOTERONES ≥ 2 cm · REBOSADERO EN PETO, VUELO 6 ≥ 5 cm",
+               "DB-HS 1 · ZÓCALO 31 > 30 cm · BARRERA > 15 cm · REMONTES ≥ 20 cm CON PERFIL DE REMATE",
+               "DB-HS 1 · FORJADOS: JUNTA 2 cm + GOTERÓN (SOL. a) · VOLADIZOS > 20 cm: LÁMINA, PROTECCIÓN ≥ 15 cm Y GOTERÓN",
+               "DB-HS 1 · CUBIERTA: JUNTA PERIMETRAL EPS 12 mm, CHAFLÁN 45º, PENDIENTE 1,5 % (1–5 %)",
+               "DB-HS 1 · JUNTAS DE DILATACIÓN DE LA HOJA PRINCIPAL ≤ 12 m, SELLANTE SOBRE CORDÓN, FUERA DE JAMBAS",
+               "DB-HS 1 · PILARES EN FACHADA: EMPARCHADO SOBRE EPS, MALLA ± 25 cm Y Φ6 CADA 5 HILADAS",
+               "DB-HS 3 · ADMISIÓN DE AIRE: AIREADOR ACÚSTICO EN EL CERCO SUPERIOR DE LAS VENTANAS",
+               "DB-SUA 1 · BARANDILLA h 1,10 m, LUZ ≤ 10 cm, HUECO INFERIOR ≤ 5 cm, SIN ESCALABLES 30–50 cm",
+               "DB-HE 1 · PUENTES TÉRMICOS: ISOKORB, XPS EN EL PETO OESTE, PATIO INVERTIDO,",
                "     PERFIL AISLANTE BAJO LA CORREDERA, XPS PERIMETRAL EN EL ARRANQUE"]:
         y -= 3.3
         S.text(xl1, y, l_, 1.3)
@@ -934,7 +935,7 @@ FACHADA = [("Rse", None, None, 0.04),
            ("Placa Pladur 2x12,5", 25, 0.25, None),
            ("Rsi", None, None, 0.13)]
 CUBIERTA = [("Rse", None, None, 0.04),
-            ("Sustrato Danogreen Terra (húmedo)", 60, 0.60, None),
+            ("Sustrato y drenaje (sobre el XPS: no computan)", 60, None, 0.00),
             ("XPS Danopren TR", 100, 0.034, None),
             ("Bicapa + geotextiles", 10, None, 0.00),
             ("Hormigón aligerado (e medio)", 60, 0.43, None),
@@ -1513,7 +1514,7 @@ def sc_hr():
                  ("H2", "HUECO A GALERÍA CORTIZO COR-70"),
                  ("S1", "SEPARACIÓN ENTRE VIVIENDAS"), ("S2", "FACHADA A GALERÍA + PUERTA"),
                  ("T1", "TABIQUERÍA INTERIOR"), ("R1", "FORJADO ENTRE VIVIENDAS"),
-                 ("R2", "FORJADO SOBRE ACTIVIDAD")]:
+                 ("R2", "FORJADO SOBRE ACTIVIDAD"), ("R3", "FORJADO SOBRE EL PASAJE")]:
         S.text(xr, y, c, 1.6)
         S.text(xr + 8, y, d, 1.4)
         y -= 3.4
@@ -1539,7 +1540,9 @@ def sc_hr():
                 "+ TECHO PLADUR T-45 1 x 12,5 + PL75 MW (FORJADO BASE 500 kg/m²)"],
          ["RA ≥ 66 dBA", "Ln,w ≤ 70 − ΔLw"], "PLADUR · DANOSA"],
         ["R2", ["R1 CON TECHO PLADUR T-45 2 x 12,5 + PL75 MW: FORJADO DE P1 SOBRE LAS",
-                "OFICINAS Y EL PASAJE PÚBLICO DE PB, Y FORJADO DE P6 SOBRE EL GIMNASIO"], ["RA ≥ 71 dBA", "Ln,w ≤ 70 − ΔLw"], "PLADUR"],
+                "OFICINAS DE PB Y FORJADO DE P6 SOBRE EL GIMNASIO COMUNITARIO"], ["RA ≥ 71 dBA", "Ln,w ≤ 70 − ΔLw"], "PLADUR"],
+        ["R3", ["R1 + TECHO EXTERIOR DEL PASAJE: LANA DE ROCA 100 (A1) + PLACA DE CEMENTO PARA",
+                "EXTERIOR SOBRE PERFILERÍA GALVANIZADA (DB-HE: U ≈ 0,28 ≤ 0,49 W/m²K)"], ["RA ≥ 66 dBA", "SIN HUECOS"], "CAT-EC · DB-HE"],
     ]
     yy = hr_table(S, xS, yS - 4, cols, rows, ["", "COMPOSICIÓN", "AISLAMIENTO", "FUENTE"], rh=5.6, hs=1.9)
     S.text(xS, yy - 5, "RA: ÍNDICE GLOBAL DE REDUCCIÓN ACÚSTICA EN LABORATORIO (dBA). Ln,w DEL CONJUNTO FORJADO + TECHO SEGÚN GUÍA PLADUR;", 1.7)
@@ -1560,7 +1563,7 @@ def sc_hr():
         ["TABIQUERÍA DE LA MISMA VIVIENDA", "RA ≥ 33 dBA", "NO EXIGIDO", "T1", "RA 46,9 dBA", "", "", "CUMPLE"],
         ["FACHADA EXTERIOR (Ld 70 SUPUESTO)", "D2m,nT,Atr ≥ 37 / 32", "NO EXIGIDO", "F1 + H1", "≈ 40 dBA (60 % HUECO) (**)", "", "", "CUMPLE"],
         ["FACHADA A LA GALERÍA ABIERTA", "D2m,nT,Atr ≥ 37 / 32", "NO EXIGIDO", "S2 + H2", "≈ 40 dBA (16 % HUECO) (**)", "", "", "CUMPLE"],
-        ["SUELO DE P1 SOBRE EL PASAJE PÚBLICO DE PB", "D2m,nT,Atr ≥ 37", "NO EXIGIDO", "R2", "RA ≥ 71 dBA (SIN HUECOS)", "", "", "CUMPLE"],
+        ["SUELO DE P1 SOBRE EL PASAJE PÚBLICO DE PB", "D2m,nT,Atr ≥ 37", "NO EXIGIDO", "R3", "RA ≥ 66 dBA (SIN HUECOS)", "", "", "CUMPLE"],
         ["ZONAS COMUNES CERRADAS (COMEDOR, SALA, GIMNASIO)", "A ≥ 0,2 m²/m³", "NO EXIGIDO", "TECHO", "PLADUR FONOABSORBENTE PERFORADO", "", "", "CUMPLE"],
     ]
     rows = [[r[0], r[1], r[2], r[3], r[4], r[7]] for r in rows]
