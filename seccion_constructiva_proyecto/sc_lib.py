@@ -42,6 +42,7 @@ LAYERS = {   # nombre: (color ACI, grosor 1/100 mm, tipo de línea)
     "D-MARCO":        (7, 35, "Continuous"),
     "D-MARCO-FINO":   (7, 13, "Continuous"),
     "D-EJES":         (1, 9, "DASHDOT"),
+    "D-ARMADO":       (7, 35, "Continuous"),
 }
 
 # material -> (patrón | 'SOLID' | None, escala del patrón, ángulo, rgb relleno)
@@ -430,7 +431,7 @@ def leaders(out, view, items, side, xcol, h=PAPER(1.45), gap=PAPER(3.4), ymin=No
         x, y, s = it[0], it[1], it[2]
         dy = it[3] if len(it) > 3 else 0.0
         X, Y = view.T(x, y)
-        s = s.upper().replace("Λ", "λ").replace(" MM", " mm").replace(" CM", " cm").replace("Ø", "Ø")
+        s = s.upper().replace("Λ", "λ").replace(" MM", " mm").replace(" CM", " cm").replace("Ø", "Φ").replace(" C/", " c/")
         s = re.sub(r"(?<![A-ZÁÉÍÓÚÑ])E=", "e=", s).replace("KG/M", "kg/m").replace("W/MK", "W/mK")
         lines = s.split("\n")
         pts.append([X, Y, Y + dy, lines])

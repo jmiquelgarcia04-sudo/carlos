@@ -22,7 +22,7 @@ from sc_modelo import (SAT, ROOF, PT, XP0, XP1, XW, XW_INT, XE, XC0, XC1, XB1,
 
 OUT = Out()
 SW, SH = 841.0, 594.0
-ROWS = [("D", -5250, -3700), ("C", -700, 1250), ("B", 3050, 4450), ("A", 21550, 25950)]
+ROWS = [("D", -5005, -3880), ("C", -640, 4300), ("A", 21650, 25690)]
 WL = 1189.0           # A1 alargado (594 x 1189) para la lámina constructiva
 H_TXT = 1.6          # altura de rotulación de llamadas (mm papel)
 GAP = 3.7            # separación mínima entre filas de llamadas
@@ -158,20 +158,19 @@ def sc00():
               "DE LA CIMENTACIÓN A LA CUBIERTA AJARDINADA · FACHADA OESTE (GALERÍA / TERRAZA) Y FACHADA ESTE (BALCONES / PIEL MÓVIL) · "
               "TRAMOS REPETIDOS INTERRUMPIDOS",
               "E 1/20 · A1 ALARGADO", W=WL, hoja="LÁMINA 2 / 3")
-    S.text(18, SH - 50, "SECCIÓN A-A'  ·  E 1/20  ·  LA SECCIÓN SE ACORTA EN ALTURA (PLANTAS 1ª–6ª Y SÓTANO IGUALES) Y EN PROFUNDIDAD (CRUJÍA INTERIOR): "
-           "LÍNEAS DE INTERRUPCIÓN EN ZIG-ZAG", 2.0)
+    S.text(18, SH - 50, "SECCIÓN A-A'  ·  E 1/20  ·  TRAMOS INTERRUMPIDOS EN ALTURA Y EN LA CRUJÍA INTERIOR (ZIG-ZAG)", 2.0)
     XW0, XE0, GAPX = 192.0, None, 8.0
     cw, ce = (1650, 6300), (9600, 13950)
     XE0 = XW0 + (cw[1] - cw[0]) / 20.0 + GAPX
     rows = ROWS
-    y = 34.0
+    y = 30.0
     V = {}
     for key, y0, y1 in rows:
         x0w = 3300 if key == "D" else cw[0]
         V[key + "W"] = S.view((x0w, y0, cw[1], y1), XW0 + (x0w - cw[0]) / 20.0, y)
         V[key + "E"] = S.view((ce[0], y0, ce[1], y1), XE0, y)
         V[key] = (y, y + (y1 - y0) / 20.0)
-        y += (y1 - y0) / 20.0 + 5.0
+        y += (y1 - y0) / 20.0 + 4.0
     L6, L7_ = SAT(6), SAT(7)
     sill7, head7 = L7_ + 1000, L7_ + 2300
     # ------------------------------------------------ FILA A · cubierta + planta 7ª (izquierda: oeste)
@@ -197,7 +196,7 @@ def sc00():
         (2900, fp(2900) + 4, "BICAPA ANTIRRAÍCES + GEOTEXTIL DANOFELT PY 200"),
         (3100, t7 + 12, "HORMIGÓN ALIGERADO DE PENDIENTES 1,5 %"),
         (3000, L7_ - 200, "VOLADIZO HA e=20 cm CON SCHÖCK ISOKORB T TIPO K X80"),
-    ], "L", 20, ymin=ya0 + 2, ymax=ya1 + 6)
+    ], "L", 20, ymin=ya0 + 2, ymax=ya1 + 1)
     S.label(V["AE"], [
         (13200, PT + 15, "ALBARDILLA DE ALUMINIO SOBRE XPS"),
         (13291, ROOF + 120, "PETO HA e=15 + XPS 40 + CHAPA DE ALUMINIO"),
@@ -217,62 +216,63 @@ def sc00():
         (12300, L7_ - 230, "LOSA DE BALCÓN HA e=20 cm · PTE. 1,5 % HACIA EL BORDE"),
         (9900, L7_ - 50, "GRES + MORTERO 75 + IMPACTODAN 10"),
         (9900, L7_ - 250, "LOSA MACIZA HA-30 e=30 cm"),
-    ], "R", SW - 18, ymin=ya0 + 2, ymax=ya1 + 6)
-    # ------------------------------------------------ FILA B · techo de PB + forjado de P1
-    yb0, yb1 = V["B"]
-    S.label(V["BW"], [
-        (XP0 - 15, 4400, "BARANDILLA DE ACERO ANCLADA AL CANTO"),
+    ], "R", SW - 18, ymin=ya0 + 2, ymax=ya1 + 1)
+    # ------------------------------------------------ FILA C · planta baja completa (techo de sótano → forjado de P1)
+    yc0, yc1 = V["C"]
+    S.label(V["CW"], [
+        (XP0 - 15, 4250, "BARANDILLA DE ACERO ANCLADA AL CANTO"),
         (XP0 + 100, 3935, "CANAL INOX CON REJILLA EN EL BORDE (PTE. 1 % HACIA FUERA)"),
         (3000, 3780, "VOLADIZO DE GALERÍA P1 CON ISOKORB"),
         (4300, 3690, "JUNTA ELÁSTICA BAJO EL VOLADIZO"),
         (4300, 3300 + 150, "DINTEL CERÁMICO EN U + PREMARCO AISLADO"),
-    ], "L", 20, ymin=yb0, ymax=yb1)
-    S.label(V["BE"], [
-        (13300, 4000 - 124, "GUÍA INFERIOR DE LA CELOSÍA (P1)"),
-        (12300, 4000 - 230, "BALCÓN P1 CON ISOKORB T TIPO K"),
-        (11203, 3460, "CIERRE DEL CAPIALZADO + TABICA PLADUR"),
-        (10000, 3508, "FALSO TECHO PLADUR T-45 (h=3,50 m)"),
-    ], "R", SW - 18, ymin=yb0, ymax=yb1)
-    # ------------------------------------------------ FILA C · arranque de PB sobre sótano
-    yc0, yc1 = V["C"]
-    S.label(V["CW"], [
-        (4220, 1000 - 45, "VIERTEAGUAS DE PIEDRA ARTIFICIAL"),
-        (4300, 500, "HOJA PRINCIPAL LP 11,5 + MONOCAPA"),
+        (4300, 2600, "HOJA PRINCIPAL LP 11,5 + MONOCAPA"),
+        (4330, 1800, "VENTANA CORTIZO COR-70 · 4/16 Ar/6 BE"),
+        (4220, 1000 - 45, "VIERTEAGUAS DE PIEDRA ARTIFICIAL 11º"),
+        (4420, 600, "LANA MINERAL 80 + TRASDOSADO PLADUR 95 MW"),
         (4232, 60, "ZÓCALO DE MORTERO HIDRÓFUGO h=31 cm (> 30 cm)"),
         (4237, -80, "LÁMINA ANTICAPILARIDAD + REMONTE BICAPA ≥ 20 cm"),
         (2700, -30, "BALDOSA 60x60x2 SOBRE PLOTS (PATIO)"),
         (PAT_S - 60, fpp(PAT_S) + 16, "SUMIDERO DEL PATIO CON CAZOLETA EPDM"),
+        (2700, fpp(2700) + 40, "XPS DANOPREN TR 60: PATIO EN CUBIERTA INVERTIDA"),
         (2700, fpp(2700) + 4, "BICAPA + GEOTEXTIL SOBRE PENDIENTES 1,5 %"),
-        (2600, -250, "LOSA HA e=30 cm (TECHO DE SÓTANO)"),
+        (2600, -400, "LOSA HA e=30 REBAJADA BAJO EL PATIO (SIN PUENTE TÉRMICO)"),
     ], "L", 20, ymin=yc0, ymax=yc1)
     S.label(V["CE"], [
-        (11371, 900, "CORREDERA CORTIZO 4600 HI (OFICINAS PB)"),
+        (13300, 4000 - 124, "GUÍA INFERIOR DE LA CELOSÍA (P1)"),
+        (12300, 4000 - 230, "BALCÓN P1 CON ISOKORB T TIPO K"),
+        (11203, 3460, "CIERRE DEL CAPIALZADO + TABICA PLADUR"),
+        (10000, 3508, "FALSO TECHO PLADUR T-45 (h=3,50 m)"),
+        (11371, 1800, "CORREDERA CORTIZO 4600 HI (OFICINAS PB)"),
         (11419, 150, "REMATE DE LA LÁMINA +15 cm: ZÓCALO DE CHAPA"),
+        (11330, -85, "PERFIL DE ARRANQUE AISLANTE BAJO EL CERCO"),
         (12600, -60, "ADOQUÍN + ARENA + ZAHORRA (ACERA -0,02)"),
-        (11450, -450, "XPS 50 PERIMETRAL EN EL ARRANQUE"),
         (10000, -50, "GRES + MORTERO 75 + IMPACTODAN 10"),
         (10000, -250, "LOSA HA e=30 cm"),
-        (10000, -430, "LANA MINERAL 60 BAJO FORJADO + PLACA (TECHO DEL GARAJE)"),
-        (11250, -650, "MURO DE SÓTANO HA-30 e=30 cm"),
+        (11450, -400, "XPS 50 PERIMETRAL EN EL ARRANQUE"),
+        (10000, -440, "LANA MINERAL 60 BAJO FORJADO + PLACA (TECHO DEL GARAJE)"),
+        (11250, -500, "MURO DE SÓTANO HA-30 e=30 cm"),
     ], "R", SW - 18, ymin=yc0, ymax=yc1)
     # ------------------------------------------------ FILA D · solera y cimentación
     yd0, yd1 = V["D"]
     S.label(V["DW"], [
-        (4500, -4075, "SOLERA HA-25 e=15 cm FRATASADA"),
-        (4500, -4150, "LÁMINA DE POLIETILENO"),
-        (4500, -4225, "ENCACHADO DE GRAVA e=15 cm"),
-        (4500, -4900, "TERRENO NATURAL"),
+        (4500, -4020, "SOLERA HA-25 e=15 cm FRATASADA + MALLAZO ME 15x15 Ø6"),
+        (4500, -4150, "LÁMINA DE POLIETILENO (BARRERA DE VAPOR)"),
+        (4500, -4225, "ENCACHADO DE GRAVA e=15 cm (CAPA DRENANTE)"),
+        (4500, -4700, "TERRENO NATURAL"),
     ], "L", 20, ymin=yd0, ymax=yd1)
     S.label(V["DE"], [
         (11412, -3950, "IMPRIDAN 100 + ESTERDAN 30 P + DANODREN H15 PLUS (MUR1)"),
-        (11250, -4290, "JUNTA HIDROEXPANSIVA"),
-        (10800, -4600, "ZAPATA CORRIDA HA-30 (140x60)"),
-        (12250, -4400, "GRAVA FILTRANTE + DANOFELT PY 200"),
-        (12200, -4700, "TUBO DRENANTE TUBODAN DN160"),
-        (10800, -4950, "HORMIGÓN DE LIMPIEZA e=10 cm"),
+        (11220, -4040, "MURO HA-30 e=30: DOS MALLAS Ø16/Ø12 c/20 + HORIZ. Ø10 c/20"),
+        (11250, -4290, "JUNTA HIDROEXPANSIVA EN LA JUNTA DE HORMIGONADO"),
+        (11150, -4450, "ESPERAS Ø16 c/20 CON PIE SOBRE LA PARRILLA · SOLAPE 70 cm"),
+        (10800, -4600, "ZAPATA CORRIDA HA-30 140 x 60 cm · VUELO 55 < 2 CANTOS (RÍGIDA)"),
+        (12400, -4550, "GRAVA FILTRANTE ENVUELTA EN DANOFELT PY 200"),
+        (12280, -4790, "TUBO DRENANTE TUBODAN DN160 (BAJO LA SOLERA)"),
+        (11100, -4850, "PARRILLA INFERIOR Ø16 c/20 CON PATILLAS · REC. 5 cm"),
+        (10800, -4950, "HORMIGÓN DE LIMPIEZA HL-150 e=10 cm"),
     ], "R", SW - 18, ymin=yd0, ymax=yd1)
     # niveles (en la crujía interior)
-    for key, yy, s in (("AW", ROOF, "+25,00 CUBIERTA"), ("AW", L7_, "+22,00 P7"), ("BW", 4000, "+4,00 P1"),
+    for key, yy, s in (("AW", ROOF, "+25,00 CUBIERTA"), ("AW", L7_, "+22,00 P7"), ("CW", 4000, "+4,00 P1"),
                        ("CW", 0, "±0,00 PB"), ("DW", -4000, "-4,00 SÓTANO")):
         S.nivel(V[key], 6250, yy, s, "L", 16)
     S.tag(V["AW"], 5500, L7_ + 1400, "VIVIENDA P7")
@@ -286,7 +286,7 @@ def sc00():
     S.flecha(V["AW"], 3450, TER + 70, 180, "PTE. 1,5 %", L=12)
     S.flecha(V["AE"], 11800, PT - 300, 180, "PTE. 1,5 % → SUMIDERO", L=20)
     S.flecha(V["AE"], 11800, L7_ + 60, 0, "PTE. 1,5 %", L=10)
-    S.nota("COTAS EN METROS. TRAMOS INTERRUMPIDOS: PLANTAS 2ª A 6ª (IGUALES A LA 1ª Y 7ª), SÓTANO Y CRUJÍA INTERIOR. SUMIDEROS DIBUJADOS HASTA EL MANGUETÓN (RED NO REPRESENTADA). "
+    S.nota("COTAS EN METROS. TRAMOS INTERRUMPIDOS: PLANTAS 1ª A 6ª (IGUALES A LA 7ª), ALTURA LIBRE DEL SÓTANO Y CRUJÍA INTERIOR. SUMIDEROS DIBUJADOS HASTA EL MANGUETÓN (RED NO REPRESENTADA). "
            "FORMATO A1 ALARGADO 594 x 1189. DETALLES AMPLIADOS EN LAS LÁMINAS EXTRA SC-01…SC-06.")
     S.scalebar(SW - 150, 13.0, 20, 2.0, 0.5)
     panel_constructivo(S)
@@ -400,7 +400,9 @@ def detalles_l02(S):
                "DB-HS 1 · REBOSADERO EN PETO (UN SUMIDERO POR PAÑO), VUELO ≥ 5 cm",
                "DB-HS 1 · JUNTA PERIMETRAL EPS 12 mm Y CHAFLÁN 45º EN PETOS",
                "DB-SUA 1 · BARANDILLA h 1,10 m, LUZ ≤ 10 cm, HUECO INFERIOR ≤ 5 cm,",
-               "     SIN PUNTOS ESCALABLES ENTRE 30 Y 50 cm"]:
+               "     SIN PUNTOS ESCALABLES ENTRE 30 Y 50 cm",
+               "DB-HE 1 · PUENTES TÉRMICOS: ISOKORB EN VOLADIZOS, PATIO EN CUBIERTA INVERTIDA,",
+               "     PERFIL AISLANTE BAJO LA CORREDERA, XPS PERIMETRAL EN EL ARRANQUE"]:
         y -= 3.3
         S.text(xl1, y, l_, 1.3)
 
@@ -709,9 +711,11 @@ def sc03():
         (3300, fpp(PAT_S) + 16, "SUMIDERO CON CAZOLETA EPDM"),
         (2700, fpp(2700) + 9, "GEOTEXTIL DANOFELT PY 200"),
         (2700, fpp(2700) + 4, "BICAPA GLASDAN 40 P + ESTERDAN 40 P"),
-        (2100, -92, "HORMIGÓN ALIGERADO DE PENDIENTES"),
-        (2600, -250, "LOSA DE HA e=30 cm (TECHO DE SÓTANO)"),
-        (PAT_S - 42, -480, "MANGUETÓN DEL SUMIDERO (RED NO REPRESENTADA)"),
+        (2700, fpp(2700) + 40, "XPS DANOPREN TR 60 (PATIO = CUBIERTA INVERTIDA)"),
+        (2100, fpp(2100) - 12, "HORMIGÓN ALIGERADO DE PENDIENTES"),
+        (2600, -400, "LOSA HA e=30 REBAJADA 15 cm BAJO EL PATIO"),
+        (3600, -580, "LANA MINERAL 60 + PLACA (TECHO DEL GARAJE)"),
+        (PAT_S - 42, -680, "MANGUETÓN DEL SUMIDERO (RED NO REPRESENTADA)"),
     ]
     S.label(V, left, "L", 22, ymin=40, ymax=505, gap=3.5)
     xr = 5300
@@ -782,7 +786,7 @@ def sc03():
         (11412, -3950, "LÁMINA NODULAR DANODREN H15 PLUS"),
         (11404, -4150, "BANDA DE REFUERZO E 30 P ELAST EN EL ENCUENTRO"),
         (12250, -4400, "GRAVA FILTRANTE ENVUELTA EN DANOFELT PY 200"),
-        (12200, -4700, "TUBO DRENANTE TUBODAN DN160"),
+        (12280, -4790, "TUBO DRENANTE TUBODAN DN160"),
         (13300, -5000, "TERRENO NATURAL"),
     ]
     S.label(V3, rgt3, "R", SW - 22, ymin=60, ymax=190, gap=3.5)
