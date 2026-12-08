@@ -241,7 +241,7 @@ def sc00():
         (13300, 4000 - 124, "GUÍA INFERIOR DE LA CELOSÍA (P1)"),
         (12300, 4000 - 230, "BALCÓN P1 CON ISOKORB T TIPO K"),
         (11203, 3460, "CIERRE DEL CAPIALZADO + TABICA PLADUR"),
-        (10000, 3508, "FALSO TECHO PLADUR T-45 (h=3,50 m)"),
+        (10000, 3508, "FALSO TECHO PLADUR T-45 (ALTURA LIBRE 3,50 m)"),
         (11371, 1800, "CORREDERA CORTIZO 4600 HI (OFICINAS PB)"),
         (11419, 150, "REMATE DE LA LÁMINA +15 cm: ZÓCALO DE CHAPA"),
         (11330, -85, "PERFIL DE ARRANQUE AISLANTE BAJO EL CERCO"),
@@ -1816,7 +1816,7 @@ def sc02b():
     # ---------------------------------------------------------------- F
     frag(S, "F", "SÓTANO · MURO Y CIMENTACIÓN", "MURO DE SÓTANO MUR1 DANOSA, DRENAJE, SOLERA Y ZAPATA CORRIDA ARMADA",
          FRAGS["F"], c0, c1, yb, [
-        (11000, -1700, "MURO HA-30 e=30 cm (CARA VISTA AL GARAJE)"),
+        (11120, -1700, "MURO HA-30 e=30 cm (CARA VISTA AL GARAJE)"),
         (10200, -4020, "SOLERA HA-25 15 + MALLAZO"),
         (10200, -4150, "LÁMINA DE POLIETILENO"),
         (10200, -4225, "ENCACHADO DE GRAVA 15 (D1)"),
@@ -2048,7 +2048,7 @@ def a3_serie():
     ], [
         (4700, 3950, "GRES + MORTERO 75 + IMPACTODAN 10"),
         (4700, 3750, "LOSA MACIZA HA-30 e=30 cm"),
-        (4700, 3508, "FALSO TECHO PLADUR T-45 (h=3,50 m)"),
+        (4700, 3508, "FALSO TECHO PLADUR T-45 (ALTURA LIBRE 3,50 m)"),
         (4420, 600, "LANA MINERAL 80 + TRASDOSADO PLADUR 95 MW"),
         (4700, -50, "GRES + MORTERO 75 + IMPACTODAN 10"),
         (4700, -250, "LOSA HA-30 e=30 cm (TECHO DEL GARAJE)"),
@@ -2058,7 +2058,7 @@ def a3_serie():
     # ------------------------------------------------ hoja 6 · E
     S, V = a3_fragmento(6, "E", "PLANTA BAJA · ARRANQUE ESTE Y ACERA",
                         "CORREDERA DE LAS OFICINAS, ARRANQUE SOBRE EL MURO DE SÓTANO, ACERA Y BALCÓN DE P1", [
-        (10300, 3508, "FALSO TECHO PLADUR T-45 (h=3,50 m)"),
+        (10300, 3508, "FALSO TECHO PLADUR T-45 (ALTURA LIBRE 3,50 m)"),
         (11203, 3460, "CIERRE DEL CAPIALZADO + TABICA PLADUR"),
         (11371, 1800, "CORREDERA CORTIZO 4600 HI (OFICINAS PB)"),
         (11330, -85, "PERFIL DE ARRANQUE AISLANTE BAJO EL CERCO"),
@@ -2077,7 +2077,7 @@ def a3_serie():
     # ------------------------------------------------ hoja 7 · F
     S, V = a3_fragmento(7, "F", "SÓTANO · MURO Y CIMENTACIÓN",
                         "MURO DE SÓTANO DANOSA MUR1, DRENAJE DEL TRASDÓS, SOLERA Y ZAPATA CORRIDA ARMADA", [
-        (11000, -1700, "MURO HA-30 e=30 cm (CARA VISTA AL GARAJE)"),
+        (11120, -1700, "MURO HA-30 e=30 cm (CARA VISTA AL GARAJE)"),
         (10200, -4020, "SOLERA HA-25 15 cm + MALLAZO ME 15x15 Φ6"),
         (10200, -4150, "LÁMINA DE POLIETILENO"),
         (10200, -4225, "ENCACHADO DE GRAVA 15 cm (D1)"),
