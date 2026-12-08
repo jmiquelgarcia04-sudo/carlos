@@ -2121,9 +2121,9 @@ def a3_serie():
 
 
 # ============================================ A1 VERTICAL ALARGADO · SECCIÓN COMPLETA E 1/20
-VW, VH = 594.0, 1189.0
-V_CW, V_CE = (1650, 5300), (9900, 13950)          # crujía interior interrumpida
-V_LO, V_HI = (-5150, 5500), (8500, 19800)          # planta 2ª interrumpida (5,50 → 8,50)
+VW, VH = 1060.0, 1380.0
+V_X = (-2770, 13950)                 # patio + bloque cortado completo (sin interrupciones)
+V_Y = (-5150, 20000)
 
 
 class SheetV(Sheet):
@@ -2135,70 +2135,63 @@ class SheetV(Sheet):
         self.rect(0, 0, W, H, "D-MARCO-FINO")
         self.rect(8, 8, W - 8, H - 8, "D-MARCO")
         self.line([(8, H - 40), (W - 8, H - 40)], "D-MARCO")
-        self.text(16, H - 22, "SECCIÓN CONSTRUCTIVA A-A' · E 1/20", 5.0)
-        self.text(16, H - 30, "BLOQUE CORTADO COMPLETO: CIMENTACIÓN, SÓTANO, PB, PLANTAS 1ª-5ª Y CUBIERTA AJARDINADA", 1.9)
-        self.text(16, H - 34.5, "OESTE: PATIO, GALERÍA Y TERRAZA COMUNITARIA  ·  ESTE: BALCONES Y PIEL MÓVIL  ·  PLANTA 2ª Y CRUJÍA INTERIOR INTERRUMPIDAS", 1.6)
-        self.line([(W - 50, H - 40), (W - 50, H - 8)], "D-MARCO")
-        self.text(W - 54, H - 17, "CONSTRUCCIÓN 3 · ETSAG · PROF. FERNANDO ACALE", 1.6, "RIGHT")
-        self.text(W - 54, H - 21.5, "VIVIENDA SOCIAL JUNTO AL PTS · GRANADA · ZONA C3", 1.6, "RIGHT")
-        self.text(W - 54, H - 26, AUTOR, 1.6, "RIGHT")
-        self.text(W - 54, H - 33, "E 1/20 · A1 VERTICAL ALARGADO 594 x 1189", 2.2, "RIGHT")
-        self.text(W - 29, H - 25, "A1-V", 6.5, "MIDDLE")
-        self.line([(8, 24), (W - 8, 24)], "D-MARCO-FINO")
+        self.text(18, H - 23, "SECCIÓN CONSTRUCTIVA FUGADA A-A' · E 1/20", 6.0)
+        self.text(18, H - 31, "BLOQUE CORTADO COMPLETO, SIN INTERRUPCIONES: CIMENTACIÓN, SÓTANO, PB, PLANTAS 1ª A 5ª Y CUBIERTA AJARDINADA "
+                  "· FONDO FUGADO, PERSONAS, PATIO Y BLOQUE VECINO DE LA SECCIÓN A-A' DEL PROYECTO", 2.0)
+        self.text(18, H - 35.5, "IZQUIERDA: FACHADA ESTE (BALCONES Y PIEL MÓVIL)  ·  DERECHA: FACHADA OESTE (GALERÍA, TERRAZA COMUNITARIA) Y PATIO", 1.8)
+        self.line([(W - 56, H - 40), (W - 56, H - 8)], "D-MARCO")
+        self.text(W - 62, H - 16, "CONSTRUCCIÓN 3 · ETSAG · PROF. FERNANDO ACALE", 1.9, "RIGHT")
+        self.text(W - 62, H - 21, "VIVIENDA SOCIAL JUNTO AL PTS · AVDA. DE LA ILUSTRACIÓN, GRANADA · ZONA C3", 1.9, "RIGHT")
+        self.text(W - 62, H - 26, AUTOR, 1.9, "RIGHT")
+        self.text(W - 62, H - 34, "E 1/20 · FORMATO VERTICAL 1060 x 1380", 2.6, "RIGHT")
+        self.text(W - 32, H - 26, "A1-V", 7.5, "MIDDLE")
+        self.line([(8, 26), (W - 8, 26)], "D-MARCO-FINO")
 
     def nota(self, s):
-        self.text(14, 17, s, 1.5)
+        self.text(16, 15, s, 1.8)
 
 
 def sc_vertical():
+    import sc_entorno
     S = SheetV()
-    gx = 6.0
-    ww, we = (V_CW[1] - V_CW[0]) / 20.0, (V_CE[1] - V_CE[0]) / 20.0
-    XW = (VW - ww - we - gx) / 2.0
-    XE = XW + ww + gx
-    hlo, hhi = (V_LO[1] - V_LO[0]) / 20.0, (V_HI[1] - V_HI[0]) / 20.0
-    ytop = VH - 46.0
-    yhi = ytop - hhi
-    ylo = yhi - 7.0 - hlo
-    V = {}
-    for r, (y0, y1), yy in (("H", V_HI, yhi), ("L", V_LO, ylo)):
-        V[r + "W"] = S.view((V_CW[0], y0, V_CW[1], y1), XW, yy)
-        V[r + "E"] = S.view((V_CE[0], y0, V_CE[1], y1), XE, yy)
-    rng = {"H": (yhi, ytop), "L": (max(ylo, 28.0), yhi - 7.0)}
-    # llamadas: las de los fragmentos A-F (ya comprobadas) + solera bajo el sótano
-    extra_w = [(4500, -4020, "SOLERA HA-25 15 cm + MALLAZO ME 15x15 Ø6 · FRATASADO CON CUARZO"),
-               (4500, -4150, "LÁMINA DE POLIETILENO (SEPARADORA, BAJO LA SOLERA)"),
-               (4500, -4225, "ENCACHADO DE GRAVA 15 cm (CAPA DRENANTE · DB-HS 1)"),
-               (3800, -4700, "TERRENO NATURAL")]
-    buck = {k: [] for k in ("HW", "HE", "LW", "LE")}
-    seen = set()
+    w, hh = (V_X[1] - V_X[0]) / 20.0, (V_Y[1] - V_Y[0]) / 20.0
+    X0 = (VW - w) / 2.0
+    ytop = VH - 48.0
+    Y0 = ytop - hh
+    c = (V_X[0], V_Y[0], V_X[1], V_Y[1])
+    V = View(*c, X=S.ox + mm(X0), Y=S.oy + mm(Y0), k=1.0, breaks=False, mirror=True)
+    ENT = sc_entorno.build([-4000] + [SAT(n) for n in range(NP + 1)] + [ROOF])
+    V.render(OUT, ENT)
+    V.render(OUT, SM.M)
+    # llamadas: todas las de los fragmentos A-F (comprobadas) + solera
+    extra = [(4500, -4020, "SOLERA HA-25 15 cm + MALLAZO ME 15x15 Ø6 · FRATASADO CON CUARZO"),
+             (4500, -4150, "LÁMINA DE POLIETILENO (SEPARADORA, BAJO LA SOLERA)"),
+             (4500, -4225, "ENCACHADO DE GRAVA 15 cm (CAPA DRENANTE · DB-HS 1)"),
+             (1500, -2000, "MURO DE CONTENCIÓN DEL PATIO HA-30 e=30 cm")]
+    este, oeste, seen = [], [], set()
     for letra in sorted(A3LAB):
-        for it in A3LAB[letra][0] + A3LAB[letra][1] + (extra_w if letra == "F" else []):
-            x, y, t = it[0], it[1], it[2]
-            r = "H" if V_HI[0] + 60 < y < V_HI[1] else ("L" if V_LO[0] < y < V_LO[1] - 60 else None)
-            c = "W" if V_CW[0] < x < V_CW[1] else ("E" if V_CE[0] < x < V_CE[1] else None)
-            if r and c and (x, y) not in seen:
-                seen.add((x, y))
-                buck[r + c].append(it)
-    for k, items in buck.items():
-        y0, y1 = rng[k[0]]
-        S.label(V[k], items, "L" if k[1] == "W" else "R", 14 if k[1] == "W" else VW - 14,
-                ymin=y0, ymax=y1, h=1.45, gap=3.4, step=30.0)
-    for vk, y, t in (("HW", ROOF, "+19,00  CUBIERTA"), ("HW", SAT(5), "+16,00  P5"), ("HW", SAT(4), "+13,00  P4"),
-                     ("HW", SAT(3), "+10,00  P3"), ("LW", SAT(1), "+4,00  P1"), ("LW", 0, "±0,00  PB"),
-                     ("LW", -4000, "-4,00  SÓTANO")):
-        S.nivel(V[vk], 5270, y, t, "L", 14)
-    for vk, x, y, t in (("HW", 2950, SAT(5) + 1900, "TERRAZA COMUNITARIA"), ("HE", 12350, SAT(5) + 1900, "BALCÓN"),
-                        ("HE", 10500, SAT(5) + 1500, "VIVIENDA P5"), ("HE", 10500, SAT(4) + 1500, "VIVIENDA P4"),
-                        ("HE", 10500, SAT(3) + 1500, "VIVIENDA P3"), ("HW", 3150, SAT(4) + 1500, "GALERÍA P4"),
-                        ("HW", 3150, SAT(3) + 1500, "GALERÍA P3"), ("LE", 10500, SAT(1) + 700, "VIVIENDA P1"),
-                        ("LE", 10500, 1500, "OFICINAS PB"), ("LW", 3000, 700, "PATIO"), ("LE", 12800, 700, "ACERA"),
-                        ("LE", 10500, -2500, "GARAJE"), ("LE", 12500, -2500, "TERRENO")):
-        S.tag(V[vk], x, y, t, h=2.0)
-    S.text(XW + ww + gx / 2, ylo + hlo + 3.5, "PLANTA 2ª (+7,00) INTERRUMPIDA · IGUAL A LAS PLANTAS TIPO", 1.6, "CENTER")
-    S.nota("COTAS EN METROS. TRAMOS INTERRUMPIDOS (ZIG-ZAG): PLANTA 2ª, IGUAL A P3-P4, Y CRUJÍA INTERIOR DE LA VIVIENDA. "
-           "LEYENDA, TRANSMITANCIAS Y COMPROBACIONES DB-HS EN L-02.")
-    S.scalebar(VW - 125, 12.0, 20, 2.0, 0.5)
+        for it in A3LAB[letra][0] + A3LAB[letra][1]:
+            if (it[0], it[1]) in seen:
+                continue
+            seen.add((it[0], it[1]))
+            (este if it[0] > 7500 else oeste).append(it)
+    oeste += extra
+    S.label(V, este, "L", 16, ymin=Y0, ymax=ytop, h=1.6, gap=3.6, step=30.0)
+    S.label(V, oeste, "R", VW - 16, ymin=Y0, ymax=ytop, h=1.6, gap=3.6, step=30.0)
+    for y, t in ((ROOF, "+19,00  CUBIERTA"), (SAT(5), "+16,00  P5"), (SAT(4), "+13,00  P4"), (SAT(3), "+10,00  P3"),
+                 (SAT(2), "+7,00  P2"), (SAT(1), "+4,00  P1"), (0, "±0,00  PB"), (-4000, "-4,00  SÓTANO")):
+        S.nivel(V, 7900, y, t, "R", 16)
+    for x, y, t in ((2950, SAT(5) + 2300, "TERRAZA COMUNITARIA"), (12350, SAT(5) + 2300, "BALCÓN"),
+                    (6200, SAT(5) + 2300, "VIVIENDA P5"), (6200, SAT(4) + 2300, "VIVIENDA P4"),
+                    (6200, SAT(3) + 2300, "VIVIENDA P3"), (6200, SAT(2) + 2300, "VIVIENDA P2"),
+                    (6200, SAT(1) + 2300, "VIVIENDA P1"), (3150, SAT(4) + 2300, "GALERÍA"),
+                    (3150, SAT(3) + 2300, "GALERÍA"), (3150, SAT(2) + 2300, "GALERÍA"), (3150, SAT(1) + 2300, "GALERÍA"),
+                    (6200, 3000, "OFICINAS PB"), (3000, 1800, "PATIO"), (12800, 1800, "ACERA"),
+                    (6200, -1200, "GARAJE"), (12600, -2500, "TERRENO"), (-600, 4500, "PATIO INGLÉS")):
+        S.tag(V, x, y, t, h=2.4)
+    S.nota("COTAS EN METROS. SECCIÓN CONSTRUCTIVA SOBRE LA SECCIÓN FUGADA A-A' DEL PROYECTO (LÁMINA 11): EL FONDO, LAS PERSONAS, EL MOBILIARIO, "
+           "EL PATIO Y EL BLOQUE VECINO SE DIBUJAN EN GRIS. LEYENDA, TRANSMITANCIAS Y COMPROBACIONES DB-HS EN L-02.")
+    S.scalebar(VW - 140, 13.0, 20, 2.0, 0.5)
     return S
 
 

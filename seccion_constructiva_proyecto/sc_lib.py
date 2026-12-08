@@ -39,6 +39,8 @@ LAYERS = {   # nombre: (color ACI, grosor 1/100 mm, tipo de línea)
     "D-TEXTO":        (7, 13, "Continuous"),
     "D-LLAMADAS":     (7, 9, "Continuous"),
     "D-INTERRUP":     (7, 13, "Continuous"),
+    "D-ENTORNO":      (251, 13, "Continuous"),
+    "D-ENTORNO-CLARO": (252, 9, "Continuous"),
     "D-MARCO":        (7, 35, "Continuous"),
     "D-MARCO-FINO":   (7, 13, "Continuous"),
     "D-EJES":         (1, 9, "DASHDOT"),
@@ -311,15 +313,16 @@ class View:
     """Ventana del modelo [x0,x1]x[y0,y1] colocada con su esquina inferior
     izquierda en (X,Y) de espacio modelo, ampliada k veces (k=1 -> 1:20 en lámina)."""
 
-    def __init__(self, x0, y0, x1, y1, X, Y, k=1.0, breaks=True, simple=False):
+    def __init__(self, x0, y0, x1, y1, X, Y, k=1.0, breaks=True, simple=False, mirror=False):
         self.c = (x0, y0, x1, y1)
+        self.mirror = mirror
         self.X, self.Y, self.k = X, Y, k
         self.breaks = breaks
         self.simple = simple
 
     def T(self, x, y):
-        x0, y0, _, _ = self.c
-        return (self.X + (x - x0) * self.k, self.Y + (y - y0) * self.k)
+        x0, y0, x1, _ = self.c
+        return (self.X + ((x1 - x) if self.mirror else (x - x0)) * self.k, self.Y + (y - y0) * self.k)
 
     @property
     def W(self):
