@@ -80,6 +80,7 @@ MAT = {
     "piedra":      ("AR-SAND", 0.5, 0, (200, 200, 200)),
     "sellado":     ("SOLID", 0, 0, (0, 0, 0)),
     "epdm":        ("SOLID", 0, 0, (0, 0, 0)),
+    "poche":       ("SOLID", 0, 0, (99, 100, 102)),      # terreno en sombra (estilo de la sección del proyecto)
 }
 
 

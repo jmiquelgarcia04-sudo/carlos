@@ -2121,8 +2121,8 @@ def a3_serie():
 
 
 # ============================================ A1 VERTICAL ALARGADO · SECCIÓN COMPLETA E 1/20
-VW, VH = 1060.0, 1380.0
-V_X = (-2770, 13950)                 # patio + bloque cortado completo (sin interrupciones)
+VW, VH = 1100.0, 1380.0
+V_X = (-3870, 13950)                 # patio + bloque cortado completo (sin interrupciones)
 V_Y = (-5150, 20000)
 
 
@@ -2143,7 +2143,7 @@ class SheetV(Sheet):
         self.text(W - 62, H - 16, "CONSTRUCCIÓN 3 · ETSAG · PROF. FERNANDO ACALE", 1.9, "RIGHT")
         self.text(W - 62, H - 21, "VIVIENDA SOCIAL JUNTO AL PTS · AVDA. DE LA ILUSTRACIÓN, GRANADA · ZONA C3", 1.9, "RIGHT")
         self.text(W - 62, H - 26, AUTOR, 1.9, "RIGHT")
-        self.text(W - 62, H - 34, "E 1/20 · FORMATO VERTICAL 1060 x 1380", 2.6, "RIGHT")
+        self.text(W - 62, H - 34, "E 1/20 · FORMATO VERTICAL 1100 x 1380", 2.6, "RIGHT")
         self.text(W - 32, H - 26, "A1-V", 7.5, "MIDDLE")
         self.line([(8, 26), (W - 8, 26)], "D-MARCO-FINO")
 
@@ -2160,14 +2160,15 @@ def sc_vertical():
     Y0 = ytop - hh
     c = (V_X[0], V_Y[0], V_X[1], V_Y[1])
     V = View(*c, X=S.ox + mm(X0), Y=S.oy + mm(Y0), k=1.0, breaks=False, mirror=True)
-    ENT = sc_entorno.build([-4000] + [SAT(n) for n in range(NP + 1)] + [ROOF])
+    ENT = sc_entorno.build([-4000] + [SAT(n) for n in range(NP + 1)] + [ROOF], V_X[0])
     V.render(OUT, ENT)
     V.render(OUT, SM.M)
     # llamadas: todas las de los fragmentos A-F (comprobadas) + solera
     extra = [(4500, -4020, "SOLERA HA-25 15 cm + MALLAZO ME 15x15 Ø6 · FRATASADO CON CUARZO"),
              (4500, -4150, "LÁMINA DE POLIETILENO (SEPARADORA, BAJO LA SOLERA)"),
              (4500, -4225, "ENCACHADO DE GRAVA 15 cm (CAPA DRENANTE · DB-HS 1)"),
-             (1500, -2000, "MURO DE CONTENCIÓN DEL PATIO HA-30 e=30 cm")]
+             (1500, -2000, "MURO DE CONTENCIÓN DEL PATIO HA-30 e=30 cm"),
+             (1500, -4600, "ZAPATA CORRIDA DEL MURO DEL PATIO HA-30 80 x 60 cm")]
     este, oeste, seen = [], [], set()
     for letra in sorted(A3LAB):
         for it in A3LAB[letra][0] + A3LAB[letra][1]:
@@ -2189,6 +2190,12 @@ def sc_vertical():
                     (6200, 3000, "OFICINAS PB"), (3000, 1800, "PATIO"), (12800, 1800, "ACERA"),
                     (6200, -1200, "GARAJE"), (12600, -2500, "TERRENO"), (-600, 4500, "PATIO INGLÉS")):
         S.tag(V, x, y, t, h=2.4)
+    # cotas de la zapata corrida (140 x 60 cm) y del hormigón de limpieza
+    from sc_lib import cota_h
+    X0z, Yz = V.T(10550, -5060); X1z, _ = V.T(11950, -5060)
+    cota_h(OUT, Yz, X0z, X1z, "1,40")
+    S.cota(V, 12150, -4900, -4300, "0,60", "R")
+    S.cota(V, 12150, -5000, -4900, "0,10", "R")
     S.nota("COTAS EN METROS. SECCIÓN CONSTRUCTIVA SOBRE LA SECCIÓN FUGADA A-A' DEL PROYECTO (LÁMINA 11): EL FONDO, LAS PERSONAS, EL MOBILIARIO, "
            "EL PATIO Y EL BLOQUE VECINO SE DIBUJAN EN GRIS. LEYENDA, TRANSMITANCIAS Y COMPROBACIONES DB-HS EN L-02.")
     S.scalebar(VW - 140, 13.0, 20, 2.0, 0.5)
