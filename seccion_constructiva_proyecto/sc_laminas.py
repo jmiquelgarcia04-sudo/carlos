@@ -17,12 +17,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from sc_lib import Out, View, Model, PAPER, leaders, nivel, cota_v, cota_h, flecha, MAT
 import sc_modelo as SM
-from sc_modelo import (SAT, ROOF, PT, XP0, XP1, XW, XW_INT, XE, XC0, XC1, XB1, 
+from sc_modelo import (NP, SAT, ROOF, PT, XP0, XP1, XW, XW_INT, XE, XC0, XC1, XB1, 
                        L7, t7, SUM_T, TER, fp, XJ0, SUBS_TOP, RT, SUM_R, fpr, PAT_S, fpp, ZT, ZB, WX0, WX1)
 
 OUT = Out()
 SW, SH = 841.0, 594.0
-ROWS = [("D", -5005, -3880), ("C", -640, 4300), ("A", 21650, 25690)]
+ROWS = [("D", -5005, -3880), ("C", -640, 4300), ("A", 15650, 19690)]
 WL = 1189.0           # A1 alargado (594 x 1189) para la lámina constructiva
 H_TXT = 1.6          # altura de rotulación de llamadas (mm papel)
 GAP = 3.7            # separación mínima entre filas de llamadas
@@ -171,13 +171,13 @@ def sc00():
         V[key + "E"] = S.view((ce[0], y0, ce[1], y1), XE0, y)
         V[key] = (y, y + (y1 - y0) / 20.0)
         y += (y1 - y0) / 20.0 + 4.0
-    L6, L7_ = SAT(6), SAT(7)
+    L6, L7_ = SAT(NP - 1), SAT(NP)
     sill7, head7 = L7_ + 1000, L7_ + 2300
-    # ------------------------------------------------ FILA A · cubierta + planta 7ª (izquierda: oeste)
+    # ------------------------------------------------ FILA A · cubierta + planta 5ª (izquierda: oeste)
     ya0, ya1 = V["A"]
     S.label(V["AW"], [
         (4300, PT + 15, "ALBARDILLA DE ALUMINIO PLEGADO CON GOTERÓN SOBRE XPS"),
-        (4400, 25298, "REBOSADERO PVC Ø75, PTE. 3 %, VUELO 6 cm (DB-HS 1)"),
+        (4400, 19298, "REBOSADERO PVC Ø75, PTE. 3 %, VUELO 6 cm (DB-HS 1)"),
         (4300, ROOF + 120, "HOJA PRINCIPAL LADRILLO PERFORADO 11,5 cm PASANTE HASTA CORONACIÓN"),
         (4330, ROOF - 250, "LLAVES DE ATADO INOX DE LA HOJA PRINCIPAL A LA LOSA"),
         (4300, L7_ + 2200, "PAÑO CIEGO · HOJA PRINCIPAL LADRILLO PERFORADO 11,5 (C1)"),
@@ -272,11 +272,11 @@ def sc00():
         (10800, -4950, "HORMIGÓN DE LIMPIEZA HL-150 e=10 cm"),
     ], "R", SW - 18, ymin=yd0, ymax=yd1)
     # niveles (en la crujía interior)
-    for key, yy, s in (("AW", ROOF, "+25,00 CUBIERTA"), ("AW", L7_, "+22,00 P7"), ("CW", 4000, "+4,00 P1"),
+    for key, yy, s in (("AW", ROOF, "+19,00 CUBIERTA"), ("AW", L7_, "+16,00 P5"), ("CW", 4000, "+4,00 P1"),
                        ("CW", 0, "±0,00 PB"), ("DW", -4000, "-4,00 SÓTANO")):
         S.nivel(V[key], 6250, yy, s, "L", 16)
-    S.tag(V["AW"], 5500, L7_ + 1400, "VIVIENDA P7")
-    S.tag(V["AE"], 10400, L7_ + 1400, "VIVIENDA P7")
+    S.tag(V["AW"], 5500, L7_ + 1400, "VIVIENDA P5")
+    S.tag(V["AE"], 10400, L7_ + 1400, "VIVIENDA P5")
     S.tag(V["AW"], 2950, L7_ + 1900, "TERRAZA COMUNITARIA")
     S.tag(V["AE"], 12350, L7_ + 1900, "BALCÓN")
     S.tag(V["CW"], 3000, 700, "PATIO")
@@ -286,7 +286,7 @@ def sc00():
     S.flecha(V["AW"], 3450, TER + 70, 180, "PTE. 1,5 %", L=12)
     S.flecha(V["AE"], 11800, PT - 300, 180, "PTE. 1,5 % → SUMIDERO", L=20)
     S.flecha(V["AE"], 11800, L7_ + 60, 0, "PTE. 1,5 %", L=10)
-    S.nota("COTAS EN METROS. TRAMOS INTERRUMPIDOS: PLANTAS 1ª A 6ª (IGUALES A LA 7ª), ALTURA LIBRE DEL SÓTANO Y CRUJÍA INTERIOR. SUMIDEROS DIBUJADOS HASTA EL MANGUETÓN (RED NO REPRESENTADA). "
+    S.nota("COTAS EN METROS. TRAMOS INTERRUMPIDOS: PLANTAS 1ª A 4ª (IGUALES A LA 5ª), ALTURA LIBRE DEL SÓTANO Y CRUJÍA INTERIOR. SUMIDEROS DIBUJADOS HASTA EL MANGUETÓN (RED NO REPRESENTADA). "
            "FORMATO A1 ALARGADO 594 x 1189. DETALLES AMPLIADOS EN LAS LÁMINAS EXTRA SC-01…SC-06.")
     S.scalebar(SW - 150, 13.0, 20, 2.0, 0.5)
     panel_constructivo(S)
@@ -296,7 +296,7 @@ def sc00():
 
 def detalles_l02(S):
     """detalles pequeños en el hueco libre de L-02 (bajo la justificación y bajo el esquema 1/200)"""
-    L6 = SAT(6)
+    L6 = SAT(NP - 1)
     sill, head = L6 + 1000, L6 + 2300
     xin0 = SM.XSL0 + 150
     H, G = 1.3, 2.7
@@ -351,20 +351,20 @@ def detalles_l02(S):
 
     # ---- C · peto de cubierta con rebosadero 1/10
     cab(xl, xr, 129, "C · PETO DE CUBIERTA Y REBOSADERO", "E 1/10")
-    V = S.view((4140, 24870, 4900, 25720), 1054, 36, k=2.0)
+    V = S.view((4140, 18870, 4900, 19720), 1054, 36, k=2.0)
     S.label(V, [
         (4260, PT + 60, "ALBARDILLA ALU 10,5º, GOTERONES ≥ 2 cm"),
-        (4232, 25480, "MONOCAPA (R1)"),
-        (4300, 25290, "REBOSADERO PVC Ø75 · VUELO 6 cm"),
-        (4300, 25060, "HOJA PRINCIPAL LP PASANTE"),
-        (4420, 24960, "LANA MINERAL 80"),
+        (4232, 19480, "MONOCAPA (R1)"),
+        (4300, 19290, "REBOSADERO PVC Ø75 · VUELO 6 cm"),
+        (4300, 19060, "HOJA PRINCIPAL LP PASANTE"),
+        (4420, 18960, "LANA MINERAL 80"),
     ], "L", xl, ymin=38, ymax=124, h=H, gap=G, step=0)
     S.label(V, [
         (xin0 + 6, PT - 95, "PERFIL DE REMATE + SELLADO"),
-        (xin0 + 33, 25560, "XPS 40 EN LA CARA INTERIOR DEL PETO"),
-        (xin0 + 6, 25420, "REMONTE BICAPA ≥ 20 cm"),
-        (xin0 - 70, 25150, "PETO HA e=15 cm"),
-        (4820, 25150, "GRAVA 16/32 · ZONA ESTÉRIL"),
+        (xin0 + 33, 19560, "XPS 40 EN LA CARA INTERIOR DEL PETO"),
+        (xin0 + 6, 19420, "REMONTE BICAPA ≥ 20 cm"),
+        (xin0 - 70, 19150, "PETO HA e=15 cm"),
+        (4820, 19150, "GRAVA 16/32 · ZONA ESTÉRIL"),
         (xin0 + 22, fpr(xin0 + 22) + 22, "CHAFLÁN 45º + JUNTA EPS 12"),
         (4700, fpr(4700) + 60, "XPS 100 · CUBIERTA INVERTIDA"),
     ], "R", xr, ymin=38, ymax=124, h=H, gap=G, step=0)
@@ -438,17 +438,17 @@ def panel_constructivo(S):
     y -= 12
     S.text(x0, y, "SITUACIÓN DE LOS TRAMOS DIBUJADOS · E 1/200", 2.4)
     k = 0.1
-    VS = View(1650, -5400, 13950, 26100, X=S.ox + mm(x0 + 30), Y=S.oy + mm(y - 8 - 31500 * k / 20.0), k=k, simple=True, breaks=False)
+    VS = View(1650, -5400, 13950, 20100, X=S.ox + mm(x0 + 30), Y=S.oy + mm(y - 8 - 25500 * k / 20.0), k=k, simple=True, breaks=False)
     VS.render(OUT, SM.M)
     cw, ce = (1650, 6300), (9600, 13950)
     for key, y0, y1 in ROWS:
         for (a, b) in ((3300 if key == "D" else cw[0], cw[1]), ce):
             p0 = VS.T(a, y0); p1 = VS.T(b, y1)
             OUT.lw([p0, (p1[0], p0[1]), p1, (p0[0], p1[1])], "D-OCULTO", close=True, ltscale=0.2)
-    for n in range(8):
+    for n in range(NP + 1):
         X, Y = VS.T(13950, SAT(n))
         OUT.txt(X + mm(2), Y - mm(0.6), ("+%d,%02d" % (SAT(n) // 1000, (SAT(n) % 1000) // 10)) if n else "±0,00", mm(1.4), "D-NIVELES")
-    X, Y = VS.T(1650, 26100)
+    X, Y = VS.T(1650, 20100)
     OUT.txt(X - mm(2), Y - mm(3), "DISCONTINUA: TRAMOS", mm(1.4), "D-TEXTO", align="RIGHT")
     OUT.txt(X - mm(2), Y - mm(5.4), "DIBUJADOS A 1/20", mm(1.4), "D-TEXTO", align="RIGHT")
     # ---- columna 2: leyenda + justificación
@@ -499,16 +499,16 @@ def panel_constructivo(S):
 # =========================================================== SC-01 · ESTE
 def sc01():
     S = Sheet(2, "SC-01", "SECCIÓN CONSTRUCTIVA TIPO · FACHADA ESTE",
-              "VIVIENDAS: FORJADO INFERIOR (P6) · FACHADA CON CORREDERA Y BALCÓN · FORJADO SUPERIOR (P7) · ENCUENTRO CON CUBIERTA AJARDINADA",
+              "VIVIENDAS: FORJADO INFERIOR (P4) · FACHADA CON CORREDERA Y BALCÓN · FORJADO SUPERIOR (P5) · ENCUENTRO CON CUBIERTA AJARDINADA",
               "E 1/20")
     ytop = S.panel(18, SW - 18, SH - 52, "SECCIÓN 1",
                    "CRUJÍA ESTE · VIVIENDA / BALCÓN / PIEL MÓVIL DE LAMAS",
-                   ["SECCIÓN A-A' (SECCION1.DWG) · PLANTAS 6ª Y 7ª + CUBIERTA +25,00 · LA PLANTA TIPO (1ª–5ª) SE RESUELVE IGUAL",
+                   ["SECCIÓN A-A' (SECCION1.DWG) · PLANTAS 4ª Y 5ª + CUBIERTA +19,00 · LA PLANTA TIPO (1ª–3ª) SE RESUELVE IGUAL",
                     "LOSA MACIZA HA-30 e=30 cm · VOLADIZOS e=20 cm CON SCHÖCK ISOKORB T TIPO K · CORREDERA ELEVABLE CORTIZO 4600 HI · CELOSÍA CORREDERA TIPO RENSON LOGGIA"],
                    "E 1/20")
-    c = (8400, 18450, 13760, 25950)
+    c = (8400, 12450, 13760, 19950)
     V = S.view(c, 300, 128)
-    L6, L7_ = SAT(6), SAT(7)
+    L6, L7_ = SAT(NP - 1), SAT(NP)
     roof = lambda x, o: fpr(x) + o
     xr = 9800
     left = [
@@ -541,7 +541,7 @@ def sc01():
         (13175, ROOF + 300, "PETO DE HORMIGÓN ARMADO e=15 cm"),
         (13291, ROOF + 120, "AISLAMIENTO EXTERIOR DEL PETO XPS e=40 mm + CHAPA DE ALUMINIO LACADO"),
         (12880, fpr(12880) + 215, "BANDA PERIMETRAL DE GRAVA 16/32 (ZONA ESTÉRIL ≥ 40 cm) + PERFIL SEPARADOR GALVANIZADO"),
-        (12300, ROOF - 200, "VUELO DE LOSA HA e=20 cm (ALERO SOBRE EL BALCÓN DE PLANTA 7ª)"),
+        (12300, ROOF - 200, "VUELO DE LOSA HA e=20 cm (ALERO SOBRE EL BALCÓN DE PLANTA 5ª)"),
         (11340, RT - 100, "SCHÖCK ISOKORB T TIPO K X80 H200 REI120 EN EL VUELO DE CUBIERTA"),
         (13254, L7_ + 2740, "MÉNSULA DE ACERO GALVANIZADO ANCLADA AL CANTO DEL VUELO"),
         (13335, L7_ + 2660, "CARRIL SUPERIOR SUSPENDIDO + CARRO CON RODAMIENTOS (SISTEMA TIPO RENSON LOGGIA)"),
@@ -559,13 +559,13 @@ def sc01():
     ]
     S.label(V, right, "R", SW - 18, ymin=36, ymax=520)
     # niveles, cotas y rótulos de espacios
-    S.nivel(V, 8700, L6, "+19,00  P6", "R", 20)
-    S.nivel(V, 8700, L7_, "+22,00  P7", "R", 20)
-    S.nivel(V, 12600, PT, "+25,60", "L", 14)
+    S.nivel(V, 8700, L6, "+13,00  P4", "R", 20)
+    S.nivel(V, 8700, L7_, "+16,00  P5", "R", 20)
+    S.nivel(V, 12600, PT, "+19,60", "L", 14)
     S.cota(V, 8470, L6, L7_, "3,00")
     S.cota(V, 8560, L7_, L7_ + 2500, "2,50 LIBRE")
-    S.tag(V, 9700, L6 + 1500, "VIVIENDA · PLANTA 6ª")
-    S.tag(V, 9700, L7_ + 1500, "VIVIENDA · PLANTA 7ª")
+    S.tag(V, 9700, L6 + 1500, "VIVIENDA · PLANTA 4ª")
+    S.tag(V, 9700, L7_ + 1500, "VIVIENDA · PLANTA 5ª")
     S.tag(V, 12350, L6 + 1900, "BALCÓN")
     S.tag(V, 12350, L7_ + 1900, "BALCÓN")
     S.tag(V, 11000, PT + 260, "CUBIERTA AJARDINADA EXTENSIVA (DANOSA EXT1)")
@@ -581,17 +581,17 @@ def sc01():
 # =========================================================== SC-02 · OESTE
 def sc02():
     S = Sheet(3, "SC-02", "SECCIÓN CONSTRUCTIVA TIPO · FACHADA OESTE Y TERRAZA AJARDINADA",
-              "GALERÍA DE ACCESO (P6) · FACHADA DE DOBLE HOJA CON TRASDOSADO PLADUR · TERRAZA COMUNITARIA AJARDINADA +22,00 · CUBIERTA AJARDINADA Y SUMIDERO",
+              "GALERÍA DE ACCESO (P4) · FACHADA DE DOBLE HOJA CON TRASDOSADO PLADUR · TERRAZA COMUNITARIA AJARDINADA +16,00 · CUBIERTA AJARDINADA Y SUMIDERO",
               "E 1/20")
     S.panel(18, SW - 18, SH - 52, "SECCIÓN 2",
             "CRUJÍA OESTE · GALERÍA / TERRAZA AJARDINADA / CUBIERTA",
-            ["SECCIÓN A-A' (SECCION1.DWG) · PLANTAS 6ª Y 7ª + CUBIERTA +25,00 · FACHADA CAT-EC F 3.4 + ENFOSCADO HIDRÓFUGO: MONOCAPA + LP 11,5 + CÁMARA 1 cm + MW 80 + PLADUR 95 MW",
+            ["SECCIÓN A-A' (SECCION1.DWG) · PLANTAS 4ª Y 5ª + CUBIERTA +19,00 · FACHADA CAT-EC F 3.4 + ENFOSCADO HIDRÓFUGO: MONOCAPA + LP 11,5 + CÁMARA 1 cm + MW 80 + PLADUR 95 MW",
              "GRADO DE IMPERMEABILIDAD 4 (R1 + B2 + C1) ≥ 3 EXIGIDO · VENTANA RECIBIDA EN LA HOJA PRINCIPAL CON PREMARCO AISLADO (VER SC-06)"],
             "E 1/20")
-    c = (1850, 18450, 6300, 25950)
+    c = (1850, 12450, 6300, 19950)
     V = S.view(c, 330, 128)
-    L6, L7_ = SAT(6), SAT(7)
-    sill7, head7 = L6 + 1000, L6 + 2300          # ventana de P6 (en P7 la sección pasa por un paño ciego)
+    L6, L7_ = SAT(NP - 1), SAT(NP)
+    sill7, head7 = L6 + 1000, L6 + 2300          # ventana de P4 (en P5 la sección pasa por un paño ciego)
     sill6 = L6 + 1000
     left = [
         (4350, PT + 12, "ALBARDILLA DE ALUMINIO PLEGADO CON GOTERÓN SOBRE XPS"),
@@ -605,7 +605,7 @@ def sc02():
         (3850, SUBS_TOP + 230, "VEGETACIÓN ARBUSTIVA / TAPIZANTE DE BAJO CONSUMO HÍDRICO"),
         (3800, L7_ + 200, "SUSTRATO DANOGREEN (SEMI-INTENSIVO) e=25–33 cm"),
         (3644, L7_ + 260, "PERFIL DE CONTENCIÓN EN L DE ACERO GALVANIZADO PERFORADO h=40 cm"),
-        (4300, L7_ + 1500, "PAÑO CIEGO EN P7: HOJA PRINCIPAL CONTINUA + AISLAMIENTO (VER SC-06)"),
+        (4300, L7_ + 1500, "PAÑO CIEGO EN P5: HOJA PRINCIPAL CONTINUA + AISLAMIENTO (VER SC-06)"),
         (XP0 - 15, TER + 1078, "PASAMANOS DE MADERA A +1,10 m SOBRE EL PAVIMENTO DE LA TERRAZA"),
         (XP0 - 15, TER + 800, "BARANDILLA: PLETINAS 50x12 ANCLADAS AL CANTO + BARROTES (SIN PRETIL)"),
         (XP0 + 1, TER + 350, "TRAVESAÑO TUBULAR 40x20"),
@@ -617,7 +617,7 @@ def sc02():
         (2900, fp(2900) + 9, "GEOTEXTIL ANTIPUNZONANTE DANOFELT PY 200"),
         (2900, fp(2900) + 4, "IMPERMEABILIZACIÓN BICAPA GLASDAN 40 P ELAST + ESTERDAN PLUS 50/GP ELAST VERDE JARDÍN"),
         (3100, t7 + 12, "FORMACIÓN DE PENDIENTES 1,5 % CON HORMIGÓN ALIGERADO"),
-        (3000, L7_ - 200, "VOLADIZO DE HA e=20 cm (GALERÍA P6 / TERRAZA COMUNITARIA P7)"),
+        (3000, L7_ - 200, "VOLADIZO DE HA e=20 cm (GALERÍA P4 / TERRAZA COMUNITARIA P5)"),
         (SUM_T - 44, L7_ - 380, "MANGUETÓN DEL SUMIDERO (LA BAJANTE NO SE REPRESENTA)"),
         (4300, L6 + 2690, "JUNTA ELÁSTICA BAJO EL FORJADO: FONDO DE JUNTA + SELLADO"),
         (4232, L6 + 1500, "REVESTIMIENTO MONOCAPA e=15 mm (R1)"),
@@ -662,20 +662,20 @@ def sc02():
         (xr, L7_ - 250, "LOSA MACIZA HA-30 e=30 cm"),
         (xr, L6 + 2508, "FALSO TECHO PLADUR T-45 / 1x15 MW"),
         (4495, sill6 - 400, "TRASDOSADO PLADUR 95 (70-35) MW"),
-        (xr, L6 - 50, "SUELO TIPO (ÍDEM P7)"),
+        (xr, L6 - 50, "SUELO TIPO (ÍDEM P5)"),
     ]
     S.label(V, right, "R", SW - 18, ymin=36, ymax=520)
-    S.nivel(V, 6250, L6, "+19,00  P6", "L", 18)
-    S.nivel(V, 6250, L7_, "+22,00  P7", "L", 18)
-    S.nivel(V, 3500, TER, "+22,08 TERRAZA", "L", 18)
-    S.nivel(V, 3500, L6 - 55, "+18,95 GALERÍA", "L", 18)
-    S.nivel(V, 4100, PT, "+25,60", "L", 12)
+    S.nivel(V, 6250, L6, "+13,00  P4", "L", 18)
+    S.nivel(V, 6250, L7_, "+16,00  P5", "L", 18)
+    S.nivel(V, 3500, TER, "+16,08 TERRAZA", "L", 18)
+    S.nivel(V, 3500, L6 - 55, "+12,95 GALERÍA", "L", 18)
+    S.nivel(V, 4100, PT, "+19,60", "L", 12)
     S.cota(V, 6180, L6, L7_, "3,00")
     S.cota(V, 6100, L7_, L7_ + 2500, "2,50 LIBRE")
-    S.tag(V, 5550, L6 + 1500, "VIVIENDA · P6")
-    S.tag(V, 5550, L7_ + 1500, "VIVIENDA · P7")
-    S.tag(V, 3150, L6 + 1500, "GALERÍA DE ACCESO P6")
-    S.tag(V, 2950, L7_ + 1700, "TERRAZA COMUNITARIA AJARDINADA P7")
+    S.tag(V, 5550, L6 + 1500, "VIVIENDA · P4")
+    S.tag(V, 5550, L7_ + 1500, "VIVIENDA · P5")
+    S.tag(V, 3150, L6 + 1500, "GALERÍA DE ACCESO P4")
+    S.tag(V, 2950, L7_ + 1700, "TERRAZA COMUNITARIA AJARDINADA P5")
     S.flecha(V, 3450, TER + 70, 180, "PTE. 1,5 % BAJO PAVIMENTO", L=14)
     S.flecha(V, 6000, PT - 260, 180, "PTE. 1,5 %", L=10)
     S.flecha(V, 3900, L6 + 70, 180, "PTE. 1 %", L=10)
@@ -814,13 +814,13 @@ def sc04():
     # D5 sumidero cubierta
     S.panel(18, mid - 10, SH - 52, "DETALLE 5", "SUMIDERO DE CUBIERTA AJARDINADA",
             ["CAZOLETA DANOSA DE EPDM SOLDADA A LA BICAPA + PARAGRAVILLAS (DANOSA EXT1)"], "E 1/10")
-    V = S.view((4380, 24420, 5620, 25700), 150, 340, k=K)
+    V = S.view((4380, 18420, 5620, 19700), 150, 340, k=K)
     it = [
-        (4525, 25500, "PETO HA e=15 cm"),
+        (4525, 19500, "PETO HA e=15 cm"),
         (4604, PT - 95, "PERFIL DANOSA + SELLADO"),
-        (4608, 25300, "REMONTE BICAPA ≥ 20 cm"),
+        (4608, 19300, "REMONTE BICAPA ≥ 20 cm"),
         (4300 + 330, ROOF - 250, "LOSA HA e=30 cm"),
-        (4955, 24600, "MANGUETÓN (A BAJANTE, NO REPRESENTADA)"),
+        (4955, 18600, "MANGUETÓN (A BAJANTE, NO REPRESENTADA)"),
     ]
     S.label(V, it, "L", 22, ymin=340, ymax=500, gap=3.4)
     it = [
@@ -839,7 +839,7 @@ def sc04():
     # D6 jardinera de terraza
     S.panel(mid + 10, SW - 18, SH - 52, "DETALLE 6", "JARDINERA DE TERRAZA Y ENCUENTRO CON FACHADA",
             ["DANOSA INT1 SIN AISLAMIENTO (TERRAZA EXTERIOR) · REMONTE Y REMATE DE LA LÁMINA ANTIRRAÍCES"], "E 1/10")
-    V = S.view((3420, 21560, 4700, 22780), mid + 140, 340, k=K)
+    V = S.view((3420, 15560, 4700, 16780), mid + 140, 340, k=K)
     it = [
         (3850, SUBS_TOP + 200, "VEGETACIÓN"),
         (3700, L7 + 250, "SUSTRATO e=25–33 cm"),
@@ -861,11 +861,11 @@ def sc04():
         (4420, L7 + 500, "LANA MINERAL HIDROFUGADA 80"),
         (4495, L7 + 400, "TRASDOSADO PLADUR 95 MW"),
         (4420, t7 - 100, "ISOKORB T TIPO K X80"),
-        (4600, L7 - 50, "SUELO INTERIOR P7"),
+        (4600, L7 - 50, "SUELO INTERIOR P5"),
     ]
     S.label(V, it, "R", SW - 22, ymin=340, ymax=500, gap=3.4)
-    # D7 umbral corredera P7
-    L = SAT(7)
+    # D7 umbral corredera P5
+    L = SAT(NP)
     S.panel(18, mid - 10, ym - 10, "DETALLE 7", "UMBRAL DE LA CORREDERA Y ARRANQUE DEL BALCÓN",
             ["CORTIZO 4600 HI · BALCÓN CON PTE. HACIA EL BORDE (CANAL EN EL PUNTO BAJO) · ISOKORB T TIPO K EN EL PLANO DEL AISLAMIENTO"], "E 1/10")
     V = S.view((10900, L - 420, 12100, L + 320), 150, 110, k=K)
@@ -878,7 +878,7 @@ def sc04():
         (11000, L - 50, "MORTERO 75"),
         (11000, L - 95, "IMPACTODAN 10"),
         (11000, L - 250, "LOSA HA e=30 cm"),
-        (11340, L - 360, "TECHO P6 / CAPIALZADO"),
+        (11340, L - 360, "TECHO P4 / CAPIALZADO"),
     ]
     S.label(V, it, "L", 22, ymin=40, ymax=255, gap=3.4)
     it = [
@@ -894,7 +894,7 @@ def sc04():
     S.label(V, it, "R", mid - 12, ymin=40, ymax=255, gap=3.4)
     # D8 borde de balcón + celosía
     S.panel(mid + 10, SW - 18, ym - 10, "DETALLE 8", "BORDE DE BALCÓN Y PIEL MÓVIL",
-            ["CARRIL SUPERIOR DE LA CELOSÍA P6 + GUÍA INFERIOR DE LA CELOSÍA P7 · BARANDILLA"], "E 1/5")
+            ["CARRIL SUPERIOR DE LA CELOSÍA P4 + GUÍA INFERIOR DE LA CELOSÍA P5 · BARANDILLA"], "E 1/5")
     V = S.view((12880, L - 560, 13560, L + 220), mid + 140, 56, k=4.0)
     it = [
         (13240, L + 200, "BALAUSTRES DE MADERA (PROYECCIÓN)"),
@@ -916,7 +916,7 @@ def sc04():
         (13215, L - 211, "ANCLAJE QUÍMICO M12"),
         (13325, L - 323, "RODAMIENTOS DEL CARRO"),
         (13335, L - 350, "CARRIL SUPERIOR SUSPENDIDO"),
-        (13335, L - 450, "TRAVESAÑO SUPERIOR (CELOSÍA P6)"),
+        (13335, L - 450, "TRAVESAÑO SUPERIOR (CELOSÍA P4)"),
     ]
     S.label(V, it, "R", SW - 22, ymin=40, ymax=255, gap=3.4)
     S.nota("LOS DETALLES AMPLÍAN LAS SECCIONES SC-01 Y SC-02 (MISMA GEOMETRÍA). DESIGNACIÓN COMPLETA DEL ISOKORB SEGÚN CÁLCULO: T TIPO K-M?-V1-REI120-CV35-X80-H200.")
@@ -1051,7 +1051,7 @@ def sc05():
               "E 1/100")
     S.panel(18, 250, SH - 52, "ESQUEMA", "SECCIÓN A-A' (CRUJÍA)", ["SITUACIÓN DE SC-00…SC-06 Y SUMIDEROS"], "E 1/100")
     k = 0.2
-    c = (1650, -5400, 13950, 26100)
+    c = (1650, -5400, 13950, 20100)
     V = S.view(c, 70, 140, k=k, simple=True, breaks=False)
     # marcos de situación
     def marco(x0, y0, x1, y1, s, side="R"):
@@ -1061,21 +1061,21 @@ def sc05():
             OUT.txt(p1[0] + mm(1.2), p1[1] - mm(2.2), s, mm(1.8), "D-TEXTO", align="LEFT")
         else:
             OUT.txt(p0[0] - mm(1.2), p1[1] - mm(2.2), s, mm(1.8), "D-TEXTO", align="RIGHT")
-    marco(8400, 18450, 13760, 25950, "SC-01")
-    marco(4120, 18680, 4640, 21980, "SC-06", "L")
-    marco(1850, 18450, 6300, 25950, "SC-02", "L")
+    marco(8400, 12450, 13760, 19950, "SC-01")
+    marco(4120, 12680, 4640, 15980, "SC-06", "L")
+    marco(1850, 12450, 6300, 19950, "SC-02", "L")
     marco(1650, -1250, 5500, 4300, "D3", "L")
     marco(9950, -5250, 13900, 4300, "D4")
-    marco(4380, 24420, 5620, 25700, "D5", "L")
-    marco(3420, 21560, 4700, 22780, "D6", "L")
+    marco(4380, 18420, 5620, 19700, "D5", "L")
+    marco(3420, 15560, 4700, 16780, "D6", "L")
     marco(10900, L7 - 420, 12100, L7 + 320, "D7", "L")
     marco(12880, L7 - 560, 13560, L7 + 260, "D8")
     # niveles
-    for n in range(8):
+    for n in range(NP + 1):
         X, Y = V.T(13950, SAT(n))
         OUT.lw([(X, Y), (X + mm(4), Y)], "D-NIVELES")
         OUT.txt(X + mm(5), Y - mm(0.7), ("+%d,%02d" % (SAT(n) // 1000, (SAT(n) % 1000) // 10)) if n else "±0,00", mm(1.6), "D-NIVELES")
-    for yv, s in ((ROOF, "+25,00"), (PT, "+25,60"), (-4000, "-4,00")):
+    for yv, s in ((ROOF, "+19,00"), (PT, "+19,60"), (-4000, "-4,00")):
         X, Y = V.T(13950, yv)
         OUT.lw([(X, Y), (X + mm(4), Y)], "D-NIVELES")
         OUT.txt(X + mm(5), Y - mm(0.7), s, mm(1.6), "D-NIVELES")
@@ -1087,8 +1087,8 @@ def sc05():
     fl(3500, TER + 250, 180, 5)
     fl(4000, 300, 180, 5)
     fl(12300, SAT(4) + 150, 0, 5)
-    for s, x, y, al in (("SUMIDERO DE CUBIERTA", 5200, 26700, "LEFT"),
-                        ("SUMIDERO DE TERRAZA", 1500, 23400, "RIGHT"),
+    for s, x, y, al in (("SUMIDERO DE CUBIERTA", 5200, 20700, "LEFT"),
+                        ("SUMIDERO DE TERRAZA", 1500, 17400, "RIGHT"),
                         ("SUMIDERO DEL PATIO", 1500, 600, "RIGHT"),
                         ("CANAL DE BORDE DE BALCONES", 14300, SAT(4) + 600, "LEFT"),
                         ("DREN TUBODAN 160 → POZO", 12000, -5900, "LEFT")):
@@ -1131,9 +1131,9 @@ def sc05():
     yy = yb - 6
     S.text(x1, yy, "EVACUACIÓN DE AGUAS PLUVIALES (DB-HS 5)", 3.2)
     notas = [
-        "CUBIERTA +25: PENDIENTE 1,5 % (FICHA DANOGREEN: 1–5 %) HACIA SUMIDEROS JUNTO A LA FACHADA OESTE,",
+        "CUBIERTA +19: PENDIENTE 1,5 % (FICHA DANOGREEN: 1–5 %) HACIA SUMIDEROS JUNTO A LA FACHADA OESTE,",
         "  CAZOLETA DE EPDM + PARAGRAVILLAS; MÍNIMO 2 SUMIDEROS POR PAÑO (REBOSADERO EN PETO).",
-        "TERRAZA +22: PENDIENTE 1,5 % BAJO PAVIMENTO FLOTANTE → SUMIDERO SIFÓNICO JUNTO AL BORDE (PUNTO BAJO).",
+        "TERRAZA +16: PENDIENTE 1,5 % BAJO PAVIMENTO FLOTANTE → SUMIDERO SIFÓNICO JUNTO AL BORDE (PUNTO BAJO).",
         "GALERÍAS (1 %) Y BALCONES (1,5 %): PENDIENTE HACIA EL BORDE → CANAL INOX CON REJILLA → SUMIDERO.",
         "PATIO: PENDIENTE 1,5 % → SUMIDERO. LOS SUMIDEROS SE DIBUJAN HASTA EL MANGUETÓN; LA RED NO SE REPRESENTA.",
         "MURO DE SÓTANO: DREN TUBODAN 160 EN GRAVA FILTRANTE → ARQUETA / POZO DE BOMBEO.",
@@ -1223,7 +1223,7 @@ def sc06():
               "SECCIÓN HORIZONTAL POR PILAR Y JAMBA",
               "E 1/5")
     K = 4.0
-    L6 = SAT(6)
+    L6 = SAT(NP - 1)
     head, sill = L6 + 2300, L6 + 1000
     S.line([(18, 322), (SW - 18, 322)], "D-MARCO-FINO")
     cols = [18 + 268.3 * i for i in range(3)]
@@ -1233,12 +1233,12 @@ def sc06():
     x0 = cols[0]
     S.panel(x0, x0 + 260, SH - 52, "DETALLE 9", "DINTEL Y FRENTE DE FORJADO",
             ["HOJA PRINCIPAL APOYADA EN EL VOLADIZO · ISOKORB X80 EN EL PLANO DEL AISLAMIENTO"], "E 1/5")
-    V = S.view((4120, head - 160, 4640, 21980), x0 + 82, 340, k=K)
+    V = S.view((4120, head - 160, 4640, 15980), x0 + 82, 340, k=K)
     S.label(V, [
-        (4150, 21800, "VOLADIZO DE TERRAZA HA e=20 cm"),
-        (4232, 21690, "JUNTA ELÁSTICA: FONDO + SELLADO"),
-        (4300, 21600, "HOJA PRINCIPAL LP 11,5 (C1)"),
-        (4232, 21560, "MONOCAPA e=15 (R1)"),
+        (4150, 15800, "VOLADIZO DE TERRAZA HA e=20 cm"),
+        (4232, 15690, "JUNTA ELÁSTICA: FONDO + SELLADO"),
+        (4300, 15600, "HOJA PRINCIPAL LP 11,5 (C1)"),
+        (4232, 15560, "MONOCAPA e=15 (R1)"),
         (4300, head + 150, "DINTEL CERÁMICO EN U + HA + 2 BARRAS 10"),
         (4250, head + 22, "INTRADÓS MONOCAPA CON MALLA Y GOTERÓN"),
         (4277, head - 4, "SELLADO EXTERIOR SOBRE FONDO DE JUNTA"),
@@ -1246,10 +1246,10 @@ def sc06():
         (4330, head - 140, "VIDRIO 4/16 Ar/6 BAJO EMISIVO"),
     ], "L", x0 + 2, ymin=340, ymax=520, gap=3.4)
     S.label(V, [
-        (4420, 21800, "ISOKORB T TIPO K X80"),
-        (4600, 21750, "LOSA HA e=30 cm (P7)"),
-        (4375, 21640, "CÁMARA 1 cm SIN VENTILAR (SP)"),
-        (4420, 21580, "LANA MINERAL 80 NO HIDRÓFILA (B2)"),
+        (4420, 15800, "ISOKORB T TIPO K X80"),
+        (4600, 15750, "LOSA HA e=30 cm (P5)"),
+        (4375, 15640, "CÁMARA 1 cm SIN VENTILAR (SP)"),
+        (4420, 15580, "LANA MINERAL 80 NO HIDRÓFILA (B2)"),
         (4600, head + 208, "FALSO TECHO PLADUR T-45"),
         (4495, head + 120, "TRASDOSADO PLADUR 95 (70-35) MW"),
         (4362, head + 80, "ENFOSCADO HIDRÓFUGO 15"),
@@ -1361,7 +1361,7 @@ def sc06():
     for s, h in lin:
         S.text(xj, y, s, h)
         y -= 3.6 if h < 2 else 4.4
-    S.nota("DETALLES A 1/5 DE LA FACHADA OESTE (PLANTA 6ª, IGUAL EN TODAS LAS PLANTAS). SOLUCIONES SEGÚN CAT-EC F 3.4, DB-HS 1 Y CLASES DE CONSTRUCCIÓN 3 (TEMA 2).")
+    S.nota("DETALLES A 1/5 DE LA FACHADA OESTE (PLANTA 4ª, IGUAL EN TODAS LAS PLANTAS). SOLUCIONES SEGÚN CAT-EC F 3.4, DB-HS 1 Y CLASES DE CONSTRUCCIÓN 3 (TEMA 2).")
     S.scalebar(SW - 150, 13.0, 5, 0.5, 0.1)
     return S
 
@@ -1609,8 +1609,8 @@ def frag(S, letra, titulo, sub, c, px0, px1, ytop, left, right, ybot=30.0, xd=No
 
 
 FRAGS = {
-    "A": (1950, 21650, 5000, 25750),
-    "B": (10700, 21650, 13650, 25750),
+    "A": (1950, 15650, 5000, 19750),
+    "B": (10700, 15650, 13650, 19750),
     "C": (1950, 9550, 5000, 13450),
     "D": (1900, -560, 5000, 4200),
     "E": (10050, -560, 13650, 4200),
@@ -1620,67 +1620,70 @@ FRAGS = {
 
 def sc02b():
     S = Sheet(10, "L-02b", "SECCIÓN CONSTRUCTIVA A-A' · EDIFICIO COMPLETO Y FRAGMENTOS E 1/20",
-              "VERSIÓN B · SECCIÓN COMPLETA SIN INTERRUMPIR (E 1/75) CON LA SITUACIÓN DE CADA FRAGMENTO · FRAGMENTOS A–F DIBUJADOS A E 1/20",
-              "E 1/75 · E 1/20 · A1 ALARGADO", W=WL, hoja="VERSIÓN B")
-    L6, L7_ = SAT(6), SAT(7)
-    # ---------------------------------------------------------------- clave: el edificio entero
-    S.panel(16, 196, SH - 52, "A-A'", "SECCIÓN DEL EDIFICIO COMPLETO",
-            ["DE LA CIMENTACIÓN (-4,90) A LA CUBIERTA (+25,60) · SIN INTERRUMPIR"], "E 1/75")
-    k = 20.0 / 75.0
-    c = (1650, -5400, 13950, 26100)
-    V = S.view(c, 16, 106, k=k, simple=True, breaks=False)
+              "VERSIÓN B · SECCIÓN A-A' DEL PROYECTO (E 1/200) CON LA SITUACIÓN DE CADA FRAGMENTO · FRAGMENTOS A–F DIBUJADOS A E 1/20",
+              "E 1/200 · E 1/20 · A1 ALARGADO", W=WL, hoja="VERSIÓN B")
+    L6, L7_ = SAT(NP - 1), SAT(NP)
+    # ---------------------------------------------------------------- clave: sección A-A' del proyecto (E 1/200)
+    S.panel(16, 296, SH - 52, "A-A'", "SECCIÓN DEL PROYECTO",
+            ["SECCIÓN A-A' DEL EJERCICIO 2 (LÁMINA 11) · RECUADROS A–F: FRAGMENTOS DIBUJADOS A E 1/20"], "E 1/200")
+    # recorte de la lámina 11 (A2 a 1/200): unidades de 594/1300 mm, origen (370, 205), 615 x 325 unidades
+    U = 594.0 / 1300.0
+    kx0, ktop = 16.0, SH - 70.0
+    kw, kh = 615 * U, 325 * U
+    X0, Y0 = S.P(kx0, ktop - kh); X1, Y1 = S.P(kx0 + kw, ktop)
+    IMGS.append((S.code, "img/SEC_AA_200.png", X0, Y0, X1, Y1, 5533, 2923))
+    S.rect(kx0, ktop - kh, kx0 + kw, ktop, "D-MARCO-FINO")
+    # modelo (mm) -> píxeles del recorte a 300 ppp de la lámina 11 (bloque cortado, en espejo: el oeste queda a la derecha)
+    def px(xm):
+        pts = [(1650, 815), (2220, 790), (4240, 600), (11411, 190), (13250, 70), (13950, 45)]
+        for (a0, b0), (a1, b1) in zip(pts, pts[1:]):
+            if xm <= a1 or (a1, b1) == pts[-1]:
+                return b0 + (xm - a0) * (b1 - b0) / (a1 - a0)
+    def py(ym):
+        pts = [(-5100, 1770), (-4000, 1745), (0, 1490), (4000, 1275), (ROOF, 385), (PT + 400, 300)]
+        for (a0, b0), (a1, b1) in zip(pts, pts[1:]):
+            if ym <= a1 or (a1, b1) == pts[-1]:
+                return b0 + (ym - a0) * (b1 - b0) / (a1 - a0)
+    def K(xm, ym):
+        ux, uy = 370 + px(xm) / 5.4, 200 + py(ym) / 5.4
+        return kx0 + (ux - 370) * U, ktop - (uy - 205) * U
     for L_, (x0, y0, x1, y1) in FRAGS.items():
-        p0 = V.T(x0, y0); p1 = V.T(x1, y1)
-        OUT.lw([p0, (p1[0], p0[1]), p1, (p0[0], p1[1])], "D-OCULTO", close=True, ltscale=0.25)
-        left_side = x0 < 7000
-        X = p0[0] - mm(1.5) if left_side else p1[0] + mm(1.5)
-        OUT.txt(X, (p0[1] + p1[1]) / 2 - mm(1.6), L_, mm(3.6), "D-TEXTO", align="RIGHT" if left_side else "LEFT")
-    for n in range(8):
-        X, Y = V.T(13950, SAT(n))
-        OUT.lw([(X + mm(3), Y), (X + mm(6), Y)], "D-NIVELES")
-        s = ("+%d,%02d" % (SAT(n) // 1000, (SAT(n) % 1000) // 10)) if n else "±0,00"
-        OUT.txt(X + mm(7), Y - mm(0.7), s, mm(1.5), "D-NIVELES")
-    for yv, s in ((PT, "+25,60"), (-4000, "-4,00")):
-        X, Y = V.T(13950, yv)
-        OUT.lw([(X + mm(3), Y), (X + mm(6), Y)], "D-NIVELES")
-        OUT.txt(X + mm(7), Y - mm(0.7), s, mm(1.5), "D-NIVELES")
-    for n in range(8):
-        X, Y = V.T(1650, SAT(n))
-        OUT.txt(X - mm(1.0), Y + mm(0.6), "PB" if n == 0 else "P%d" % n, mm(1.5), "D-NIVELES", align="RIGHT")
-    for x, y, s in ((3000, 23300, "TERRAZA"), (7900, 23300, "VIVIENDA"), (3000, 14400, "GALERÍA"),
-                    (7900, 14400, "VIVIENDA"), (12300, 14400, "BALCÓN"), (7900, 1800, "OFICINAS PB"),
-                    (2900, 1800, "PATIO"), (12700, 1800, "ACERA"), (7900, -2300, "GARAJE")):
-        X, Y = V.T(x, y)
-        OUT.txt(X, Y, s, mm(1.5), "D-TEXTO", align="CENTER")
-    for x, s in ((2600, "OESTE"), (12800, "ESTE")):
-        X, Y = V.T(x, 26300)
-        OUT.txt(X, Y, s, mm(1.8), "D-TEXTO", align="CENTER")
-    idx = [("A", "CUBIERTA AJARDINADA Y TERRAZA P7 · FACHADA OESTE"),
-           ("B", "CUBIERTA, ALERO Y BALCÓN P7 · FACHADA ESTE"),
+        (ax, ay), (bx, by) = K(x0, y0), K(x1, y1)
+        xa, xb_ = min(ax, bx), max(ax, bx)
+        S.rect(xa, ay, xb_, by, "D-MARCO")
+        west = x0 < 7000
+        S.text(xb_ + 1.2 if west else xa - 1.2, (ay + by) / 2 - 1.2, L_, 3.0, "LEFT" if west else "RIGHT")
+    S.text(kx0 + 2, ktop - kh - 5, "SECCIÓN CONSTRUCTIVA: BLOQUE CORTADO (SÓTANO + PB + 5 PLANTAS + CUBIERTA AJARDINADA)", 1.6)
+    S.text(kx0 + 2, ktop - kh - 8.5, "OESTE (GALERÍA Y TERRAZA COMUNITARIA) A LA DERECHA · ESTE (BALCONES Y PIEL MÓVIL) A LA IZQUIERDA", 1.6)
+    idx = [("A", "CUBIERTA AJARDINADA Y TERRAZA P5 · FACHADA OESTE"),
+           ("B", "CUBIERTA AJARDINADA, ALERO Y BALCÓN P5 · FACHADA ESTE"),
            ("C", "PLANTA TIPO (P3–P4) · GALERÍA Y FACHADA OESTE"),
            ("D", "PLANTA BAJA · PATIO Y ARRANQUE OESTE"),
            ("E", "PLANTA BAJA · ARRANQUE ESTE Y ACERA"),
            ("F", "SÓTANO · MURO, SOLERA Y CIMENTACIÓN")]
-    yy = 92
+    yy = ktop - kh - 22
     S.text(22, yy, "FRAGMENTOS DIBUJADOS A E 1/20", 2.2)
-    for i, (L_, s) in enumerate(idx):
+    for i, (L_, s_) in enumerate(idx):
         S.text(24, yy - 6 - i * 4.2, L_, 2.0)
-        S.text(31, yy - 6 - i * 4.2, s, 1.5)
-    S.text(22, yy - 36, "PLANTAS 1ª A 6ª IGUALES: EL FRAGMENTO C REPRESENTA", 1.45)
-    S.text(22, yy - 39.5, "LA PLANTA TIPO. LÍNEAS DISCONTINUAS: ÁMBITO DE CADA", 1.45)
-    S.text(22, yy - 43, "FRAGMENTO EN LA SECCIÓN COMPLETA.", 1.45)
+        S.text(31, yy - 6 - i * 4.2, s_, 1.5)
+    yy -= 36
+    for i, s_ in enumerate(["NIVELES: SÓTANO -4,00 · PB ±0,00 · P1 +4,00 · P2 +7,00 · P3 +10,00 · P4 +13,00 · P5 +16,00",
+                            "CUBIERTA AJARDINADA +19,00 (CORONACIÓN DE PETOS +19,60) · ZAPATA -4,90",
+                            "PLANTAS 1ª A 4ª IGUALES: EL FRAGMENTO C REPRESENTA LA PLANTA TIPO.",
+                            "TRANSMITANCIAS, LEYENDA Y COMPROBACIONES: VER L-02."]):
+        S.text(22, yy - i * 3.6, s_, 1.45)
     # separadores de paneles
-    cols = [(210, 523), (535, 848), (860, 1173)]
-    for xs in (203, 529, 854):
+    cols = [(304, 589), (596, 881), (888, 1173)]
+    for xs in (300, 592.5, 884.5):
         S.line([(xs, 30), (xs, SH - 46)], "D-MARCO-FINO")
-    S.line([(210, 318), (1173, 318)], "D-MARCO-FINO")
+    S.line([(304, 318), (1173, 318)], "D-MARCO-FINO")
     yt, yb = SH - 52, 310
     # ---------------------------------------------------------------- A
     (a0, a1), (b0, b1), (c0, c1) = cols
-    frag(S, "A", "CUBIERTA Y TERRAZA P7 · OESTE", "PETO, REBOSADERO, TERRAZA COMUNITARIA AJARDINADA SOBRE VOLADIZO CON ISOKORB",
+    frag(S, "A", "CUBIERTA Y TERRAZA P5 · OESTE", "PETO, REBOSADERO, TERRAZA COMUNITARIA AJARDINADA SOBRE VOLADIZO CON ISOKORB",
          FRAGS["A"], a0, a1, yt, [
         (4300, PT + 15, "ALBARDILLA DE ALUMINIO CON GOTERÓN SOBRE XPS"),
-        (4400, 25298, "REBOSADERO PVC Φ75, PTE. 3 %, VUELO 6 cm"),
+        (4400, 19298, "REBOSADERO PVC Φ75, PTE. 3 %, VUELO 6 cm"),
         (4300, ROOF + 120, "HOJA PRINCIPAL LP 11,5 HASTA CORONACIÓN"),
         (4330, ROOF - 250, "LLAVES DE ATADO INOX A LA LOSA"),
         (4232, L7_ + 2300, "MONOCAPA e=15 mm (R1)"),
@@ -1708,10 +1711,10 @@ def sc02b():
         (4495, L7_ + 1300, "PLADUR 95 (70-35) MW"),
         (4700, L7_ - 50, "GRES + MORTERO + IMPACTODAN"),
         (4420, L7_ - 200, "ISOKORB T TIPO K X80"),
-    ], xd=a0 + 108, ybot=322)
+    ], xd=a0 + 85, ybot=322)
     # ---------------------------------------------------------------- B
     xb = 11000
-    frag(S, "B", "CUBIERTA Y BALCÓN P7 · ESTE", "CUBIERTA INVERTIDA DANOSA EXT1, PETO, ALERO CON ISOKORB, CORREDERA Y PIEL MÓVIL",
+    frag(S, "B", "CUBIERTA Y BALCÓN P5 · ESTE", "CUBIERTA INVERTIDA DANOSA EXT1, PETO, ALERO CON ISOKORB, CORREDERA Y PIEL MÓVIL",
          FRAGS["B"], b0, b1, yt, [
         (xb, fpr(xb) + 215, "SEDUM + SUSTRATO DANOGREEN TERRA 60"),
         (xb, fpr(xb) + 126, "DANODREN R-20 ENTRE GEOTEXTILES"),
@@ -1735,10 +1738,10 @@ def sc02b():
         (12950, L7_ - 20, "CANAL INOX CON REJILLA"),
         (13335, L7_ - 124, "GUÍA INFERIOR EN T"),
         (12300, L7_ - 230, "BALCÓN HA 20 · PTE. 1,5 %"),
-    ], ybot=322)
+    ], xd=b0 + 70, ybot=322)
     # ---------------------------------------------------------------- C · planta tipo
     Lb, Lt = SAT(3), SAT(4)
-    frag(S, "C", "PLANTA TIPO · GALERÍA OESTE", "FORJADOS P3 Y P4, VENTANA, VOLADIZO DE GALERÍA CON ISOKORB · P1–P6 IGUALES",
+    frag(S, "C", "PLANTA TIPO · GALERÍA OESTE", "FORJADOS P3 Y P4, VENTANA, VOLADIZO DE GALERÍA CON ISOKORB · P1–P4 IGUALES",
          FRAGS["C"], c0, c1, yt, [
         (XP0 - 15, Lb + 1028, "PASAMANOS DE MADERA A +1,10 m"),
         (XP0 - 15, Lb + 600, "BARANDILLA ANCLADA AL CANTO"),
@@ -1765,7 +1768,7 @@ def sc02b():
         (4420, Lb + 600, "LANA MINERAL 80 NO HIDRÓFILA"),
         (4495, Lb + 400, "TRASDOSADO PLADUR 95 MW"),
         (4420, Lb - 200, "ISOKORB T TIPO K"),
-    ], xd=c0 + 82, ybot=322)
+    ], xd=c0 + 72, ybot=322)
     # ---------------------------------------------------------------- D
     frag(S, "D", "PLANTA BAJA · PATIO Y ARRANQUE OESTE", "PATIO EN CUBIERTA INVERTIDA SOBRE EL SÓTANO, ZÓCALO, VENTANA DE OFICINAS Y VOLADIZO P1",
          FRAGS["D"], a0, a1, yb, [
@@ -1791,7 +1794,7 @@ def sc02b():
         (4700, -50, "GRES + MORTERO 75 + IMPACTODAN"),
         (4700, -250, "LOSA HA-30 e=30 (TECHO GARAJE)"),
         (4700, -440, "LANA DE ROCA 60 (A1) + PLACA"),
-    ], xd=a0 + 112)
+    ], xd=a0 + 85)
     # ---------------------------------------------------------------- E
     frag(S, "E", "PLANTA BAJA · ARRANQUE ESTE Y ACERA", "CORREDERA DE OFICINAS, ARRANQUE SOBRE EL MURO DE SÓTANO, ACERA Y BALCÓN P1",
          FRAGS["E"], b0, b1, yb, [
@@ -1809,7 +1812,7 @@ def sc02b():
         (12600, -60, "ADOQUÍN + ARENA + ZAHORRA"),
         (11450, -400, "XPS 50 EN EL ARRANQUE"),
         (11250, -500, "MURO DE SÓTANO HA e=30"),
-    ], xd=b0 + 72)
+    ], xd=b0 + 60)
     # ---------------------------------------------------------------- F
     frag(S, "F", "SÓTANO · MURO Y CIMENTACIÓN", "MURO DE SÓTANO MUR1 DANOSA, DRENAJE, SOLERA Y ZAPATA CORRIDA ARMADA",
          FRAGS["F"], c0, c1, yb, [
@@ -1828,11 +1831,11 @@ def sc02b():
         (11150, -4450, "ESPERAS Φ16 · SOLAPE 70"),
         (12400, -4550, "GRAVA + DANOFELT PY 200"),
         (12280, -4790, "TUBO DRENANTE DN160"),
-    ], xd=c0 + 88)
-    S.nota("COTAS EN METROS. VERSIÓN B: SECCIÓN COMPLETA A 1/75 Y FRAGMENTOS A 1/20 GENERADOS DESDE EL MISMO MODELO 1:1 QUE L-02. "
+    ], xd=c0 + 68)
+    S.nota("COTAS EN METROS. VERSIÓN B: SECCIÓN A-A' DEL PROYECTO A 1/200 Y FRAGMENTOS A 1/20 GENERADOS DESDE EL MISMO MODELO 1:1 QUE L-02. "
            "TRANSMITANCIAS, LEYENDA Y COMPROBACIONES EN L-02; DETALLES AMPLIADOS EN SC-01…SC-06.")
     S.scalebar(WL - 150, 13.0, 20, 2.0, 0.5)
-    S.scalebar(WL - 330, 13.0, 75, 5.0, 1.0)
+    S.scalebar(WL - 330, 13.0, 200, 10.0, 2.0)
     return S
 
 
@@ -1893,7 +1896,7 @@ def modelo_1a1(x=None):
     """el modelo completo a escala real junto a las láminas (sin etiqueta: no va al PDF)"""
     OUT.tag = None
     X = mm(NSHEETS * 1300.0 + 200) if x is None else x
-    v = View(1500, -5700, 14000, 26200, X=X, Y=0, k=1.0, breaks=False)
+    v = View(1500, -5700, 14000, 20200, X=X, Y=0, k=1.0, breaks=False)
     v.render(OUT, SM.M)
     OUT.txt(X, mm(-14), "MODELO 1:1 (mm) · SECCIÓN CONSTRUCTIVA COMPLETA · ORIGEN DE COORDENADAS = SECCION1.DWG",
             mm(5), "D-TEXTO")

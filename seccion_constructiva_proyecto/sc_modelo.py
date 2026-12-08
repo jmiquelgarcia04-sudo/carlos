@@ -9,15 +9,15 @@ Ejes y cotas tomados de SECCION1.dwg (x en mm desde el origen de la DWG):
   fachada este (balcones). plano de carpintería x = 11.250 – 11.411
   borde de balcón ........ x = 13.250
 Niveles (suelo terminado, paneles 01–09 del proyecto):
-  sótano -4,00 · PB ±0,00 · P1 +4,00 · P2…P7 +7,00…+22,00 (cada 3,00) · cubierta +25,00
+  sótano -4,00 · PB ±0,00 · P1 +4,00 · P2…P5 +7,00…+16,00 (cada 3,00) · cubierta +19,00 (bloque cortado de la sección A-A': PB + 5)
 
 Sistemas (ver fichas en /fuentes):
   Forjado: losa maciza HA-30 e=300; voladizos (balcón/galería) e=200 con Schöck Isokorb T tipo K (X80, H200)
   Fachada: monocapa 15 + LP 115 + lana mineral 80 (cámara) + 10 + trasdosado Pladur 95 (70-35) MW [70+2x12,5]
   Techo:   Pladur T-45 / 1x15 MW (horquilla + varilla roscada Ø6)
   Suelo:   IMPACTODAN 10 + mortero 75 + gres 15
-  Cubierta +25: Danosa EXT1 (ajardinada extensiva invertida)
-  Terraza +22: Danosa PLT/INT1 sin aislamiento (sobre galería exterior) + jardinera
+  Cubierta +19: Danosa EXT1 (ajardinada extensiva invertida)
+  Terraza +16: Danosa PLT/INT1 sin aislamiento (sobre galería exterior) + jardinera
   Muro sótano: Danosa MUR1
 """
 import math
@@ -30,9 +30,10 @@ def SAT(n):
     """suelo terminado de la planta n (0 = PB, 1..7)"""
     return 0 if n == 0 else 4000 + 3000 * (n - 1)
 
-LEVELS = [SAT(n) for n in range(8)]          # 0, 4000, 7000 … 22000
-ROOF = 25000                                  # 'suelo' virtual de cubierta
-PT = ROOF + 600                               # coronación de petos de cubierta (+25,60)
+NP = 5                                        # última planta (PB + 5 plantas de viviendas, bloque cortado de la sección A-A')
+LEVELS = [SAT(n) for n in range(NP + 1)]     # 0, 4000, 7000 … 16000
+ROOF = SAT(NP) + 3000                         # 'suelo' virtual de cubierta (+19,00)
+PT = ROOF + 600                               # coronación de petos de cubierta (+19,60)
 SOT = -4000                                   # suelo sótano
 
 # ------------------------------------------------------------------ ejes X
@@ -445,26 +446,26 @@ def planta_tipo(n):
     techo(L, XW_INT, XC0 - 55)
 
 
-for n in range(1, 7):
+for n in range(1, NP):
     planta_tipo(n)
 
 
-# ============================================================ PLANTA 7 (+22)
-L7 = SAT(7)
+# ============================================================ ÚLTIMA PLANTA P5 (+16)
+L7 = SAT(NP)
 losa(L7)
 suelo_int(L7, XW_INT, XC0)
-balcon(7)
-fachada_oeste(7, ventana=False, last=True)      # la sección pasa por un paño ciego (composición completa del muro)
-fachada_este(7)
+balcon(NP)
+fachada_oeste(NP, ventana=False, last=True)      # la sección pasa por un paño ciego (composición completa del muro)
+fachada_este(NP)
 techo(L7, XW_INT, XC0 - 55)
 
-# --- terraza comunitaria +22,00 sobre la galería de P6 (exterior): sin aislamiento
+# --- terraza comunitaria +16,00 sobre la galería de P4 (exterior): sin aislamiento
 t7 = L7 - 100
 M.rect(XP0, L7 - 300, XW["mw"][0], t7, "ha", "D-ESTRUCTURA")
 M.rect(XP0 + 40, L7 - 300, XP0 + 55, L7 - 285, "aire", "D-CORTE-FINO")    # goterón
 isokorb(XW["mw"][0], XW["mw"][1], t7)
 SUM_T = 2560                                                              # sumidero terraza
-TER = L7 + 80                                                             # pavimento terraza +22,08
+TER = L7 + 80                                                             # pavimento terraza +16,08
 fp = lambda x: t7 + 20 + abs(x - SUM_T) * 0.015                          # cara sup. formación de pendientes
 XJ0 = 3640                                                                # borde de la jardinera
 xs_t = [XP0, SUM_T - 60, SUM_T + 60, XJ0, XW["mono"][0]]
@@ -480,7 +481,7 @@ M.rect(SUM_T + 42, L7 - 420, SUM_T + 45, fp(SUM_T) + 4, "pvc", "D-CORTE-FINO")
 M.rect(SUM_T - 180, fp(SUM_T) - 2, SUM_T - 45, fp(SUM_T) + 3, "epdm", "D-CORTE-FINO")
 M.rect(SUM_T + 45, fp(SUM_T) - 2, SUM_T + 180, fp(SUM_T) + 3, "epdm", "D-CORTE-FINO")
 M.rect(SUM_T - 95, fp(SUM_T) + 12, SUM_T + 95, fp(SUM_T) + 22, "acero", "D-CORTE-FINO")   # rejilla
-# --- pavimento flotante: plots regulables + baldosa porcelánica 20 mm (600x600) a +22,00
+# --- pavimento flotante: plots regulables + baldosa porcelánica 20 mm (600x600) a +16,00
 for xp in range(XP0 + 140, XJ0 - 60, 600):
     yb_ = fp(xp) + 13
     M.poly([(xp - 75, yb_), (xp + 75, yb_), (xp + 60, yb_ + 12), (xp + 15, yb_ + 12), (xp + 15, L7 - 32),
@@ -519,7 +520,7 @@ for cx, r in ((3800, 170), (4050, 140)):
     M.line(pts, "D-VEGETACION")
     M.line([(cx, SUBS_TOP), (cx, SUBS_TOP + r * 0.6)], "D-VEGETACION")
 
-# ============================================================ CUBIERTA +25
+# ============================================================ CUBIERTA +19
 RT = ROOF - 100           # cara superior de la losa de cubierta (24.900)
 # losa interior (hasta la cara interior de la cámara) + vuelo este con Isokorb
 M.rect(XSL0, ROOF - 400, XSL1, RT, "ha", "D-ESTRUCTURA")
@@ -584,7 +585,7 @@ def _sloped_nodular(a, b, f, off, h=18, p=24):
 
 # rebosadero en el peto oeste (DB-HS 1 2.4.4.1.6): tubo PVC Ø 75 con pendiente hacia el exterior, boca por
 # encima de la grava y por debajo del remate de la lámina; sobresale 60 mm (> 50) del paramento con goterón
-RB_IN, RB_D = 25260, 75
+RB_IN, RB_D = ROOF + 260, 75
 rb = lambda x: RB_IN - (xin0 - x) * 0.03
 xo = XW["mono"][0] - 60
 M.poly([(xo, rb(xo)), (xin0, rb(xin0)), (xin0, rb(xin0) + RB_D), (xo, rb(xo) + RB_D)], "aire", "D-CORTE-FINO")
@@ -750,7 +751,7 @@ M.rect(XC1 + 5, 140, XC1 + 17, 160, "sellado", "D-CORTE-FINO")
 # pilar del sótano y aparcamiento: solo líneas de proyección del muro opuesto omitidas
 
 # ============================================================ PARTICIONES INTERIORES (P5–P7 y PB, DWG)
-for n in (0, 5, 6, 7):
+for n in (0, NP - 2, NP - 1, NP):
     L = SAT(n)
     for xa in (6820, 8250):
         top = (L + 4000 - 400) if n == 0 else (L + 3000 - 400)
