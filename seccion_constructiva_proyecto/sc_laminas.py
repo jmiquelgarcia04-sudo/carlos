@@ -1866,7 +1866,11 @@ class SheetA3(Sheet):
         self.text(8, 5, s, 1.2)
 
 
+A3LAB = {}
+
+
 def a3_fragmento(n, letra, titulo, sub, labels_l, labels_r, dx=0.0):
+    A3LAB[letra] = (labels_l, labels_r)
     S = SheetA3(n, "FRAGMENTO %s · %s" % (letra, titulo), sub, "E 1/20")
     c = FRAGS[letra]
     w, hh = (c[2] - c[0]) / 20.0, (c[3] - c[1]) / 20.0
@@ -2116,6 +2120,88 @@ def a3_serie():
     return sheets
 
 
+# ============================================ A1 VERTICAL ALARGADO · SECCIÓN COMPLETA E 1/20
+VW, VH = 594.0, 1189.0
+V_CW, V_CE = (1650, 5300), (9900, 13950)          # crujía interior interrumpida
+V_LO, V_HI = (-5150, 5500), (8500, 19800)          # planta 2ª interrumpida (5,50 → 8,50)
+
+
+class SheetV(Sheet):
+    def __init__(self):
+        self.idx, self.code, self.W, self.H, self.serie = 40, "A1-V", VW, VH, "SECCIÓN CONSTRUCTIVA"
+        self.ox, self.oy = mm(40 * 1300.0), 0.0
+        OUT.tag = self.code
+        W, H = VW, VH
+        self.rect(0, 0, W, H, "D-MARCO-FINO")
+        self.rect(8, 8, W - 8, H - 8, "D-MARCO")
+        self.line([(8, H - 40), (W - 8, H - 40)], "D-MARCO")
+        self.text(16, H - 22, "SECCIÓN CONSTRUCTIVA A-A' · E 1/20", 5.0)
+        self.text(16, H - 30, "BLOQUE CORTADO COMPLETO: CIMENTACIÓN, SÓTANO, PB, PLANTAS 1ª-5ª Y CUBIERTA AJARDINADA", 1.9)
+        self.text(16, H - 34.5, "OESTE: PATIO, GALERÍA Y TERRAZA COMUNITARIA  ·  ESTE: BALCONES Y PIEL MÓVIL  ·  PLANTA 2ª Y CRUJÍA INTERIOR INTERRUMPIDAS", 1.6)
+        self.line([(W - 50, H - 40), (W - 50, H - 8)], "D-MARCO")
+        self.text(W - 54, H - 17, "CONSTRUCCIÓN 3 · ETSAG · PROF. FERNANDO ACALE", 1.6, "RIGHT")
+        self.text(W - 54, H - 21.5, "VIVIENDA SOCIAL JUNTO AL PTS · GRANADA · ZONA C3", 1.6, "RIGHT")
+        self.text(W - 54, H - 26, AUTOR, 1.6, "RIGHT")
+        self.text(W - 54, H - 33, "E 1/20 · A1 VERTICAL ALARGADO 594 x 1189", 2.2, "RIGHT")
+        self.text(W - 29, H - 25, "A1-V", 6.5, "MIDDLE")
+        self.line([(8, 24), (W - 8, 24)], "D-MARCO-FINO")
+
+    def nota(self, s):
+        self.text(14, 17, s, 1.5)
+
+
+def sc_vertical():
+    S = SheetV()
+    gx = 6.0
+    ww, we = (V_CW[1] - V_CW[0]) / 20.0, (V_CE[1] - V_CE[0]) / 20.0
+    XW = (VW - ww - we - gx) / 2.0
+    XE = XW + ww + gx
+    hlo, hhi = (V_LO[1] - V_LO[0]) / 20.0, (V_HI[1] - V_HI[0]) / 20.0
+    ytop = VH - 46.0
+    yhi = ytop - hhi
+    ylo = yhi - 7.0 - hlo
+    V = {}
+    for r, (y0, y1), yy in (("H", V_HI, yhi), ("L", V_LO, ylo)):
+        V[r + "W"] = S.view((V_CW[0], y0, V_CW[1], y1), XW, yy)
+        V[r + "E"] = S.view((V_CE[0], y0, V_CE[1], y1), XE, yy)
+    rng = {"H": (yhi, ytop), "L": (max(ylo, 28.0), yhi - 7.0)}
+    # llamadas: las de los fragmentos A-F (ya comprobadas) + solera bajo el sótano
+    extra_w = [(4500, -4020, "SOLERA HA-25 15 cm + MALLAZO ME 15x15 Ø6 · FRATASADO CON CUARZO"),
+               (4500, -4150, "LÁMINA DE POLIETILENO (SEPARADORA, BAJO LA SOLERA)"),
+               (4500, -4225, "ENCACHADO DE GRAVA 15 cm (CAPA DRENANTE · DB-HS 1)"),
+               (3800, -4700, "TERRENO NATURAL")]
+    buck = {k: [] for k in ("HW", "HE", "LW", "LE")}
+    seen = set()
+    for letra in sorted(A3LAB):
+        for it in A3LAB[letra][0] + A3LAB[letra][1] + (extra_w if letra == "F" else []):
+            x, y, t = it[0], it[1], it[2]
+            r = "H" if V_HI[0] + 60 < y < V_HI[1] else ("L" if V_LO[0] < y < V_LO[1] - 60 else None)
+            c = "W" if V_CW[0] < x < V_CW[1] else ("E" if V_CE[0] < x < V_CE[1] else None)
+            if r and c and (x, y) not in seen:
+                seen.add((x, y))
+                buck[r + c].append(it)
+    for k, items in buck.items():
+        y0, y1 = rng[k[0]]
+        S.label(V[k], items, "L" if k[1] == "W" else "R", 14 if k[1] == "W" else VW - 14,
+                ymin=y0, ymax=y1, h=1.45, gap=3.4, step=30.0)
+    for vk, y, t in (("HW", ROOF, "+19,00  CUBIERTA"), ("HW", SAT(5), "+16,00  P5"), ("HW", SAT(4), "+13,00  P4"),
+                     ("HW", SAT(3), "+10,00  P3"), ("LW", SAT(1), "+4,00  P1"), ("LW", 0, "±0,00  PB"),
+                     ("LW", -4000, "-4,00  SÓTANO")):
+        S.nivel(V[vk], 5270, y, t, "L", 14)
+    for vk, x, y, t in (("HW", 2950, SAT(5) + 1900, "TERRAZA COMUNITARIA"), ("HE", 12350, SAT(5) + 1900, "BALCÓN"),
+                        ("HE", 10500, SAT(5) + 1500, "VIVIENDA P5"), ("HE", 10500, SAT(4) + 1500, "VIVIENDA P4"),
+                        ("HE", 10500, SAT(3) + 1500, "VIVIENDA P3"), ("HW", 3150, SAT(4) + 1500, "GALERÍA P4"),
+                        ("HW", 3150, SAT(3) + 1500, "GALERÍA P3"), ("LE", 10500, SAT(1) + 700, "VIVIENDA P1"),
+                        ("LE", 10500, 1500, "OFICINAS PB"), ("LW", 3000, 700, "PATIO"), ("LE", 12800, 700, "ACERA"),
+                        ("LE", 10500, -2500, "GARAJE"), ("LE", 12500, -2500, "TERRENO")):
+        S.tag(V[vk], x, y, t, h=2.0)
+    S.text(XW + ww + gx / 2, ylo + hlo + 3.5, "PLANTA 2ª (+7,00) INTERRUMPIDA · IGUAL A LAS PLANTAS TIPO", 1.6, "CENTER")
+    S.nota("COTAS EN METROS. TRAMOS INTERRUMPIDOS (ZIG-ZAG): PLANTA 2ª, IGUAL A P3-P4, Y CRUJÍA INTERIOR DE LA VIVIENDA. "
+           "LEYENDA, TRANSMITANCIAS Y COMPROBACIONES DB-HS EN L-02.")
+    S.scalebar(VW - 125, 12.0, 20, 2.0, 0.5)
+    return S
+
+
 # ===================================================================== SALIDA
 def export(sheets, outdir):
     import matplotlib
@@ -2140,6 +2226,7 @@ def export(sheets, outdir):
                         lineweight_scaling=1.0, min_lineweight=0.05)
     grupos = [("ENTREGA_L-02_L-03.pdf", [S for S in sheets if S.code in ("L-02", "L-03")]),
               ("SECCION_A-A_formato_A3.pdf", [S for S in sheets if S.code.startswith("A3-")]),
+              ("SECCION_A-A_A1_vertical_E1-20.pdf", [S for S in sheets if S.code == "A1-V"]),
               ("EXTRA_detalles_SC-01_SC-06.pdf", [S for S in sheets if S.code.startswith("SC-")])]
     pdfs = []
     for name, grp in grupos:
@@ -2185,6 +2272,7 @@ if __name__ == "__main__":
     sheets = [f() for f in fns if not only or f.__name__[2:].strip('_') in only]
     if not only or "a3" in only:
         sheets += a3_serie()
+        sheets.append(sc_vertical())
     if not only:
         modelo_1a1()
     export(sheets, os.path.join(HERE, "salida"))
