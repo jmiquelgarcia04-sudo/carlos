@@ -1839,6 +1839,264 @@ def sc02b():
     return S
 
 
+
+# =========================================================== SERIE A3 (formato de la referencia)
+# Hoja 1: sección A-A' completa E 1/200 con recuadros; hojas 2–7: un fragmento E 1/20 por hoja.
+A3W, A3H = 420.0, 297.0
+NA3 = 7
+
+
+class SheetA3(Sheet):
+    def __init__(self, n, title, subtitle, escala):
+        self.idx, self.code, self.W, self.H, self.serie = 20 + n, "A3-%02d" % n, A3W, A3H, "SECCIÓN CONSTRUCTIVA"
+        self.hoja = "HOJA %d/%d" % (n, NA3)
+        self.ox, self.oy = mm((20 + n) * 1300.0), 0.0
+        OUT.tag = self.code
+        W, H = A3W, A3H
+        self.line([(0, H), (W, H)], "D-MARCO")
+        self.text(8, H - 11, "SECCIÓN CONSTRUCTIVA A-A' · ENVOLVENTE", 3.2)
+        self.text(W - 8, H - 9, escala, 2.4, "RIGHT")
+        self.text(W - 8, H - 14, "CONSTRUCCIÓN 3 · VIVIENDA SOCIAL JUNTO AL PTS, GRANADA (ZONA C3) · " + AUTOR + " · " + self.hoja, 1.3, "RIGHT")
+        self.line([(0, H - 19), (W, H - 19)], "D-MARCO-FINO")
+        self.text(12, H - 30, title, 2.6)
+        self.text(12, H - 35, subtitle, 1.4)
+        self.line([(12, H - 39), (W - 12, H - 39)], "D-MARCO-FINO")
+
+    def nota(self, s):
+        self.text(8, 5, s, 1.2)
+
+
+def a3_fragmento(n, letra, titulo, sub, labels_l, labels_r, dx=0.0):
+    S = SheetA3(n, "FRAGMENTO %s · %s" % (letra, titulo), sub, "E 1/20")
+    c = FRAGS[letra]
+    w, hh = (c[2] - c[0]) / 20.0, (c[3] - c[1]) / 20.0
+    ytop, ybot = A3H - 43, 14.0
+    yd = ybot + max(0.0, (ytop - ybot - hh) / 2.0)
+    V = S.view(c, (A3W - w) / 2.0 + dx, yd)
+    S.label(V, labels_l, "L", 12, ymin=ybot, ymax=ytop, h=1.45, gap=3.3, step=30.0)
+    S.label(V, labels_r, "R", A3W - 12, ymin=ybot, ymax=ytop, h=1.45, gap=3.3, step=30.0)
+    S.nota("COTAS EN METROS. FRAGMENTO %s DE LA SECCIÓN A-A' (SITUACIÓN EN LA HOJA 1). TRANSMITANCIAS, LEYENDA Y COMPROBACIONES EN L-02." % letra)
+    S.scalebar(A3W - 70, 4.0, 20, 1.0, 0.25)
+    return S, V
+
+
+def a3_serie():
+    L7_ = SAT(NP)
+    sheets = []
+    # ------------------------------------------------ hoja 1 · sección completa E 1/200
+    S = SheetA3(1, "SECCIÓN A-A' COMPLETA", "SECCIÓN A-A' DEL PROYECTO (LÁMINA 11) · BLOQUE CORTADO: SÓTANO + PB + 5 PLANTAS + CUBIERTA AJARDINADA · "
+                "LOS RECUADROS A–F SON LOS FRAGMENTOS DIBUJADOS A E 1/20 EN LAS HOJAS 2 A 7, CON LOS MATERIALES ROTULADOS", "E 1/200")
+    U = 594.0 / 1300.0
+    kw, kh = 615 * U, 325 * U
+    kx0, ktop = (A3W - kw) / 2.0, A3H - 52
+    X0, Y0 = S.P(kx0, ktop - kh); X1, Y1 = S.P(kx0 + kw, ktop)
+    IMGS.append((S.code, "img/SEC_AA_200.png", X0, Y0, X1, Y1, 5533, 2923))
+
+    def px(xm):
+        pts = [(1650, 815), (2220, 790), (4240, 600), (11411, 190), (13250, 70), (13950, 45)]
+        for (a0, b0), (a1, b1) in zip(pts, pts[1:]):
+            if xm <= a1 or (a1, b1) == pts[-1]:
+                return b0 + (xm - a0) * (b1 - b0) / (a1 - a0)
+
+    def py(ym):
+        pts = [(-5100, 1770), (-4000, 1745), (0, 1490), (4000, 1275), (ROOF, 385), (PT + 400, 300)]
+        for (a0, b0), (a1, b1) in zip(pts, pts[1:]):
+            if ym <= a1 or (a1, b1) == pts[-1]:
+                return b0 + (ym - a0) * (b1 - b0) / (a1 - a0)
+
+    def K(xm, ym):
+        ux, uy = 370 + px(xm) / 5.4, 200 + py(ym) / 5.4
+        return kx0 + (ux - 370) * U, ktop - (uy - 205) * U
+    for L_, (x0, y0, x1, y1) in FRAGS.items():
+        (ax, ay), (bx, by) = K(x0, y0), K(x1, y1)
+        xa, xb_ = min(ax, bx), max(ax, bx)
+        S.rect(xa, ay, xb_, by, "D-MARCO")
+        west = x0 < 7000
+        S.text(xb_ + 1.0 if west else xa - 1.0, (ay + by) / 2 - 1.0, L_, 2.6, "LEFT" if west else "RIGHT")
+    yy = ktop - kh - 10
+    idx = [("A", "CUBIERTA AJARDINADA Y TERRAZA P5 · FACHADA OESTE", "HOJA 2"),
+           ("B", "CUBIERTA AJARDINADA, ALERO Y BALCÓN P5 · FACHADA ESTE", "HOJA 3"),
+           ("C", "PLANTA TIPO (P3–P4) · GALERÍA Y FACHADA OESTE", "HOJA 4"),
+           ("D", "PLANTA BAJA · PATIO Y ARRANQUE OESTE", "HOJA 5"),
+           ("E", "PLANTA BAJA · ARRANQUE ESTE Y ACERA", "HOJA 6"),
+           ("F", "SÓTANO · MURO, SOLERA Y CIMENTACIÓN", "HOJA 7")]
+    for i, (L_, s_, h_) in enumerate(idx):
+        col, row = i // 3, i % 3
+        x = kx0 + col * 145
+        S.text(x, yy - row * 5, L_, 1.9)
+        S.text(x + 5, yy - row * 5, s_ + " · " + h_, 1.3)
+    S.text(kx0, yy - 19, "NIVELES: SÓTANO -4,00 · PB ±0,00 · P1 +4,00 · P2 +7,00 · P3 +10,00 · P4 +13,00 · P5 +16,00 · CUBIERTA AJARDINADA +19,00", 1.3)
+    S.text(kx0, yy - 23, "OESTE (GALERÍA Y TERRAZA COMUNITARIA) A LA DERECHA · ESTE (BALCONES Y PIEL MÓVIL) A LA IZQUIERDA", 1.3)
+    S.nota("SECCIÓN A-A' DEL PROYECTO A E 1/200 · COTAS DE NIVEL EN METROS.")
+    S.scalebar(A3W - 70, 4.0, 200, 10.0, 2.0)
+    sheets.append(S)
+    # ------------------------------------------------ hoja 2 · A
+    xr = 4700
+    S, V = a3_fragmento(2, "A", "CUBIERTA AJARDINADA Y TERRAZA P5 · OESTE",
+                        "PETO CON REBOSADERO, CUBIERTA AJARDINADA INVERTIDA, FACHADA DE DOBLE HOJA Y TERRAZA COMUNITARIA AJARDINADA SOBRE VOLADIZO CON ISOKORB", [
+        (4300, PT + 15, "ALBARDILLA DE ALUMINIO PLEGADO CON GOTERÓN SOBRE XPS"),
+        (4400, ROOF + 298, "REBOSADERO PVC Φ75, PTE. 3 %, VUELO 6 cm (DB-HS 1)"),
+        (4300, ROOF + 120, "HOJA PRINCIPAL LP 11,5 PASANTE HASTA CORONACIÓN"),
+        (4330, ROOF - 250, "LLAVES DE ATADO INOX DE LA HOJA PRINCIPAL A LA LOSA"),
+        (4232, L7_ + 2300, "MONOCAPA e=15 mm (R1)"),
+        (4300, L7_ + 2100, "HOJA PRINCIPAL LADRILLO PERFORADO 11,5 (C1)"),
+        (4236, SUBS_TOP + 236, "REMONTE LÁMINA ANTIRRAÍCES 20 cm + PERFIL + SELLADO"),
+        (3800, L7_ + 200, "JARDINERA: SUSTRATO DANOGREEN 25–33 cm + DANODREN JARDÍN"),
+        (XP0 - 15, TER + 1078, "PASAMANOS DE MADERA A +1,10 m"),
+        (XP0 - 15, TER + 600, "BARANDILLA DE ACERO ANCLADA AL CANTO (SIN PRETIL)"),
+        (XP0 - 4, TER - 60, "PERFIL DE BORDE EN Z CON GOTERÓN"),
+        (3000, TER - 10, "BALDOSA 60x60x2 SOBRE PLOTS REGULABLES"),
+        (SUM_T - 60, fp(SUM_T) + 17, "SUMIDERO SIFÓNICO CON CAZOLETA EPDM (TERRAZA)"),
+        (2900, fp(2900) + 4, "BICAPA ANTIRRAÍCES + GEOTEXTIL DANOFELT PY 200"),
+        (3100, t7 + 12, "HORMIGÓN ALIGERADO DE PENDIENTES 1,5 %"),
+        (3000, L7_ - 200, "VOLADIZO HA e=20 cm"),
+        (SUM_T - 44, L7_ - 380, "MANGUETÓN DEL SUMIDERO (BAJANTE NO REPRESENTADA)"),
+    ], [
+        (xr, PT - 95, "REMATE: PERFIL + SELLADO (≥ 20 cm SOBRE ACABADO)"),
+        (xr, fpr(xr) + 215, "DANOGREEN SEDUM + SUSTRATO TERRA 60"),
+        (xr, fpr(xr) + 126, "DANODREN R-20 ENTRE GEOTEXTILES"),
+        (xr, fpr(xr) + 62, "XPS DANOPREN TR e=100 mm (CUBIERTA INVERTIDA)"),
+        (xr, fpr(xr) + 4, "BICAPA GLASDAN 40 P + ESTERDAN PLUS 50/GP JARDÍN"),
+        (xr, (RT + fpr(xr)) / 2, "HORMIGÓN ALIGERADO DE PENDIENTES 1,5 %"),
+        (xr, ROOF - 250, "LOSA MACIZA HA-30 e=30 cm"),
+        (xr, L7_ + 2508, "FALSO TECHO PLADUR T-45 + LANA MINERAL 40"),
+        (4362, L7_ + 1900, "ENFOSCADO HIDRÓFUGO 15 mm (CARA INTERIOR LP)"),
+        (4375, L7_ + 1700, "CÁMARA DE AIRE 1 cm SIN VENTILAR"),
+        (4420, L7_ + 1500, "LANA MINERAL HIDROFUGADA 80 NO HIDRÓFILA (B2)"),
+        (4495, L7_ + 1300, "TRASDOSADO PLADUR 95 (70-35) MW"),
+        (xr, L7_ - 50, "GRES + MORTERO 75 + IMPACTODAN 10"),
+        (4420, L7_ - 200, "SCHÖCK ISOKORB T TIPO K X80 H200"),
+    ], dx=10)
+    sheets.append(S)
+    # ------------------------------------------------ hoja 3 · B
+    xb = 11000
+    S, V = a3_fragmento(3, "B", "CUBIERTA AJARDINADA Y BALCÓN P5 · ESTE",
+                        "CUBIERTA AJARDINADA INVERTIDA DANOSA EXT1, PETO, ALERO CON ISOKORB, CORREDERA CORTIZO 4600 HI Y PIEL MÓVIL DE LAMAS", [
+        (xb, fpr(xb) + 215, "DANOGREEN SEDUM + SUSTRATO DANOGREEN TERRA 60"),
+        (xb, fpr(xb) + 126, "DANODREN R-20 ENTRE GEOTEXTILES"),
+        (xb, fpr(xb) + 62, "XPS DANOPREN TR e=100 mm"),
+        (xb, fpr(xb) + 4, "BICAPA GLASDAN 40 P + ESTERDAN PLUS 50/GP JARDÍN"),
+        (xb, (RT + fpr(xb)) / 2, "HORMIGÓN ALIGERADO DE PENDIENTES 1,5 %"),
+        (xb, ROOF - 250, "LOSA MACIZA HA-30 e=30 cm"),
+        (xb, L7_ + 2508, "FALSO TECHO PLADUR T-45 + LANA MINERAL 40"),
+        (11203, L7_ + 2460, "CAPIALZADO AISLADO + TABICA PLADUR"),
+        (11371, L7_ + 1300, "CORREDERA ELEVABLE CORTIZO 4600 HI · 4+4/16 Ar/6 BE"),
+        (xb, L7_ - 50, "GRES + MORTERO 75 + IMPACTODAN 10"),
+        (xb, L7_ - 250, "LOSA MACIZA HA-30 e=30 cm"),
+    ], [
+        (13200, PT + 15, "ALBARDILLA DE ALUMINIO SOBRE XPS"),
+        (13291, ROOF + 120, "PETO HA e=15 + XPS 40 + CHAPA DE ALUMINIO"),
+        (13085, fpr(13085) + 15, "CHAFLÁN 45º + JUNTA PERIMETRAL EPS 12 mm"),
+        (11340, RT - 100, "ISOKORB T TIPO K EN EL VUELO DE CUBIERTA"),
+        (13254, L7_ + 2740, "MÉNSULA + CARRIL SUPERIOR DE LA CELOSÍA"),
+        (13335, L7_ + 1700, "PIEL MÓVIL: CELOSÍA CORREDERA DE LAMAS DE CEDRO"),
+        (13240, L7_ + 1008, "PASAMANOS DE MADERA A +1,10 m"),
+        (12950, L7_ - 20, "CANAL DE BORDE INOX CON REJILLA"),
+        (13335, L7_ - 124, "GUÍA INFERIOR EN T DE LA CELOSÍA"),
+        (12300, L7_ - 230, "LOSA DE BALCÓN HA e=20 · PTE. 1,5 % HACIA EL BORDE"),
+    ])
+    sheets.append(S)
+    # ------------------------------------------------ hoja 4 · C
+    Lb, Lt = SAT(3), SAT(4)
+    S, V = a3_fragmento(4, "C", "PLANTA TIPO · GALERÍA Y FACHADA OESTE",
+                        "FORJADOS DE P3 Y P4, VENTANA EN LA HOJA PRINCIPAL Y VOLADIZO DE GALERÍA CON ISOKORB · PLANTAS 1ª A 4ª IGUALES", [
+        (XP0 - 15, Lb + 1028, "PASAMANOS DE MADERA A +1,10 m"),
+        (XP0 - 15, Lb + 600, "BARANDILLA ANCLADA AL CANTO DEL VOLADIZO"),
+        (XP0 + 100, Lt - 65, "CANAL INOX CON REJILLA EN EL BORDE (PTE. 1 %)"),
+        (3300, Lt - 46, "SOLADO DE GRES C3 + MORTERO CON PTE. 1 %"),
+        (3300, Lt - 96, "IMPERMEABILIZACIÓN ADHERIDA (BAJA POR EL CANTO)"),
+        (XP0 - 4, Lt - 140, "PERFIL DE BORDE DE ALUMINIO CON GOTERÓN"),
+        (3000, Lt - 230, "VOLADIZO DE GALERÍA HA e=20 cm"),
+        (4300, Lt - 310, "JUNTA ELÁSTICA BAJO EL FORJADO"),
+        (4300, Lb + 2450, "DINTEL CERÁMICO EN U + PREMARCO AISLADO"),
+        (4315, Lb + 1700, "VENTANA CORTIZO COR-70 RPT · 4/16 Ar/6 BE"),
+        (4220, Lb + 955, "VIERTEAGUAS DE PIEDRA 11º CON GOTERÓN"),
+        (4232, Lb + 500, "MONOCAPA 15 (R1) + LP 11,5 (C1)"),
+        (4232, Lb + 60, "ZÓCALO HIDRÓFUGO + LÁMINA ANTICAPILARIDAD"),
+    ], [
+        (4420, Lt - 200, "SCHÖCK ISOKORB T TIPO K X80 H200"),
+        (4700, Lt - 5, "PAVIMENTO DE GRES 10 mm + ADHESIVO"),
+        (4700, Lt - 50, "MORTERO DE RECRECIDO e=75 mm"),
+        (4700, Lt - 95, "LÁMINA ANTIIMPACTO IMPACTODAN 10"),
+        (4700, Lt - 250, "LOSA MACIZA HA-30 e=30 cm"),
+        (4700, Lb + 2508, "FALSO TECHO PLADUR T-45 / 1x15 MW"),
+        (4360, Lb + 2315, "PREMARCO TUBULAR RELLENO DE XPS"),
+        (4500, Lb + 990, "ALFÉIZAR INTERIOR DE MADERA"),
+        (4362, Lb + 800, "ENFOSCADO HIDRÓFUGO 15 + CÁMARA 1 cm"),
+        (4420, Lb + 600, "LANA MINERAL 80 NO HIDRÓFILA (B2)"),
+        (4495, Lb + 400, "TRASDOSADO PLADUR 95 (70-35) MW"),
+        (4420, Lb - 200, "ISOKORB T TIPO K (GALERÍA P3)"),
+    ], dx=10)
+    sheets.append(S)
+    # ------------------------------------------------ hoja 5 · D
+    S, V = a3_fragmento(5, "D", "PLANTA BAJA · PATIO Y ARRANQUE OESTE",
+                        "PATIO EN CUBIERTA INVERTIDA SOBRE EL SÓTANO, ZÓCALO, VENTANA DE OFICINAS Y VOLADIZO DE GALERÍA DE P1", [
+        (XP0 + 100, 3935, "CANAL INOX CON REJILLA EN EL BORDE"),
+        (3000, 3780, "VOLADIZO DE GALERÍA P1 CON ISOKORB"),
+        (4300, 3690, "JUNTA ELÁSTICA BAJO EL VOLADIZO"),
+        (4300, 3450, "DINTEL CERÁMICO EN U + PREMARCO AISLADO"),
+        (4300, 2600, "HOJA PRINCIPAL LP 11,5 + MONOCAPA"),
+        (4330, 1800, "VENTANA CORTIZO COR-70 · 4/16 Ar/6 BE"),
+        (4220, 955, "VIERTEAGUAS DE PIEDRA ARTIFICIAL 11º"),
+        (4232, 60, "ZÓCALO DE MORTERO HIDRÓFUGO DE 31 cm (> 30 cm)"),
+        (4237, -80, "LÁMINA ANTICAPILARIDAD + REMONTE BICAPA ≥ 20 cm"),
+        (2700, -30, "BALDOSA 60x60x2 SOBRE PLOTS (PATIO)"),
+        (PAT_S - 60, fpp(PAT_S) + 16, "SUMIDERO DEL PATIO CON CAZOLETA EPDM"),
+        (2700, fpp(2700) + 40, "XPS DANOPREN TR 60: PATIO EN CUBIERTA INVERTIDA"),
+        (2700, fpp(2700) + 4, "BICAPA + GEOTEXTIL SOBRE PENDIENTES 1,5 %"),
+        (2600, -400, "LOSA HA e=30 REBAJADA BAJO EL PATIO"),
+    ], [
+        (4700, 3950, "GRES + MORTERO 75 + IMPACTODAN 10"),
+        (4700, 3750, "LOSA MACIZA HA-30 e=30 cm"),
+        (4700, 3508, "FALSO TECHO PLADUR T-45 (h=3,50 m)"),
+        (4420, 600, "LANA MINERAL 80 + TRASDOSADO PLADUR 95 MW"),
+        (4700, -50, "GRES + MORTERO 75 + IMPACTODAN 10"),
+        (4700, -250, "LOSA HA-30 e=30 cm (TECHO DEL GARAJE)"),
+        (4700, -440, "LANA DE ROCA 60 (A1, DB-SI) + PLACA"),
+    ], dx=15)
+    sheets.append(S)
+    # ------------------------------------------------ hoja 6 · E
+    S, V = a3_fragmento(6, "E", "PLANTA BAJA · ARRANQUE ESTE Y ACERA",
+                        "CORREDERA DE LAS OFICINAS, ARRANQUE SOBRE EL MURO DE SÓTANO, ACERA Y BALCÓN DE P1", [
+        (10300, 3508, "FALSO TECHO PLADUR T-45 (h=3,50 m)"),
+        (11203, 3460, "CIERRE DEL CAPIALZADO + TABICA PLADUR"),
+        (11371, 1800, "CORREDERA CORTIZO 4600 HI (OFICINAS PB)"),
+        (11330, -85, "PERFIL DE ARRANQUE AISLANTE BAJO EL CERCO"),
+        (10300, -50, "GRES + MORTERO 75 + IMPACTODAN 10"),
+        (10300, -250, "LOSA HA-30 e=30 cm"),
+        (10300, -440, "LANA DE ROCA 60 (A1, DB-SI) + PLACA"),
+    ], [
+        (13300, 3876, "GUÍA INFERIOR DE LA CELOSÍA (P1)"),
+        (12300, 3770, "BALCÓN P1 CON ISOKORB T TIPO K"),
+        (11419, 150, "REMATE DE LA LÁMINA +15 cm: ZÓCALO DE CHAPA"),
+        (12600, -60, "ADOQUÍN + ARENA + ZAHORRA (ACERA -0,02)"),
+        (11450, -400, "XPS 50 PERIMETRAL EN EL ARRANQUE"),
+        (11250, -500, "MURO DE SÓTANO HA-30 e=30 cm"),
+    ])
+    sheets.append(S)
+    # ------------------------------------------------ hoja 7 · F
+    S, V = a3_fragmento(7, "F", "SÓTANO · MURO Y CIMENTACIÓN",
+                        "MURO DE SÓTANO DANOSA MUR1, DRENAJE DEL TRASDÓS, SOLERA Y ZAPATA CORRIDA ARMADA", [
+        (11000, -1700, "MURO HA-30 e=30 cm (CARA VISTA AL GARAJE)"),
+        (10200, -4020, "SOLERA HA-25 15 cm + MALLAZO ME 15x15 Φ6"),
+        (10200, -4150, "LÁMINA DE POLIETILENO"),
+        (10200, -4225, "ENCACHADO DE GRAVA 15 cm (D1)"),
+        (10800, -4600, "ZAPATA CORRIDA HA-30 140 x 60 cm"),
+        (11100, -4850, "PARRILLA INFERIOR Φ16 c/20 · REC. 5 cm"),
+        (10800, -4950, "HORMIGÓN DE LIMPIEZA HL-150 e=10 cm"),
+    ], [
+        (11412, -2000, "IMPRIDAN 100 + ESTERDAN 30 P (MUR1)"),
+        (11440, -2600, "LÁMINA DRENANTE DANODREN H15 PLUS"),
+        (11220, -4040, "DOS MALLAS Φ16/Φ12 c/20 + HORIZ. Φ10 c/20"),
+        (11250, -4290, "JUNTA HIDROEXPANSIVA (JUNTA DE HORMIGONADO)"),
+        (11150, -4450, "ESPERAS Φ16 c/20 · SOLAPE 70 cm"),
+        (12400, -4550, "GRAVA FILTRANTE ENVUELTA EN DANOFELT PY 200"),
+        (12280, -4790, "TUBO DRENANTE TUBODAN DN160"),
+    ])
+    sheets.append(S)
+    return sheets
+
+
 # ===================================================================== SALIDA
 def export(sheets, outdir):
     import matplotlib
@@ -1862,7 +2120,7 @@ def export(sheets, outdir):
     cfg = Configuration(background_policy=BackgroundPolicy.WHITE, color_policy=ColorPolicy.COLOR,
                         lineweight_scaling=1.0, min_lineweight=0.05)
     grupos = [("ENTREGA_L-02_L-03.pdf", [S for S in sheets if S.code in ("L-02", "L-03")]),
-              ("VERSION_B_L-02b_seccion_completa.pdf", [S for S in sheets if S.code == "L-02b"]),
+              ("SECCION_A-A_formato_A3.pdf", [S for S in sheets if S.code.startswith("A3-")]),
               ("EXTRA_detalles_SC-01_SC-06.pdf", [S for S in sheets if S.code.startswith("SC-")])]
     pdfs = []
     for name, grp in grupos:
@@ -1871,7 +2129,7 @@ def export(sheets, outdir):
         pdf = os.path.join(outdir, name)
         with PdfPages(pdf) as pp:
             for S in grp:
-                fig = plt.figure(figsize=(S.W / 25.4, SH / 25.4))
+                fig = plt.figure(figsize=(S.W / 25.4, getattr(S, 'H', SH) / 25.4))
                 ax = fig.add_axes([0, 0, 1, 1])
                 for code, rel, X0, Y0, X1, Y1, pw, ph in IMGS:
                     if code == S.code:
@@ -1882,7 +2140,7 @@ def export(sheets, outdir):
                 Frontend(ctx, MatplotlibBackend(ax, adjust_figure=False), config=cfg).draw_layout(
                     OUT.msp, finalize=True,
                     filter_func=lambda e, c=code: e.dxftype() != "IMAGE" and OUT.owner.get(e.dxf.handle) == c)
-                ax.set_xlim(S.ox, S.ox + mm(S.W)); ax.set_ylim(S.oy, S.oy + mm(SH))
+                ax.set_xlim(S.ox, S.ox + mm(S.W)); ax.set_ylim(S.oy, S.oy + mm(getattr(S, 'H', SH)))
                 ax.set_aspect("equal"); ax.axis("off")
                 pp.savefig(fig, dpi=300)
                 fig.savefig(os.path.join(outdir, "%s.png" % S.code), dpi=int(os.environ.get("SC_DPI", "110")))
@@ -1904,8 +2162,10 @@ def modelo_1a1(x=None):
 
 if __name__ == "__main__":
     only = sys.argv[1:]
-    fns = [sc00, sc_hr, sc01, sc02, sc03, sc04, sc05, sc06, sc02b]
+    fns = [sc00, sc_hr, sc01, sc02, sc03, sc04, sc05, sc06]
     sheets = [f() for f in fns if not only or f.__name__[2:].strip('_') in only]
+    if not only or "a3" in only:
+        sheets += a3_serie()
     if not only:
         modelo_1a1()
     export(sheets, os.path.join(HERE, "salida"))
