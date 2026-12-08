@@ -2185,8 +2185,25 @@ def sc_vertical():
             q = (LX(it[0]), LY(it[1])) + tuple(it[2:])
             (este if it[0] > 7500 else oeste).append(q)
     oeste += extra
-    S.label(V, este, "L", 16, ymin=Y0, ymax=ytop, h=1.6, gap=3.6, step=30.0)
-    S.label(V, oeste, "R", VW - 16, ymin=Y0, ymax=ytop, h=1.6, gap=3.6, step=30.0)
+    # llamadas numeradas: líneas cortas hasta una columna de números junto al edificio y leyenda en los márgenes
+    este.sort(key=lambda it: -it[1]); oeste.sort(key=lambda it: -it[1])
+    ne = len(este)
+    xe_col = V.T(V_X[1], 0)[0] + mm(1.0)
+    xw_col = V.T(780, 0)[0]
+    leaders(OUT, V, [(it[0], it[1], str(i + 1)) for i, it in enumerate(este)], "L", xe_col, h=mm(1.7), gap=mm(3.0),
+            ymin=S.oy + mm(Y0), ymax=S.oy + mm(ytop))
+    leaders(OUT, V, [(it[0], it[1], str(ne + i + 1)) for i, it in enumerate(oeste)], "R", xw_col, h=mm(1.7), gap=mm(3.0),
+            ymin=S.oy + mm(Y0), ymax=S.oy + mm(ytop))
+    def leyenda(x, titulo, items, n0):
+        y = ytop
+        S.text(x, y, titulo, 2.2); y -= 6.0
+        for i, it in enumerate(items):
+            t = it[2].upper().replace(" MM", " mm").replace(" CM", " cm").replace("Ø", "Φ").replace("E=", "e=")
+            S.text(x, y, str(n0 + i + 1), 1.6)
+            S.text(x + 6, y, t, 1.45)
+            y -= 3.3
+    leyenda(14, "FACHADA ESTE · BALCONES Y PIEL MÓVIL", este, 0)
+    leyenda(X0 + w + 6, "FACHADA OESTE · GALERÍA, TERRAZA Y PATIO", oeste, ne)
     sat = MP.SAT
     niv = [(MP.ROOF, "CUBIERTA")] + [(sat(n), "P%d" % n) for n in range(MP.NP, 0, -1)] + [(0, "PB"), (MP.SOT, "SÓTANO")]
     for y, t in niv:
