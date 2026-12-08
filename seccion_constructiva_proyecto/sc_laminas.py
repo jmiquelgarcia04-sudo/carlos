@@ -1875,6 +1875,25 @@ def a3_fragmento(n, letra, titulo, sub, labels_l, labels_r, dx=0.0):
     V = S.view(c, (A3W - w) / 2.0 + dx, yd)
     S.label(V, labels_l, "L", 12, ymin=ybot, ymax=ytop, h=1.45, gap=3.3, step=30.0)
     S.label(V, labels_r, "R", A3W - 12, ymin=ybot, ymax=ytop, h=1.45, gap=3.3, step=30.0)
+    L5 = SAT(NP)
+    EX = {
+        "A": ([(4950, L5, "+16,00  P5"), (4950, ROOF, "+19,00  CUBIERTA"), (4950, PT, "+19,60"), (3300, TER, "+16,08  TERRAZA")],
+              [(2950, L5 + 1900, "TERRAZA COMUNITARIA AJARDINADA")]),
+        "B": ([(10750, L5, "+16,00  P5"), (10750, ROOF, "+19,00  CUBIERTA")],
+              [(12350, L5 + 1900, "BALCÓN"), (10950, L5 + 1500, "VIVIENDA P5")]),
+        "C": ([(4950, SAT(3), "+10,00  P3"), (4950, SAT(4), "+13,00  P4")],
+              [(3150, SAT(3) + 1500, "GALERÍA DE ACCESO P3"), (4800, SAT(3) + 1500, "VIVIENDA")]),
+        "D": ([(4950, 0, "±0,00  PB"), (4950, 4000, "+4,00  P1")],
+              [(3000, 700, "PATIO"), (4800, 1500, "OFICINAS")]),
+        "E": ([(10100, 0, "±0,00  PB"), (10100, 4000, "+4,00  P1")],
+              [(10600, 1500, "OFICINAS PB"), (12800, 700, "ACERA")]),
+        "F": ([(10100, -4000, "-4,00  SÓTANO")],
+              [(10450, -2500, "GARAJE"), (12400, -2500, "TERRENO")]),
+    }
+    for x, y, t in EX[letra][0]:
+        S.nivel(V, x, y, t, "L", 14)
+    for x, y, t in EX[letra][1]:
+        S.tag(V, x, y, t, h=1.8)
     S.nota("COTAS EN METROS. FRAGMENTO %s DE LA SECCIÓN A-A' (SITUACIÓN EN LA HOJA 1). TRANSMITANCIAS, LEYENDA Y COMPROBACIONES EN L-02." % letra)
     S.scalebar(A3W - 70, 4.0, 20, 1.0, 0.25)
     return S, V
