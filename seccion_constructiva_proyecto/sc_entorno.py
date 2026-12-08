@@ -86,65 +86,56 @@ def _sub(poly, step=0.6):
     return out
 
 
-def build(levels, xmin):
-    """levels: cotas del modelo de las caras de forjado de S_PDF[1:] (sótano … cubierta)"""
+def T(X, Y):
+    """lámina 11 (mm, E 1/200) -> modelo 'proyecto' (mm, espejo): transformación rígida"""
+    return (13250 - (X - 175.0) * 200, (217.51 - Y) * 200)
+
+
+def build(xmin, ymin, ymax):
+    from shapely.geometry import LineString
     E = Model()
-    fy = make_fy(levels)
-    clipm = box(xmin, levels[0] - 1150, 13950, levels[-1] + 1000)
-    block = (XP[0][0] - 0.3, 118.0, XP[2][0] + 0.2, 240.6)
+    clipm = box(xmin, ymin, 13950, ymax)
+    block = (174.5, 118.0, 236.2, 240.6)
     def inblock(r):
         return r[0] >= block[0] and r[2] <= block[2] and r[1] >= block[1] and r[3] <= block[3]
     ground = []
-    for P in extract():
+    paths = extract()
+    cut = unary_union([box(*P["r"]) for P in paths if P["fill"] and P["c"] < 0.5 and inblock(P["r"])]).buffer(0.35)
+    for P in paths:
         x0, y0, x1, y1 = P["r"]
         dark = P["c"] < 0.5
         if P["fill"] and dark:
-            # corte macizo del proyecto: dentro del bloque lo sustituye la solución constructiva;
-            # fuera (patio oeste) es el terreno en sombra
-            if x0 > XP[2][0] - 2.5 and y1 > 222:
+            # el corte macizo del bloque lo sustituye la solución constructiva; fuera, terreno en sombra
+            if x0 > 234.9 and y1 > 222:
                 ground.append(box(x0, y0, x1, y1))
             continue
-        if not P["stroke"] or (dark and inblock(P["r"])):
+        if not P["stroke"]:
             continue
-        lay = "D-ENTORNO" if P["c"] < 0.65 else "D-ENTORNO-CLARO"
-        small = (x1 - x0) < 14 and (y1 - y0) < 10
-        if small:      # figura entera (persona, mueble, planta): traslación rígida
-            xa, yb = (x0 + x1) / 2, y1
-            X0, Y0 = fx(xa), fy(yb)
-            if XP[1][0] < xa < XP[2][0]:     # figuras en la galería: dentro de la galería construida (2,0 m)
-                X0 = 4225 - (xa - XP[1][0]) / (XP[2][0] - XP[1][0]) * (4225 - 2700)
-            T = lambda X, Y: (X0 - (X - xa) * 200, Y0 + (yb - Y) * 200)
-            for pl in P["polys"]:
-                q = [T(*pt) for pt in pl]
-                g = clipm.intersection(Polygon(q).exterior if False else __import__("shapely.geometry", fromlist=["LineString"]).LineString(q))
-                if not g.is_empty:
-                    for part in getattr(g, "geoms", [g]):
-                        if part.geom_type == "LineString":
-                            E.line(list(part.coords), lay)
-        else:          # línea de fondo: ajuste continuo
-            from shapely.geometry import LineString
-            for pl in P["polys"]:
-                q = [(fx(X), fy(Y)) for X, Y in _sub(pl)]
-                g = clipm.intersection(LineString(q))
-                for part in getattr(g, "geoms", [g]):
-                    if part.geom_type == "LineString" and not part.is_empty:
-                        E.line(list(part.coords), lay)
-    # terreno en sombra del patio (continuo hasta el borde del dibujo)
+        if dark and inblock(P["r"]):
+            # contorno del corte del proyecto (coincide con el macizo): lo sustituye la solución constructiva;
+            # cantos de forjados y galerías del fondo: se dibujan
+            polys = [pl for pl in P["polys"] if not cut.contains(LineString(pl))]
+            if not polys:
+                continue
+            P = dict(P, polys=polys)
+        lay = "D-ENTORNO-OSC" if dark else ("D-ENTORNO" if P["c"] < 0.65 else "D-ENTORNO-CLARO")
+        for pl in P["polys"]:
+            g = clipm.intersection(LineString([T(*pt) for pt in pl]))
+            for part in getattr(g, "geoms", [g]):
+                if part.geom_type == "LineString" and not part.is_empty:
+                    E.line(list(part.coords), lay)
     if ground:
         U = unary_union(ground)
         for pg in getattr(U, "geoms", [U]):
-            q = [(fx(X), fy(Y)) for X, Y in _sub(list(pg.exterior.coords), 1.0)]
-            gg = Polygon(q).buffer(0).intersection(box(xmin, levels[0] - 1150, 1350, 0))
+            gg = Polygon([T(*pt) for pt in pg.exterior.coords]).buffer(0).intersection(box(xmin, ymin, 1040, 0))
             for pp in getattr(gg, "geoms", [gg]):
                 if pp.geom_type == "Polygon" and pp.area > 1000:
                     E.poly(list(pp.exterior.coords), "poche", "D-CORTE-FINO")
-    # muro de contención del patio con su zapata, y solera del garaje hasta el muro
-    E.rect(1100, -4900, 1900, -4300, "ha", "D-ESTRUCTURA")
-    E.rect(1000, -5000, 2000, -4900, "ha_limp", "D-CORTE-FINO")
-    E.rect(1350, -4300, 1650, 0, "ha", "D-ESTRUCTURA")
-    E.rect(1650, -4300, 3200, -4150, "grava", "D-CORTE-FINO")
-    E.memb([(1660, -4150), (3200, -4150)], 1.5)
-    E.rect(1660, -4150, 3200, -4000, "ha_limp", "D-CORTE-FINO")
-    E.rect(1650, -4150, 1660, -4000, "impacto", "D-CORTE-FINO")
-    E.poly([(1900, -4300), (3200, -4300), (3200, -5600), (1350, -5600), (1350, -5000), (2000, -5000), (2000, -4900), (1900, -4900)], "terreno", "D-CORTE-FINO")
+    # muro del patio inglés (cara exterior = muro de sótano de la lámina 11) con su zapata
+    E.rect(1040, -4600, 1340, -550, "ha", "D-ESTRUCTURA")
+    E.rect(790, -5200, 1590, -4600, "ha", "D-ESTRUCTURA")
+    E.rect(690, -5300, 1690, -5200, "ha_limp", "D-CORTE-FINO")
     return E
+
+
+XG = 1340

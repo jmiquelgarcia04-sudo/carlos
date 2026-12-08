@@ -2121,9 +2121,9 @@ def a3_serie():
 
 
 # ============================================ A1 VERTICAL ALARGADO · SECCIÓN COMPLETA E 1/20
-VW, VH = 1100.0, 1380.0
-V_X = (-3870, 13950)                 # patio + bloque cortado completo (sin interrupciones)
-V_Y = (-5150, 20000)
+VW, VH = 1120.0, 1380.0
+V_X = (-4100, 13950)                 # patio + bloque cortado completo (sin interrupciones)
+V_Y = (-5450, 20000)
 
 
 class SheetV(Sheet):
@@ -2143,7 +2143,7 @@ class SheetV(Sheet):
         self.text(W - 62, H - 16, "CONSTRUCCIÓN 3 · ETSAG · PROF. FERNANDO ACALE", 1.9, "RIGHT")
         self.text(W - 62, H - 21, "VIVIENDA SOCIAL JUNTO AL PTS · AVDA. DE LA ILUSTRACIÓN, GRANADA · ZONA C3", 1.9, "RIGHT")
         self.text(W - 62, H - 26, AUTOR, 1.9, "RIGHT")
-        self.text(W - 62, H - 34, "E 1/20 · FORMATO VERTICAL 1100 x 1380", 2.6, "RIGHT")
+        self.text(W - 62, H - 34, "E 1/20 · FORMATO VERTICAL 1120 x 1380", 2.6, "RIGHT")
         self.text(W - 32, H - 26, "A1-V", 7.5, "MIDDLE")
         self.line([(8, 26), (W - 8, 26)], "D-MARCO-FINO")
 
@@ -2152,52 +2152,60 @@ class SheetV(Sheet):
 
 
 def sc_vertical():
+    """sección constructiva completa con la geometría exacta de la sección A-A' del proyecto (lámina 11)
+    y su dibujo fugado (fondo, personas, mobiliario, patio, bloque vecino) colocado a escala sin deformar"""
+    import importlib.util
     import sc_entorno
+    os.environ["SC_GEOM"] = "proyecto"
+    spec = importlib.util.spec_from_file_location("sc_modelo_proy", os.path.join(HERE, "sc_modelo.py"))
+    MP = importlib.util.module_from_spec(spec); spec.loader.exec_module(MP)
+    del os.environ["SC_GEOM"]
     S = SheetV()
     w, hh = (V_X[1] - V_X[0]) / 20.0, (V_Y[1] - V_Y[0]) / 20.0
     X0 = (VW - w) / 2.0
     ytop = VH - 48.0
     Y0 = ytop - hh
-    c = (V_X[0], V_Y[0], V_X[1], V_Y[1])
-    V = View(*c, X=S.ox + mm(X0), Y=S.oy + mm(Y0), k=1.0, breaks=False, mirror=True)
-    ENT = sc_entorno.build([-4000] + [SAT(n) for n in range(NP + 1)] + [ROOF], V_X[0])
-    V.render(OUT, ENT)
-    V.render(OUT, SM.M)
-    # llamadas: todas las de los fragmentos A-F (comprobadas) + solera
-    extra = [(4500, -4020, "SOLERA HA-25 15 cm + MALLAZO ME 15x15 Ø6 · FRATASADO CON CUARZO"),
-             (4500, -4150, "LÁMINA DE POLIETILENO (SEPARADORA, BAJO LA SOLERA)"),
-             (4500, -4225, "ENCACHADO DE GRAVA 15 cm (CAPA DRENANTE · DB-HS 1)"),
-             (1500, -2000, "MURO DE CONTENCIÓN DEL PATIO HA-30 e=30 cm"),
-             (1500, -4600, "ZAPATA CORRIDA DEL MURO DEL PATIO HA-30 80 x 60 cm")]
+    V = View(V_X[0], V_Y[0], V_X[1], V_Y[1], X=S.ox + mm(X0), Y=S.oy + mm(Y0), k=1.0, breaks=False, mirror=True)
+    V.render(OUT, sc_entorno.build(V_X[0], V_Y[0], V_Y[1]))
+    V.render(OUT, MP.M)
+    # llamadas de los fragmentos A-F trasladadas a la geometría del proyecto
+    LX = lambda x: x + MP.GX if x < 3400 else x
+    LY = lambda y: y + (MP.H_PB - 4000) if y > 2500 else (y + MP.DSOT if y < -3500 else y)
+    extra = [(4500, -4320, "SOLERA HA-25 15 cm + MALLAZO ME 15x15 Ø6 · FRATASADO CON CUARZO"),
+             (4500, -4450, "LÁMINA DE POLIETILENO (SEPARADORA, BAJO LA SOLERA)"),
+             (4500, -4525, "ENCACHADO DE GRAVA 15 cm (CAPA DRENANTE · DB-HS 1)"),
+             (1190, -2200, "MURO DEL PATIO INGLÉS HA-30 e=30 cm + IMPERMEABILIZACIÓN Y DRENAJE"),
+             (1190, -4900, "ZAPATA CORRIDA DEL MURO DEL PATIO HA-30 80 x 60 cm")]
     este, oeste, seen = [], [], set()
     for letra in sorted(A3LAB):
         for it in A3LAB[letra][0] + A3LAB[letra][1]:
             if (it[0], it[1]) in seen:
                 continue
             seen.add((it[0], it[1]))
-            (este if it[0] > 7500 else oeste).append(it)
+            q = (LX(it[0]), LY(it[1])) + tuple(it[2:])
+            (este if it[0] > 7500 else oeste).append(q)
     oeste += extra
     S.label(V, este, "L", 16, ymin=Y0, ymax=ytop, h=1.6, gap=3.6, step=30.0)
     S.label(V, oeste, "R", VW - 16, ymin=Y0, ymax=ytop, h=1.6, gap=3.6, step=30.0)
-    for y, t in ((ROOF, "+19,00  CUBIERTA"), (SAT(5), "+16,00  P5"), (SAT(4), "+13,00  P4"), (SAT(3), "+10,00  P3"),
-                 (SAT(2), "+7,00  P2"), (SAT(1), "+4,00  P1"), (0, "±0,00  PB"), (-4000, "-4,00  SÓTANO")):
-        S.nivel(V, 7900, y, t, "R", 16)
-    for x, y, t in ((2950, SAT(5) + 2300, "TERRAZA COMUNITARIA"), (12350, SAT(5) + 2300, "BALCÓN"),
-                    (6200, SAT(5) + 2300, "VIVIENDA P5"), (6200, SAT(4) + 2300, "VIVIENDA P4"),
-                    (6200, SAT(3) + 2300, "VIVIENDA P3"), (6200, SAT(2) + 2300, "VIVIENDA P2"),
-                    (6200, SAT(1) + 2300, "VIVIENDA P1"), (3150, SAT(4) + 2300, "GALERÍA"),
-                    (3150, SAT(3) + 2300, "GALERÍA"), (3150, SAT(2) + 2300, "GALERÍA"), (3150, SAT(1) + 2300, "GALERÍA"),
-                    (6200, 3000, "OFICINAS PB"), (3000, 1800, "PATIO"), (12800, 1800, "ACERA"),
-                    (6200, -1200, "GARAJE"), (12600, -2500, "TERRENO"), (-600, 4500, "PATIO INGLÉS")):
+    sat = MP.SAT
+    niv = [(MP.ROOF, "CUBIERTA")] + [(sat(n), "P%d" % n) for n in range(MP.NP, 0, -1)] + [(0, "PB"), (MP.SOT, "SÓTANO")]
+    for y, t in niv:
+        v = ("%+.2f" % (y / 1000.0)).replace(".", ",") if y else "±0,00"
+        S.nivel(V, 7900, y, v + "  " + t, "R", 16)
+    tags = [(1900, sat(5) + 2300, "TERRAZA COMUNITARIA"), (12350, sat(5) + 2300, "BALCÓN")]
+    tags += [(6200, sat(n) + 2300, "VIVIENDA P%d" % n) for n in range(1, MP.NP + 1)]
+    tags += [(2650, sat(n) + 2300, "GALERÍA") for n in range(1, MP.NP)]
+    tags += [(6200, 2800, "OFICINAS PB"), (2650, 1800, "PATIO"), (12800, 1800, "ACERA"), (6200, -1500, "GARAJE"),
+             (12600, -2700, "TERRENO"), (-900, -2400, "PATIO INGLÉS")]
+    for x, y, t in tags:
         S.tag(V, x, y, t, h=2.4)
-    # cotas de la zapata corrida (140 x 60 cm) y del hormigón de limpieza
     from sc_lib import cota_h
-    X0z, Yz = V.T(10550, -5060); X1z, _ = V.T(11950, -5060)
+    X0z, Yz = V.T(10550, MP.ZB - 160); X1z, _ = V.T(11950, MP.ZB - 160)
     cota_h(OUT, Yz, X0z, X1z, "1,40")
-    S.cota(V, 12150, -4900, -4300, "0,60", "R")
-    S.cota(V, 12150, -5000, -4900, "0,10", "R")
-    S.nota("COTAS EN METROS. SECCIÓN CONSTRUCTIVA SOBRE LA SECCIÓN FUGADA A-A' DEL PROYECTO (LÁMINA 11): EL FONDO, LAS PERSONAS, EL MOBILIARIO, "
-           "EL PATIO Y EL BLOQUE VECINO SE DIBUJAN EN GRIS. LEYENDA, TRANSMITANCIAS Y COMPROBACIONES DB-HS EN L-02.")
+    S.cota(V, 12150, MP.ZB, MP.ZT, "0,60", "R")
+    S.cota(V, 12150, MP.ZB - 100, MP.ZB, "0,10", "R")
+    S.nota("COTAS EN METROS. GEOMETRÍA DE LA SECCIÓN A-A' DEL PROYECTO (LÁMINA 11): PB 3,70 · PLANTAS 3,00 · SÓTANO -4,30 · GALERÍA 3,20 m. "
+           "FONDO FUGADO, PERSONAS, MOBILIARIO, PATIO Y BLOQUE VECINO DE LA LÁMINA 11 A ESCALA. LEYENDA Y TRANSMITANCIAS EN L-02.")
     S.scalebar(VW - 140, 13.0, 20, 2.0, 0.5)
     return S
 
