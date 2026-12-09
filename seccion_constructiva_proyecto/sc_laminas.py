@@ -2121,9 +2121,9 @@ def a3_serie():
 
 
 # ============================================ A1 VERTICAL ALARGADO · SECCIÓN COMPLETA E 1/20
-VW, VH = 1120.0, 1380.0
+VW, VH = 1120.0, 1430.0
 V_X = (-4100, 13950)                 # patio + bloque cortado completo (sin interrupciones)
-V_Y = (-5450, 20000)
+V_Y = (-5450, 21000)
 
 
 class SheetV(Sheet):
@@ -2135,15 +2135,15 @@ class SheetV(Sheet):
         self.rect(0, 0, W, H, "D-MARCO-FINO")
         self.rect(8, 8, W - 8, H - 8, "D-MARCO")
         self.line([(8, H - 40), (W - 8, H - 40)], "D-MARCO")
-        self.text(18, H - 23, "SECCIÓN CONSTRUCTIVA FUGADA A-A' · E 1/20", 6.0)
+        self.text(18, H - 23, "SECCIÓN CONSTRUCTIVA A-A' · E 1/20", 6.0)
         self.text(18, H - 31, "BLOQUE CORTADO COMPLETO, SIN INTERRUPCIONES: CIMENTACIÓN, SÓTANO, PB, PLANTAS 1ª A 5ª Y CUBIERTA AJARDINADA "
-                  "· FONDO FUGADO, PERSONAS, PATIO Y BLOQUE VECINO DE LA SECCIÓN A-A' DEL PROYECTO", 2.0)
+                  "· CON EL ALZADO DEL RESTO DEL EDIFICIO, PERSONAS, PATIO Y BLOQUE VECINO DE LA SECCIÓN A-A' DEL PROYECTO", 2.0)
         self.text(18, H - 35.5, "IZQUIERDA: FACHADA ESTE (BALCONES Y PIEL MÓVIL)  ·  DERECHA: FACHADA OESTE (GALERÍA, TERRAZA COMUNITARIA) Y PATIO", 1.8)
         self.line([(W - 56, H - 40), (W - 56, H - 8)], "D-MARCO")
         self.text(W - 62, H - 16, "CONSTRUCCIÓN 3 · ETSAG · PROF. FERNANDO ACALE", 1.9, "RIGHT")
         self.text(W - 62, H - 21, "VIVIENDA SOCIAL JUNTO AL PTS · AVDA. DE LA ILUSTRACIÓN, GRANADA · ZONA C3", 1.9, "RIGHT")
         self.text(W - 62, H - 26, AUTOR, 1.9, "RIGHT")
-        self.text(W - 62, H - 34, "E 1/20 · FORMATO VERTICAL 1120 x 1380", 2.6, "RIGHT")
+        self.text(W - 62, H - 34, "E 1/20 · FORMATO VERTICAL 1120 x 1430", 2.6, "RIGHT")
         self.text(W - 32, H - 26, "A1-V", 7.5, "MIDDLE")
         self.line([(8, 26), (W - 8, 26)], "D-MARCO-FINO")
 
@@ -2222,7 +2222,7 @@ def sc_vertical():
     S.cota(V, 12150, MP.ZB, MP.ZT, "0,60", "R")
     S.cota(V, 12150, MP.ZB - 100, MP.ZB, "0,10", "R")
     S.nota("COTAS EN METROS. GEOMETRÍA DE LA SECCIÓN A-A' DEL PROYECTO (LÁMINA 11): PB 3,70 · PLANTAS 3,00 · SÓTANO -4,30 · GALERÍA 3,20 m. "
-           "FONDO FUGADO, PERSONAS, MOBILIARIO, PATIO Y BLOQUE VECINO DE LA LÁMINA 11 A ESCALA. LEYENDA Y TRANSMITANCIAS EN L-02.")
+           "ALZADO DEL FONDO (RESTO DEL EDIFICIO Y BLOQUE VECINO), PERSONAS, MOBILIARIO Y PATIO DE LA LÁMINA 11 A ESCALA, SIN FUGAR. LEYENDA Y TRANSMITANCIAS EN L-02.")
     S.scalebar(VW - 140, 13.0, 20, 2.0, 0.5)
     return S
 

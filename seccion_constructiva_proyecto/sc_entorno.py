@@ -68,7 +68,7 @@ def extract():
             if it[0] == "l":
                 polys.append([tr(it[1]), tr(it[2])])
             elif it[0] == "c":
-                polys.append(_bez(*[tr(q) for q in it[1:5]]))
+                polys.append(("C", _bez(*[tr(q) for q in it[1:5]])))
             elif it[0] == "re":
                 rr = it[1]; polys.append([tr(q) for q in (rr.tl, rr.tr, rr.br, rr.bl, rr.tl)])
             elif it[0] == "qu":
@@ -114,12 +114,42 @@ def build(xmin, ymin, ymax):
         if dark and inblock(P["r"]):
             # contorno del corte del proyecto (coincide con el macizo): lo sustituye la solución constructiva;
             # cantos de forjados y galerías del fondo: se dibujan
-            polys = [pl for pl in P["polys"] if not cut.contains(LineString(pl))]
+            polys = [pl for pl in P["polys"] if not cut.contains(LineString(pl[1] if isinstance(pl, tuple) else pl))]
             if not polys:
                 continue
             P = dict(P, polys=polys)
         lay = "D-ENTORNO-OSC" if dark else ("D-ENTORNO" if P["c"] < 0.65 else "D-ENTORNO-CLARO")
+        # sección sin fugar: se quitan las líneas de fuga; quedan el alzado del resto del edificio y del
+        # bloque vecino (líneas horizontales y verticales), las personas, el mobiliario y la vegetación
+        small = (x1 - x0) < 14 and (y1 - y0) < 10
+        keep = []
         for pl in P["polys"]:
+            curve = isinstance(pl, tuple)
+            pts = pl[1] if curve else pl
+            nseg = sum(len(q[1] if isinstance(q, tuple) else q) - 1 for q in P["polys"])
+            figura = abs(P["c"] - 0.73) < 0.02 or (small and (nseg >= 6 or any(isinstance(q, tuple) for q in P["polys"])))
+            if figura:                      # personas, mobiliario, plantas: enteros
+                keep.append(pts)
+                continue
+            if curve:                       # vegetación del patio (las vías en perspectiva del lado este no)
+                if min(x for x, _ in pts) > XP[2][0]:
+                    keep.append(pts)
+                continue
+            for a, b in zip(pts, pts[1:]):
+                dx, dy = abs(b[0] - a[0]), abs(b[1] - a[1])
+                L = max(dx, dy)
+                if L < 1e-6:
+                    continue
+                vert, hor = dx <= 0.03 * L, dy <= 0.03 * L
+                sb = (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
+                if L < 6.0:                 # restos cortos de las caras en perspectiva: fuera
+                    continue
+                if inblock(sb):
+                    if vert:
+                        keep.append([a, b])
+                elif vert or hor:
+                    keep.append([a, b])
+        for pl in keep:
             g = clipm.intersection(LineString([T(*pt) for pt in pl]))
             for part in getattr(g, "geoms", [g]):
                 if part.geom_type == "LineString" and not part.is_empty:
