@@ -2227,6 +2227,192 @@ def sc_vertical():
     return S
 
 
+# ============================================= ENTREGA · SECCIÓN CONSTRUCTIVA A1 VERTICAL ALARGADO
+EW, EH = 594.0, 1420.0
+_MP = None
+
+
+def modelo_proy():
+    """modelo constructivo con la geometría de la sección A-A' del proyecto (lámina 11)"""
+    global _MP
+    if _MP is None:
+        import importlib.util
+        os.environ["SC_GEOM"] = "proyecto"
+        spec = importlib.util.spec_from_file_location("sc_modelo_proy", os.path.join(HERE, "sc_modelo.py"))
+        _MP = importlib.util.module_from_spec(spec); spec.loader.exec_module(_MP)
+        del os.environ["SC_GEOM"]
+    return _MP
+
+
+class SheetE(Sheet):
+    def __init__(self):
+        self.idx, self.code, self.W, self.H, self.serie = 46, "L-02", EW, EH, "SECCIÓN CONSTRUCTIVA"
+        self.ox, self.oy = mm(46 * 1300.0), 0.0
+        OUT.tag = self.code
+        W, H = EW, EH
+        self.rect(0, 0, W, H, "D-MARCO-FINO")
+        self.rect(8, 8, W - 8, H - 8, "D-MARCO")
+        self.line([(8, H - 38), (W - 8, H - 38)], "D-MARCO")
+        self.line([(W - 46, H - 38), (W - 46, H - 8)], "D-MARCO")
+        self.text(16, H - 21, "SECCIÓN CONSTRUCTIVA A-A'", 6.0)
+        self.text(16, H - 29, "VIVIENDA SOCIAL JUNTO AL PTS · AVDA. DE LA ILUSTRACIÓN, GRANADA · ZONA CLIMÁTICA C3", 1.9)
+        self.text(16, H - 33.5, "CONSTRUCCIÓN 3 · ETSAG · PROF. FERNANDO ACALE · " + AUTOR, 1.9)
+        self.text(W - 52, H - 18, "E 1/20 · E 1/100", 2.6, "RIGHT")
+        self.text(W - 52, H - 24, "A1 ALARGADO 594 x 1420", 1.8, "RIGHT")
+        self.text(W - 52, H - 29, "CUBIERTA AJARDINADA · PLANTA TIPO", 1.5, "RIGHT")
+        self.text(W - 52, H - 33, "PLANTA BAJA · SÓTANO · CIMENTACIÓN", 1.5, "RIGHT")
+        self.text(W - 27, H - 26, "L-02", 7.5, "MIDDLE")
+        self.line([(8, 22), (W - 8, 22)], "D-MARCO-FINO")
+
+    def nota(self, s, y=15.5):
+        self.text(14, y, s, 1.45)
+
+
+def _rect_disc(V, x0, y0, x1, y1, color=1):
+    a = V.T(x0, y0); b = V.T(x1, y1)
+    OUT.lw([a, (b[0], a[1]), b, (a[0], b[1])], "D-OCULTO", close=True, ltscale=0.25, color=color)
+
+
+def sc_entrega():
+    import sc_entorno
+    MP = modelo_proy()
+    sat = MP.SAT
+    S = SheetE()
+    ENT = sc_entorno.build(-4100, -5450, 21000)
+    # ------------------------------------------------------------ fila 1: sección de referencia E 1/100
+    yt = EH - 48.0
+    S.text(16, yt, "SECCIÓN A-A' · E 1/100", 3.2)
+    S.text(16, yt - 5, "SITUACIÓN DE LOS TRAMOS A-D DIBUJADOS A 1/20", 1.6)
+    kr = 0.2
+    cr = (-4100, -5450, 13950, 21000)
+    hr = (cr[3] - cr[1]) / 20.0 * kr
+    VR = View(*cr, X=S.ox + mm(16), Y=S.oy + mm(yt - 10 - hr), k=kr, breaks=False, simple=True, mirror=True)
+    VR.render(OUT, ENT)
+    VR.render(OUT, MP.M)
+    TR = {"A": (10400, 11000, 13950, 19900), "B": (700, 11000, 5000, 19900),
+          "C": (10400, -5450, 13950, 5300), "D": (700, -5450, 5000, 5300)}
+    for L_, (x0, y0, x1, y1) in TR.items():
+        _rect_disc(VR, x0, y0, x1, y1)
+        X, Y = VR.T(x1 if L_ in "AC" else x0, y1)
+        OUT.txt(X + mm(-3.2 if L_ in "AC" else 0.8), Y - mm(3.2), L_, mm(2.6), "D-TEXTO")
+    for y, t in ([(MP.ROOF, "+18,70")] + [(sat(n), ("%+.2f" % (sat(n) / 1000.0)).replace(".", ",")) for n in range(MP.NP, 0, -1)]
+                 + [(0, "±0,00"), (MP.SOT, "-4,30")]):
+        X, Y = VR.T(13950, y)
+        OUT.lw([(X - mm(1.5), Y), (X, Y)], "D-NIVELES")
+        OUT.txt(X - mm(2), Y - mm(0.5), t, mm(1.3), "D-NIVELES", align="RIGHT")
+    # ------------------------------------------------------------ fila 1: transmitancias y leyenda
+    xa, xb = 212.0, 444.0
+    S.text(xa, yt, "TRANSMITANCIAS TÉRMICAS · CTE DB-HE 1 (ZONA C3)", 3.2)
+    S.text(xa, yt - 5, "λ Y R SEGÚN CAT-EC Y FICHAS DE FABRICANTE · Rsi / Rse SEGÚN DA DB-HE/1", 1.6)
+    y = yt - 14
+    y, Uf = table(S, xa, y, "FACHADA · CAT-EC F 3.4 + ENFOSCADO HIDRÓFUGO", FACHADA, "0,49 W/m²K",
+                  "U = 0,21 · RA = 60 dBA · m = 157 kg/m²")
+    y, Us = table(S, xa, y, "SUELO DE PB SOBRE GARAJE (NO HABITABLE)", SUELO, "0,70 W/m²K")
+    y2, Uc = table(S, xa + 150, yt - 14, "CUBIERTA AJARDINADA INVERTIDA (DANOSA EXT1)", CUBIERTA, "0,40 W/m²K")
+    S.text(xa + 150, y2, "HUECOS", 2.4)
+    y2 -= 3.0
+    S.line([(xa + 150, y2), (xa + 288, y2)], "D-MARCO")
+    for a, c in (("CORREDERA CORTIZO 4600 HI · 4+4 AC./16 Ar/6 BE (ESTE)", "Uw ≈ 1,1–1,3"),
+                 ("OSCILOBATIENTE CORTIZO COR-70 · 4/16 Ar/6 BE (OESTE)", "Uw ≈ 1,5")):
+        S.text(xa + 151.5, y2 - 3.3, a, 1.5); S.text(xa + 286.5, y2 - 3.3, c, 1.5, "RIGHT")
+        y2 -= 4.6
+        S.line([(xa + 150, y2), (xa + 288, y2)], "D-MARCO-FINO")
+    S.text(xa + 151.5, y2 - 3.6, "LÍMITE UH ≤ 2,1 W/m²K · CUMPLE · PERMEABILIDAD AL AIRE CLASE 4", 1.5)
+    y2 -= 10
+    S.text(xa + 150, y2, "LEYENDA DE MATERIALES", 2.4)
+    legend(S, xa + 150, y2 - 8)
+    y -= 1
+    S.text(xa, y, "RESUMEN: UM = %s · UC = %s · US = %s W/m²K → CUMPLE DB-HE 1" %
+           tuple(("%.2f" % u).replace(".", ",") for u in (Uf, Uc, Us)), 1.8)
+    # ------------------------------------------------------------ fila 2: tramos E 1/20
+    y_r2 = yt - 10 - hr - 14
+    S.line([(14, y_r2 + 7), (EW - 14, y_r2 + 7)], "D-MARCO-FINO")
+    XE, XWs = 100.0, 100.0 + (13950 - 10400) / 20.0 + 9.0
+    hA = (19900 - 11000) / 20.0
+    hC = (5300 + 5450) / 20.0
+    YA = y_r2 - hA
+    YC = YA - 14.0 - hC
+    V = {}
+    for L_, (x0, y0, x1, y1) in TR.items():
+        X = XE if L_ in "AC" else XWs
+        Y = YA if L_ in "AB" else YC
+        V[L_] = View(x0, y0, x1, y1, X=S.ox + mm(X), Y=S.oy + mm(Y), k=1.0, breaks=False, mirror=True)
+        V[L_].render(OUT, ENT)
+        V[L_].render(OUT, MP.M)
+    # interrupciones (discontinuas)
+    xm = XE + (13950 - 10400) / 20.0 + 4.5
+    S.line([(xm, YC - 4), (xm, y_r2 + 4)], "D-OCULTO")
+    S.line([(14, YA - 7), (EW - 14, YA - 7)], "D-OCULTO")
+    S.text(xm, YA - 5.4, "PLANTAS 1ª A 3ª (+3,70 A +9,70) IGUALES A LA 4ª · CRUJÍA INTERIOR INTERRUMPIDA", 1.4, "CENTER")
+    # títulos de los tramos
+    tit = {"A": "FACHADA ESTE · BALCÓN, PIEL MÓVIL Y CUBIERTA", "B": "FACHADA OESTE · GALERÍA Y TERRAZA COMUNITARIA",
+           "C": "FACHADA ESTE · PB, MURO DE SÓTANO Y CIMENTACIÓN", "D": "FACHADA OESTE · PATIO, PATIO INGLÉS Y SOLERA"}
+    for L_ in TR:
+        X = XE if L_ in "AC" else XWs
+        Y = y_r2 if L_ in "AB" else YA - 9.5
+        S.text(X, Y + 0.6, L_, 3.6)
+        S.text(X + 6, Y + 0.9, tit[L_], 1.5)
+    # llamadas (de los fragmentos comprobados, llevadas a la geometría del proyecto)
+    LX = lambda x: x + MP.GX if x < 3400 else x
+    LY = lambda y: y + (MP.H_PB - 4000) if y > 2500 else (y + MP.DSOT if y < -3500 else y)
+    extra = [(4500, -4320, "SOLERA HA-25 15 cm + MALLAZO ME 15x15 Ø6 · FRATASADO CON CUARZO"),
+             (4500, -4450, "LÁMINA DE POLIETILENO (SEPARADORA, BAJO LA SOLERA)"),
+             (4500, -4525, "ENCACHADO DE GRAVA 15 cm (CAPA DRENANTE · DB-HS 1)"),
+             (1190, -2200, "MURO DEL PATIO INGLÉS HA-30 e=30 cm"),
+             (1190, -4900, "ZAPATA CORRIDA DEL MURO DEL PATIO HA-30 80 x 60 cm"),
+             (1500, -5250, "HORMIGÓN DE LIMPIEZA HL-150 e=10 cm")]
+    bins = {k: [] for k in TR}
+    seen = set()
+    allit = [it for letra in sorted(A3LAB) for it in A3LAB[letra][0] + A3LAB[letra][1]]
+    for it in allit + extra:
+        q = (LX(it[0]), LY(it[1])) if it not in extra else (it[0], it[1])
+        x, y = q
+        if x > 7500 and x < TR["A"][0] + 60:
+            x = TR["A"][0] + 120               # capas horizontales que siguen en el tramo
+        key = None
+        for L_, (x0, y0, x1, y1) in TR.items():
+            if x0 + 20 < x < x1 - 20 and y0 + 20 < y < y1 - 20:
+                key = L_
+        if key is None or (round(x), round(y)) in seen:
+            continue
+        seen.add((round(x), round(y)))
+        bins[key].append((x, y) + tuple(it[2:]))
+    for L_ in TR:
+        Y = YA if L_ in "AB" else YC
+        H_ = hA if L_ in "AB" else hC
+        if L_ in "AC":
+            S.label(V[L_], bins[L_], "L", 12, ymin=Y + 1, ymax=Y + H_ - 2, h=1.35, gap=3.1, step=30.0)
+        else:
+            S.label(V[L_], bins[L_], "R", EW - 12, ymin=Y + 1, ymax=Y + H_ - 2, h=1.35, gap=3.1, step=30.0)
+    # niveles y cotas
+    for L_, lv in (("A", [(MP.ROOF, "+18,70  CUBIERTA"), (sat(5), "+15,70  P5"), (sat(4), "+12,70  P4")]),
+                   ("C", [(sat(1), "+3,70  P1"), (0, "±0,00  PB"), (MP.SOT, "-4,30  SÓTANO")])):
+        for y, t in lv:
+            S.nivel(V[L_], 10560, y, t, "L", 13)
+    for L_, cs in (("B", [(sat(4), sat(5), "3,00"), (sat(5), MP.ROOF, "3,00")]),
+                   ("D", [(MP.SOT, 0, "4,30"), (0, sat(1), "3,70")])):
+        for y0, y1, t in cs:
+            S.cota(V[L_], 4930, y0, y1, t, "R")
+    from sc_lib import cota_h
+    X0z, Yz = V["C"].T(10550, MP.ZB - 160); X1z, _ = V["C"].T(11950, MP.ZB - 160)
+    cota_h(OUT, Yz, X0z, X1z, "1,40")
+    S.cota(V["C"], 12150, MP.ZB, MP.ZT, "0,60", "R")
+    X0z, Yz = V["D"].T(790, -5360); X1z, _ = V["D"].T(1590, -5360)
+    cota_h(OUT, Yz, X0z, X1z, "0,80")
+    # espacios
+    for L_, x, y, t in (("A", 10950, sat(5) + 1500, "VIVIENDA P5"), ("A", 10950, sat(4) + 1500, "VIVIENDA P4"),
+                        ("A", 12350, sat(5) + 1900, "BALCÓN"), ("B", 2650, sat(4) + 2300, "GALERÍA P4"),
+                        ("B", 2000, sat(5) + 2300, "TERRAZA COMUNITARIA"), ("B", 4800, sat(5) + 1500, "VIVIENDA"),
+                        ("C", 10950, 1700, "OFICINAS PB"), ("C", 12900, 1200, "ACERA"), ("C", 10900, -2500, "GARAJE"),
+                        ("C", 12700, -2600, "TERRENO"), ("D", 2650, 1800, "PATIO"), ("D", 3000, -2500, "GARAJE"),
+                        ("D", 2650, sat(1) + 1500, "GALERÍA P1"), ("D", 4800, 1700, "OFICINAS")):
+        S.tag(V[L_], x, y, t, h=1.9)
+    S.nota("COTAS EN METROS. GEOMETRÍA DE LA SECCIÓN A-A' DEL PROYECTO (LÁMINA 11): PB 3,70 · PLANTAS 3,00 · SÓTANO -4,30 · GALERÍA 3,20 m. "
+           "PERSONAS, MOBILIARIO, PATIO Y BLOQUE VECINO SEGÚN LA LÁMINA 11 (PROYECCIÓN PARALELA).", 15.5)
+    S.scalebar(EW - 110, 26.0, 20, 2.0, 0.5)
+    return S
+
+
 # ===================================================================== SALIDA
 def export(sheets, outdir):
     import matplotlib
@@ -2249,7 +2435,9 @@ def export(sheets, outdir):
     OUT.doc.saveas(dxf)
     cfg = Configuration(background_policy=BackgroundPolicy.WHITE, color_policy=ColorPolicy.COLOR,
                         lineweight_scaling=1.0, min_lineweight=0.05)
-    grupos = [("ENTREGA_L-02_L-03.pdf", [S for S in sheets if S.code in ("L-02", "L-03")]),
+    grupos = [("ENTREGA_seccion_constructiva_y_DB-HR.pdf", [S for S in sheets if S.code == "L-02" and getattr(S, "idx", 0) == 46]
+               + [S for S in sheets if S.code == "L-03"]),
+              ("ENTREGA_L-02_L-03.pdf", [S for S in sheets if S.code in ("L-02", "L-03") and getattr(S, "idx", 0) != 46]),
               ("SECCION_A-A_formato_A3.pdf", [S for S in sheets if S.code.startswith("A3-")]),
               ("SECCION_A-A_A1_vertical_E1-20.pdf", [S for S in sheets if S.code == "A1-V"]),
               ("EXTRA_detalles_SC-01_SC-06.pdf", [S for S in sheets if S.code.startswith("SC-")])]
@@ -2298,6 +2486,7 @@ if __name__ == "__main__":
     if not only or "a3" in only:
         sheets += a3_serie()
         sheets.append(sc_vertical())
+        sheets.append(sc_entrega())
     if not only:
         modelo_1a1()
     export(sheets, os.path.join(HERE, "salida"))
