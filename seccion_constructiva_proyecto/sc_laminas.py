@@ -83,6 +83,12 @@ class Sheet:
     # --- marco y cabecera (estilo de las láminas de referencia: limpio, gris)
     def _frame(self, title, subtitle, escala):
         SW = self.W
+        if self.code == "L-03":                 # entrega: cabecera sin cajetín, como L-02
+            self.text(SW - 16, SH - 14, "Jordi Miquel García", 3.2, "RIGHT", serif=True)
+            self.text(16, SH - 27, "Zonificación y aislamiento acústico", 7.0, serif=True)
+            self.text(16, SH - 34.5, "Construcción 3 · ETSAG · Prof. Fernando Acale · Grupo C · Curso 25/26 · "
+                      "Protección frente al ruido (CTE DB-HR) · Plantas a escala 1/300", 2.4, serif=True)
+            return
         self.rect(0, 0, SW, SH, "D-MARCO-FINO")
         self.rect(8, 8, SW - 8, SH - 8, "D-MARCO")
         self.line([(8, SH - 40), (SW - 8, SH - 40)], "D-MARCO")
@@ -1617,8 +1623,7 @@ def sc_hr():
         S.text(xn, yE - 7 - i * 4.4, l_, 1.75)
     # ---- texto explicativo de la zonificación acústica
     xp = SW - 14 - 178
-    S.text(xp, yE, "Zonificación y aislamiento acústico", 3.4, serif=True)
-    S.parrafo(xp, yE - 8, (
+    S.parrafo(xp, yE, (
         "El edificio se ordena acústicamente por unidades de uso: cada vivienda es una unidad independiente y, dentro de ella, "
         "se distinguen los recintos protegidos (dormitorios y estar-comedor) de los habitables (cocina, baño, pasillo). Las oficinas "
         "de planta baja, el gimnasio comunitario y el garaje son recintos de actividad, y por eso los forjados que las separan de las "
@@ -2314,19 +2319,11 @@ class SheetE(Sheet):
         self.ox, self.oy = mm(46 * 1300.0), 0.0
         OUT.tag = self.code
         W, H = EW, EH
-        self.rect(0, 0, W, H, "D-MARCO-FINO")
-        self.rect(8, 8, W - 8, H - 8, "D-MARCO")
-        self.line([(8, H - 38), (W - 8, H - 38)], "D-MARCO")
-        self.line([(W - 46, H - 38), (W - 46, H - 8)], "D-MARCO")
-        self.text(16, H - 21, "SECCIÓN CONSTRUCTIVA A-A' · E 1/20", 6.0)
-        self.text(16, H - 29, "VIVIENDA SOCIAL JUNTO AL PTS · AVDA. DE LA ILUSTRACIÓN, GRANADA · ZONA CLIMÁTICA C3", 1.9)
-        self.text(16, H - 33.5, "CONSTRUCCIÓN 3 · ETSAG · PROF. FERNANDO ACALE · " + AUTOR, 1.9)
-        self.text(W - 52, H - 18, "ESCALA 1/20", 2.6, "RIGHT")
-        self.text(W - 52, H - 24, "A1 ALARGADO 594 x 1420", 1.8, "RIGHT")
-        self.text(W - 52, H - 29, "CUBIERTA AJARDINADA · PLANTA TIPO", 1.5, "RIGHT")
-        self.text(W - 52, H - 33, "PLANTA BAJA · SÓTANO · CIMENTACIÓN", 1.5, "RIGHT")
-        self.text(W - 27, H - 26, "L-02", 7.5, "MIDDLE")
-        self.line([(8, 22), (W - 8, 22)], "D-MARCO-FINO")
+        # cabecera sin cajetín: título en romana a la izquierda y nombre arriba a la derecha
+        self.text(W - 16, H - 14, "Jordi Miquel García", 3.2, "RIGHT", serif=True)
+        self.text(16, H - 27, "Sección constructiva y comprobaciones", 7.0, serif=True)
+        self.text(16, H - 34.5, "Construcción 3 · ETSAG · Prof. Fernando Acale · Grupo C · Curso 25/26 · "
+                  "Vivienda social junto al PTS, Granada (zona climática C3) · Escala 1/20", 2.4, serif=True)
 
     def nota(self, s, y=15.5):
         self.text(14, y, s, 1.45)
