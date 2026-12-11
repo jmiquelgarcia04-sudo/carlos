@@ -755,7 +755,7 @@ def sc03():
         (10400, -5, "GRES + MORTERO 75 + IMPACTODAN 10"),
         (10400, -250, "LOSA DE HA e=30 cm"),
         (10400, -430, "LANA MINERAL 60 + PLACA DE ACABADO"),
-        (11070, -800, "RETORNO 60 cm LANA MINERAL + PLACA (PUENTE TÉRMICO LOSA-MURO)"),
+        (11070, -800, "TRASDOSADO LANA MINERAL 60 + PLACA DE CEMENTO 12,5 HASTA LA SOLERA"),
         (11250, -1150, "MURO DE SÓTANO HA-30 e=30 cm"),
     ]
     S.label(V2, lft, "L", mid + 14, ymin=245, ymax=515, gap=3.5)
@@ -2417,37 +2417,108 @@ def sc_entrega():
             continue
         seen.add((round(x), round(y)))
         bins[key].append((x, y) + tuple(it[2:]))
-    for L_ in TR:
-        Y = YA if L_ in "AB" else YC
-        H_ = hA if L_ in "AB" else hC
-        if L_ in "AC":
-            S.label(V[L_], bins[L_], "L", 12, ymin=Y + 1, ymax=Y + H_ - 2, h=1.35, gap=3.1, step=30.0)
-        else:
-            S.label(V[L_], bins[L_], "R", EW - 12, ymin=Y + 1, ymax=Y + H_ - 2, h=1.35, gap=3.1, step=30.0)
     # niveles y cotas
+    EXTRA_OBS = []
     for L_, lv in (("A", [(MP.ROOF, "+18,70  CUBIERTA"), (sat(5), "+15,70  P5"), (sat(4), "+12,70  P4")]),
                    ("C", [(sat(1), "+3,70  P1"), (0, "±0,00  PB"), (MP.SOT, "-4,30  SÓTANO")])):
         for y, t in lv:
             if y != MP.ROOF:
                 S.nivel(V[L_], 10560, y, t, "L", 13)
+                X_, Y_ = V[L_].T(10560, y); EXTRA_OBS.append((X_ - mm(14), Y_ - mm(0.5), X_ + mm(1), Y_ + mm(2.8)))
     for L_, cs in (("B", [(sat(4), sat(5), "3,00"), (sat(5), MP.ROOF, "3,00")]),
                    ("D", [(MP.SOT, 0, "4,30"), (0, sat(1), "3,70")])):
         for y0, y1, t in cs:
             S.cota(V[L_], 4930, y0, y1, t, "R")
+            X_, Ya_ = V[L_].T(4930, y0); _, Yb_ = V[L_].T(4930, y1)
+            EXTRA_OBS.append((X_ - mm(3), Ya_, X_ + mm(3), Yb_))
     from sc_lib import cota_h
     X0z, Yz = V["C"].T(10550, MP.ZB - 160); X1z, _ = V["C"].T(11950, MP.ZB - 160)
     cota_h(OUT, Yz, X0z, X1z, "1,40")
+    EXTRA_OBS.append((X0z, Yz - mm(1), X1z, Yz + mm(3)))
     S.cota(V["C"], 12150, MP.ZB, MP.ZT, "0,60", "R")
     X0z, Yz = V["D"].T(790, -5360); X1z, _ = V["D"].T(1590, -5360)
     cota_h(OUT, Yz, X0z, X1z, "0,80")
+    EXTRA_OBS.append((X0z, Yz - mm(1), X1z, Yz + mm(3)))
     # espacios
     for L_, x, y, t in (("A", 10950, sat(5) + 1500, "VIVIENDA P5"), ("A", 10950, sat(4) + 1500, "VIVIENDA P4"),
                         ("A", 12350, sat(5) + 1900, "BALCÓN"), ("B", 2650, sat(4) + 2300, "GALERÍA P4"),
-                        ("B", 2000, sat(5) + 2300, "TERRAZA COMUNITARIA"), ("B", 4800, sat(5) + 1500, "VIVIENDA"),
+                        ("B", 2000, sat(5) + 2300, "TERRAZA COMUNITARIA"), ("B", 4750, sat(5) + 900, "VIVIENDA"),
                         ("C", 10950, 1700, "OFICINAS PB"), ("C", 12900, 1200, "ACERA"), ("C", 10900, -2500, "GARAJE"),
                         ("C", 12700, -2600, "TERRENO"), ("D", 2650, 1800, "PATIO"), ("D", 3000, -2500, "GARAJE"),
                         ("D", 2650, sat(1) + 1500, "GALERÍA P1"), ("D", 4800, 1700, "OFICINAS")):
         S.tag(V[L_], x, y, t, h=1.9)
+        X_, Y_ = V[L_].T(x, y); w_ = len(t) * mm(1.9) * 0.36
+        EXTRA_OBS.append((X_ - w_ - mm(1), Y_ - mm(1.6), X_ + w_ + mm(1), Y_ + mm(1.6)))
+    # llamadas junto a cada encuentro (texto en el hueco libre más cercano, línea corta), como en la entrega
+    # de referencia: nada de líneas largas cruzando la sección hasta los márgenes
+    from shapely.strtree import STRtree
+    from shapely.geometry import box
+    from shapely.affinity import affine_transform
+    pass
+    obs = [box(*b) for b in EXTRA_OBS]
+    for L_, (x0, y0, x1, y1) in TR.items():
+        clip = box(x0, y0, x1, y1)
+        a0 = V[L_].T(0, 0); ax = V[L_].T(1, 0)[0] - a0[0]
+        for Mx in (ENT20, MP.M):
+            for it in Mx.items:
+                g = it.geom
+                if not g.intersects(clip):
+                    continue
+                if it.kind == "poly" and it.mat in ("terreno", "poche", "relleno"):
+                    continue                    # el texto puede ir sobre el terreno (gris claro)
+                if it.kind == "text":
+                    s_, rot_, al_ = it.extra
+                    X_, Y_ = V[L_].T(g.x, g.y); w_ = len(s_) * it.w * 0.72
+                    obs.append(box(X_ - w_, Y_ - it.w, X_ + w_, Y_ + it.w * 1.5))
+                    continue
+                obs.append(affine_transform(g.intersection(clip), [ax, 0, 0, 1, a0[0], a0[1]]))
+    placed = []
+    tree = STRtree(obs)
+    for L_ in TR:
+        Y = YA if L_ in "AB" else YC
+        H_ = hA if L_ in "AB" else hC
+        lo, hi = (S.ox + mm(13), S.ox + mm(xm - 1.5)) if L_ in "AC" else (S.ox + mm(xm + 1.5), S.ox + mm(EW - 13))
+        out_dir = -1 if L_ in "AC" else 1
+
+        def libre(bx):
+            if bx.bounds[0] < lo or bx.bounds[2] > hi:
+                return False
+            if any(bx.intersects(q) for q in placed):
+                return False
+            bb = bx.buffer(mm(0.45))
+            return not any(bb.intersects(obs[i]) for i in tree.query(bb))
+
+        def xfun(X, Yt, r, lines, h, out_dir=out_dir, libre=libre):
+            w = max(len(t) for t in lines) * h * 0.86 + mm(1.0)
+            hb = mm(0.6) + len(lines) * h * 1.45
+            best = None
+            for j in (0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 8, -8, 10, -10):
+                rr = r + j * mm(3.1)
+                pen = abs(j) * mm(4.0)
+                if best is not None and pen + mm(2.0) >= best[0]:
+                    continue
+                for d in [mm(2.0) + mm(1.0) * i for i in range(140)]:
+                    if best is not None and d + pen >= best[0]:
+                        break
+                    for sgn in (out_dir, -out_dir):
+                        xa = X + sgn * d
+                        bx = box(min(xa, xa + sgn * w), rr - h * 0.25, max(xa, xa + sgn * w), rr + hb)
+                        if libre(bx):
+                            cost = d + pen + (0 if sgn == out_dir else mm(10))
+                            if best is None or cost < best[0]:
+                                best = (cost, xa, sgn, bx, rr)
+            if best is None:            # sin hueco: al margen exterior
+                xa = lo if out_dir < 0 else hi
+                return (xa, xa, "L" if out_dir < 0 else "R")
+            _, xa, sgn, bx, rr = best
+            placed.append(bx)
+            # texto alineado hacia el elemento: la línea llega justo al principio del texto
+            return (xa + sgn * w, xa, "L" if sgn > 0 else "R", rr)
+
+        items = bins[L_]
+        pts = [V[L_].T(it[0], it[1]) for it in items]
+        leaders(OUT, V[L_], items, "L", 0, h=mm(1.35), gap=mm(3.1), ymin=S.oy + mm(Y + 1),
+                ymax=S.oy + mm(Y + H_ - 2), xfun=xfun)
     S.nota("COTAS EN METROS. GEOMETRÍA DE LA SECCIÓN A-A' DEL PROYECTO (LÁMINA 11): PB 3,70 · PLANTAS 3,00 · SÓTANO -4,30 · GALERÍA 3,20 m. "
            "PERSONAS, MOBILIARIO, PATIO Y BLOQUE VECINO SEGÚN LA LÁMINA 11 (PROYECCIÓN PARALELA).", 15.5)
     S.scalebar(EW - 110, 26.0, 20, 2.0, 0.5)

@@ -129,7 +129,8 @@ def build(xmin, ymin, ymax, solo_figuras=False):
             nseg = sum(len(q[1] if isinstance(q, tuple) else q) - 1 for q in P["polys"])
             figura = abs(P["c"] - 0.73) < 0.02 or (small and (nseg >= 6 or any(isinstance(q, tuple) for q in P["polys"])))
             if figura:                      # personas, mobiliario, plantas: enteros
-                if not solo_figuras or abs(P["c"] - 0.73) < 0.02:
+                tiny = (x1 - x0) < 0.6 and (y1 - y0) < 0.6      # punteado del terreno de la lámina 11
+                if not solo_figuras or (abs(P["c"] - 0.73) < 0.02 and not tiny):
                     keep.append(pts)
                 continue
             if solo_figuras:                # tramos a 1/20: sin líneas de fondo sueltas
@@ -184,9 +185,9 @@ def build(xmin, ymin, ymax, solo_figuras=False):
     E.memb([(1075, -585), (1305, -585)], 6, "D-ARMADO")
     E.memb([(840, -4900), (840, -5150), (1540, -5150), (1540, -4900)], 6, "D-ARMADO")
     for yy in range(-4500, -700, 200):
-        E.circle(1088, yy, 5, "acero", "D-ARMADO"); E.circle(1292, yy, 5, "acero", "D-ARMADO")
+        E.circle(1088, yy, 5, "armadura", "D-ARMADO"); E.circle(1292, yy, 5, "armadura", "D-ARMADO")
     for xx in range(880, 1520, 200):
-        E.circle(xx, -5133, 6, "acero", "D-ARMADO")
+        E.circle(xx, -5133, 6, "armadura", "D-ARMADO")
     return E
 
 

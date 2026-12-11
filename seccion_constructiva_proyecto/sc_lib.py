@@ -21,31 +21,31 @@ PAPER = lambda mm: mm * ESC  # mm de papel -> unidades de modelo
 
 # --------------------------------------------------------------------- capas
 LAYERS = {   # nombre: (color ACI, grosor 1/100 mm, tipo de línea)
-    "D-CORTE":        (7, 25, "Continuous"),
-    "D-CORTE-FINO":   (7, 9, "Continuous"),
-    "D-ESTRUCTURA":   (7, 30, "Continuous"),
+    "D-CORTE":        (7, 15, "Continuous"),
+    "D-CORTE-FINO":   (7, 5, "Continuous"),
+    "D-ESTRUCTURA":   (7, 18, "Continuous"),
     "D-PROYECCION":   (8, 5, "Continuous"),
-    "D-OCULTO":       (8, 9, "DASHED"),
+    "D-OCULTO":       (8, 5, "DASHED"),
     "D-TRAMA":        (9, 0, "Continuous"),
     "D-TRAMA-FONDO":  (254, 5, "Continuous"),
-    "D-IMPERM":       (7, 18, "Continuous"),
+    "D-IMPERM":       (7, 13, "Continuous"),
     "D-GEOTEXTIL":    (7, 9, "DASHED2"),
     "D-AISLAMIENTO":  (8, 5, "Continuous"),
     "D-VEGETACION":   (8, 5, "Continuous"),
-    "D-INSTALACIONES": (7, 25, "Continuous"),
-    "D-AGUA":         (7, 18, "Continuous"),
-    "D-COTAS":        (7, 9, "Continuous"),
-    "D-NIVELES":      (7, 13, "Continuous"),
-    "D-TEXTO":        (7, 13, "Continuous"),
+    "D-INSTALACIONES": (7, 13, "Continuous"),
+    "D-AGUA":         (7, 13, "Continuous"),
+    "D-COTAS":        (7, 5, "Continuous"),
+    "D-NIVELES":      (7, 9, "Continuous"),
+    "D-TEXTO":        (7, 9, "Continuous"),
     "D-LLAMADAS":     (8, 5, "Continuous"),
     "D-INTERRUP":     (7, 13, "Continuous"),
-    "D-ENTORNO-OSC":  (250, 25, "Continuous"),
-    "D-ENTORNO":      (8, 18, "Continuous"),
-    "D-ENTORNO-CLARO": (8, 13, "Continuous"),
+    "D-ENTORNO-OSC":  (250, 13, "Continuous"),
+    "D-ENTORNO":      (8, 9, "Continuous"),
+    "D-ENTORNO-CLARO": (8, 5, "Continuous"),
     "D-MARCO":        (7, 35, "Continuous"),
     "D-MARCO-FINO":   (7, 13, "Continuous"),
     "D-EJES":         (1, 9, "DASHDOT"),
-    "D-ARMADO":       (7, 13, "Continuous"),
+    "D-ARMADO":       (8, 5, "Continuous"),
 }
 
 # material -> (patrón | 'SOLID' | None, escala del patrón, ángulo, rgb relleno)
@@ -53,28 +53,28 @@ LAYERS = {   # nombre: (color ACI, grosor 1/100 mm, tipo de línea)
 MAT = {
     "ha":          ("SOLID", 0, 0, (255, 255, 255)),   # hormigón armado
     "ha_limp":     ("SOLID", 0, 0, (236, 236, 236)),   # hormigón de limpieza / solera
-    "ligero":      ("AR-SAND", 4.0, 0, (255, 255, 255)),              # hormigón aligerado (pendientes)
-    "mortero":     ("AR-SAND", 2.4, 0, (255, 255, 255)),
+    "ligero":      ("SOLID", 0, 0, (247, 247, 247)),              # hormigón aligerado (pendientes)
+    "mortero":     ("SOLID", 0, 0, (240, 240, 240)),
     "monocapa":    ("SOLID", 0, 0, (255, 255, 255)),
     "ladrillo":    ("ANSI31", 18, 0, None),
     "lana":        (None, 0, 0, None),                      # bucles dibujados aparte
     "xps":         ("ANSI37", 9, 0, None),
     "isokorb":     ("ANSI37", 6, 0, (210, 210, 210)),
     "pyl":         ("SOLID", 0, 0, (205, 205, 205)),
-    "gres":        ("SOLID", 0, 0, (150, 150, 150)),
+    "gres":        ("SOLID", 0, 0, (185, 185, 185)),
     "baldosa":     ("SOLID", 0, 0, (215, 215, 215)),
     "madera":      ("SOLID", 0, 0, (225, 225, 225)),
     "madera_l":    (None, 0, 0, None),
-    "acero":       ("SOLID", 0, 0, (30, 30, 30)),
+    "acero":       ("SOLID", 0, 0, (70, 70, 70)),
     "alu":         ("SOLID", 0, 0, (255, 255, 255)),
     "alu_l":       (None, 0, 0, (175, 175, 175)),
     "neopreno":    ("SOLID", 0, 0, (20, 20, 20)),
-    "impacto":     ("SOLID", 0, 0, (40, 40, 40)),
-    "terreno":     ("SOLID", 0, 0, (226, 226, 226)),
-    "relleno":     ("AR-SAND", 6.0, 0, (238, 238, 238)),
+    "impacto":     ("SOLID", 0, 0, (110, 110, 110)),
+    "terreno":     ("SOLID", 0, 0, (238, 238, 238)),
+    "relleno":     ("SOLID", 0, 0, (242, 242, 242)),
     "grava":       ("GRAVEL", 4, 0, None),
     "grava_f":     ("GRAVEL", 2.6, 0, None),
-    "sustrato":    ("AR-SAND", 5.0, 0, (255, 255, 255)),
+    "sustrato":    ("SOLID", 0, 0, (232, 232, 232)),
     "pvc":         (None, 0, 0, None),
     "aire":        (None, 0, 0, None),
     "vidrio":      ("SOLID", 0, 0, (255, 255, 255)),
@@ -82,9 +82,10 @@ MAT = {
     "sellado":     ("SOLID", 0, 0, (0, 0, 0)),
     "epdm":        ("SOLID", 0, 0, (0, 0, 0)),
     "blanco":      ("SOLID", 0, 0, (255, 255, 255)),
-    "poliamida":   ("SOLID", 0, 0, (70, 70, 70)),
+    "poliamida":   ("SOLID", 0, 0, (130, 130, 130)),
     "espuma":      ("ANSI37", 3, 0, (235, 235, 235)),
-    "poche":       ("SOLID", 0, 0, (208, 208, 208)),      # terreno en sombra (estilo de la sección del proyecto)
+    "armadura":    ("SOLID", 0, 0, (120, 120, 120)),
+    "poche":       ("SOLID", 0, 0, (225, 225, 225)),      # terreno en sombra (estilo de la sección del proyecto)
 }
 
 
@@ -393,7 +394,7 @@ class View:
                     out.lw(self.tr(s), it.layer, ltscale=self.k if it.layer in ("D-GEOTEXTIL", "D-OCULTO") else None)
             elif it.kind == "memb":
                 for s in _lines(g.intersection(clip)):
-                    out.lw(self.tr(s), it.layer, width=0 if self.simple else it.w * self.k)
+                    out.lw(self.tr(s), it.layer, width=0 if (self.simple or it.layer == "D-ARMADO") else it.w * self.k)
             elif it.kind == "text":
                 if clip.contains(g):
                     s, rot, al = it.extra
@@ -441,7 +442,7 @@ class View:
 
 # ================================================================ ROTULACIÓN
 def leaders(out, view, items, side, xcol, h=PAPER(1.45), gap=PAPER(3.4), ymin=None, ymax=None,
-            dot=True):
+            dot=True, xfun=None):
     """Llamadas en estilo 'columna': línea ortogonal desde el elemento hasta la
     columna lateral, texto en mayúsculas sobre la línea.
     items: [(x, y, "TEXTO")] en coordenadas reales; side 'L' o 'R';
@@ -480,13 +481,24 @@ def leaders(out, view, items, side, xcol, h=PAPER(1.45), gap=PAPER(3.4), ymin=No
         path = [(X, Y)]
         if abs(r - Y) > 0.5:
             path.append((X, r))
-        path.append((xcol, r))
+        xc, sd = xcol, side
+        if xfun is not None:            # texto junto al elemento (llamada corta)
+            res = xfun(X, Y, r, lines, h)
+            xl, xc, sd = res[:3]
+            if len(res) > 3 and abs(res[3] - r) > 1e-6:
+                r = res[3]
+                path = [(X, Y), (X, r)]
+            path.append((xl, r))
+        else:
+            path.append((xcol, r))
         out.lw(path, "D-LLAMADAS")
         if dot:
             out.circle((X, Y), PAPER(0.32), "D-LLAMADAS", fill=(0, 0, 0))
         for j, s in enumerate(lines):
             yy = r + PAPER(0.6) + (len(lines) - 1 - j) * h * 1.45
-            if side == "R":
+            if xfun is not None:
+                out.txt(xc, yy, s, h, "D-TEXTO", align="RIGHT" if sd == "R" else "LEFT")
+            elif side == "R":
                 out.txt(xcol, yy, s, h, "D-TEXTO", align="RIGHT")
             else:
                 out.txt(xcol, yy, s, h, "D-TEXTO", align="LEFT")

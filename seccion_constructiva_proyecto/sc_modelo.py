@@ -87,8 +87,8 @@ def armar(x0, x1, yb, yt, rc=35, step=200, hk0=True, hk1=True, yt1=None):
     M.memb(([(a, ys0 - 150)] if hk0 else []) + [(a, ys0), (b, ys1)] + ([(b, ys1 - 150)] if hk1 else []), 5, "D-ARMADO")
     x = a + step / 2
     while x < b - 20:
-        M.circle(x, yi + 10, 5, "acero", "D-ARMADO")
-        M.circle(x, ytop(x) - rc - 16, 5, "acero", "D-ARMADO")
+        M.circle(x, yi + 10, 5, "armadura", "D-ARMADO")
+        M.circle(x, ytop(x) - rc - 16, 5, "armadura", "D-ARMADO")
         x += step
 
 
@@ -99,8 +99,8 @@ def armar_v(x0, x1, y0, y1, rc=30, step=200, d=1):
     M.memb([(a + d * 250, y0 - an), (a, y0 - an), (a, y1 - rc), (b, y1 - rc), (b, y0 - an), (b + d * 250, y0 - an)], 5, "D-ARMADO")
     y = y0 + step / 2
     while y < y1 - rc - 20:
-        M.circle(a + 10, y, 5, "acero", "D-ARMADO")
-        M.circle(b - 10, y, 5, "acero", "D-ARMADO")
+        M.circle(a + 10, y, 5, "armadura", "D-ARMADO")
+        M.circle(b - 10, y, 5, "armadura", "D-ARMADO")
         y += step
 
 
@@ -854,20 +854,18 @@ M.poly([(PAT0, -550), (XS_ + 300, -550), (XS_ + 300, -400), (11400, -400), (1140
 armar(PAT0, XS_ + 300, -550, -250, rc=35, hk1=False)
 armar(XS_ + 300, 11400, -400, -100, rc=35, hk0=False)
 suelo_int(0, XW_INT, XC0)
-# aislamiento bajo forjado en el techo del garaje: lana mineral 60 (+ retorno 600 en el muro)
+# aislamiento bajo forjado en el techo del garaje: lana mineral 60 + placa (continúa por el muro este)
 M.rect(XG0, -610, XS_ + 300, -550, "lana", "D-CORTE-FINO")
 M.rect(XS_ + 300, -610, XS_ + 360, -460, "lana", "D-CORTE-FINO")
 M.rect(XS_ + 360, -460, 11100, -400, "lana", "D-CORTE-FINO")
-M.rect(11040, -1060, 11100, -460, "lana", "D-CORTE-FINO")
+# muro este del garaje: el aislamiento del techo baja por el muro hasta la solera (trasdosado continuo,
+# sin cortes a media altura): lana mineral 60 entre maestras + placa de cemento 12,5 (impacto y humedad);
+# junta de 10 mm sobre la solera con sellado
+M.rect(11040, SOT + 10, 11100, -460, "lana", "D-CORTE-FINO")
+M.rect(11028, SOT + 10, 11040, -460, "pyl", "D-CORTE-FINO")
 M.rect(XG0, -622, XS_ + 372, -610, "pyl", "D-CORTE-FINO")
 M.rect(XS_ + 360, -610, XS_ + 372, -472, "pyl", "D-CORTE-FINO")
 M.rect(XS_ + 372, -472, 11028, -460, "pyl", "D-CORTE-FINO")
-# retorno de 60 cm en el muro este (puente térmico losa-muro): la misma placa lo protege y lo cierra
-# por abajo con un perfil angular de remate (no queda lana vista en el garaje)
-M.rect(11028, -1072, 11040, -460, "pyl", "D-CORTE-FINO")
-M.rect(11028, -1072, 11100, -1060, "pyl", "D-CORTE-FINO")
-M.poly([(11024, -1076), (11100, -1076), (11100, -1073), (11027, -1073), (11027, -1030), (11024, -1030)],
-       "acero", "D-CORTE-FINO")
 # fachada este PB: corredera Cortizo 4600 HI (escaparate) con cierre superior
 fachada_este(0)
 # fachada oeste PB (a patio): misma composición de doble hoja
@@ -912,15 +910,15 @@ M.rect(WX0 + 120, ZT - 2, WX0 + 180, ZT + 30, "epdm", "D-CORTE-FINO")       # ju
 RC = 50
 M.memb([(10550 + RC, ZB + 250), (10550 + RC, ZB + RC), (11950 - RC, ZB + RC), (11950 - RC, ZB + 250)], 6, "D-ARMADO")
 for xd in range(10650, 11900, 200):
-    M.circle(xd, ZB + RC + 15, 7, "acero", "D-ARMADO")
+    M.circle(xd, ZB + RC + 15, 7, "armadura", "D-ARMADO")
 xi_, xe_ = WX0 + 50, WX1 - 50
 M.memb([(xi_, ZT + 700), (xi_, ZB + RC + 30), (xi_ - 320, ZB + RC + 30)], 6, "D-ARMADO")       # esperas
 M.memb([(xe_, ZT + 700), (xe_, ZB + RC + 30), (xe_ + 320, ZB + RC + 30)], 6, "D-ARMADO")
 M.memb([(xi_ + 14, ZT + 40), (xi_ + 14, -160), (xi_ - 300, -160)], 6, "D-ARMADO")            # verticales del muro
 M.memb([(xe_ - 14, ZT + 40), (xe_ - 14, -160), (xe_ - 330, -160)], 6, "D-ARMADO")
 for yd in range(ZT + 150, -450, 200):
-    M.circle(WX0 + 30, yd, 6, "acero", "D-ARMADO")
-    M.circle(WX1 - 30, yd, 6, "acero", "D-ARMADO")
+    M.circle(WX0 + 30, yd, 6, "armadura", "D-ARMADO")
+    M.circle(WX1 - 30, yd, 6, "armadura", "D-ARMADO")
 M.memb([(XG0 + 50, (-4050 + DSOT)), (WX0 - 40, (-4050 + DSOT))], 6, "D-ARMADO")                                       # mallazo solera
 # solera del sótano: encachado 150 + lámina PE + solera HA-25 150 fratasada
 M.rect(XG0, (-4300 + DSOT), WX0, (-4150 + DSOT), "grava", "D-CORTE-FINO")
