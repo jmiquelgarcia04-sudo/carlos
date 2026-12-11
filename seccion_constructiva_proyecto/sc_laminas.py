@@ -52,9 +52,28 @@ class Sheet:
     def rect(self, x0, y0, x1, y1, layer="D-MARCO-FINO"):
         self.line([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], layer, close=True)
 
-    def text(self, x, y, s, h, align="LEFT", layer="D-TEXTO", rot=0):
+    def text(self, x, y, s, h, align="LEFT", layer="D-TEXTO", rot=0, serif=None):
         X, Y = self.P(x, y)
-        return OUT.txt(X, Y, s, mm(h), layer, align=align, rot=rot)
+        if serif is None:                     # títulos en romana; rótulos técnicos en palo seco
+            serif = h >= 2.2
+        return OUT.txt(X, Y, s, mm(h), layer, align=align, rot=rot, style="SERIF" if serif else "ARQ")
+
+    def fill(self, x0, y0, x1, y1, rgb=(236, 236, 236)):
+        h = OUT.msp.add_hatch(dxfattribs={"layer": "D-TRAMA-FONDO"})
+        h.set_solid_fill(color=7, rgb=rgb)
+        h.paths.add_polyline_path([self.P(x0, y0), self.P(x1, y0), self.P(x1, y1), self.P(x0, y1)], is_closed=True)
+        OUT._reg(h)
+
+    def parrafo(self, x, y, texto, h=2.2, ancho=150.0, ls=1.55):
+        """texto corrido en romana, ajustado a un ancho en mm; devuelve la y final"""
+        import textwrap
+        n = max(20, int(ancho / (h * 0.60)))
+        for par in texto.split("\n"):
+            for l_ in textwrap.wrap(par, n):
+                self.text(x, y, l_, h, serif=True)
+                y -= h * ls
+            y -= h * 0.8
+        return y
 
     def view(self, c, x, y, k=1.0, **kw):
         v = View(*c, X=self.ox + mm(x), Y=self.oy + mm(y), k=k, **kw)
@@ -964,6 +983,7 @@ def table(S, x, y, titulo, rows, limite, nota=None):
     S.text(x, y, titulo, 2.4)
     y -= 3.0
     hdr = ["CAPA", "e (mm)", "λ (W/mK)", "R (m²K/W)"]
+    S.fill(x, y - rh, x + sum(cw), y)
     S.line([(x, y), (x + sum(cw), y)], "D-MARCO")
     xx = x
     for w, h in zip(cw, hdr):
@@ -983,6 +1003,7 @@ def table(S, x, y, titulo, rows, limite, nota=None):
         y -= rh
         S.line([(x, y), (x + sum(cw), y)], "D-MARCO-FINO")
     U = 1.0 / Rt
+    S.fill(x, y - rh - 1.0, x + sum(cw), y, (226, 226, 226))
     S.text(x + 1.5, y - 3.6, "RT = %s m²K/W    U = %s W/m²K    LÍMITE CTE DB-HE (ZONA C) = %s    %s" %
            (("%.2f" % Rt).replace(".", ","), ("%.2f" % U).replace(".", ","), limite,
             "CUMPLE" if U <= float(limite.split()[0].replace(",", ".")) else "NO CUMPLE"), 1.7)
@@ -1397,7 +1418,7 @@ def hr_plan(S, meta, key, x, ytop, titulo):
     return (x, ytop)
 
 
-def hr_tag(S, org, px, py, code, dx=0.0, dy=0.0):
+def hr_tag(S, org, px, py, code, dx=0.0, dy=0.0, val=None, vpos=None):
     x0, yt = org
     x, y = x0 + px * HR_K, yt - py * HR_K
     xt, yt2 = x + dx, y + dy
@@ -1412,12 +1433,21 @@ def hr_tag(S, org, px, py, code, dx=0.0, dy=0.0):
                                 for i in range(n)], is_closed=True)
     OUT._reg(hh)
     S.text(xt, yt2 - 0.75, code, 1.5, "CENTER")
+    if val:                                   # exigencia del elemento, junto a la etiqueta
+        if vpos == "B":                       # debajo del círculo
+            for i, l_ in enumerate(val.split("|")):
+                S.text(xt, yt2 - 4.6 - i * 2.2, l_, 1.3, "CENTER")
+            return
+        sd = 1 if (vpos == "R" or (vpos is None and dx >= 0)) else -1
+        for i, l_ in enumerate(val.split("|")):
+            S.text(xt + sd * 3.2, yt2 + 0.4 - i * 2.2, l_, 1.3, "LEFT" if sd > 0 else "RIGHT")
 
 
 def hr_table(S, x, y, cols, rows, head, rh=4.2, hs=1.45):
     ls = hs * 1.75
     """tabla genérica: cols = anchos (mm); devuelve y final"""
     W = sum(cols)
+    S.fill(x, y - rh - 0.6, x + W, y)
     S.line([(x, y), (x + W, y)], "D-MARCO")
     xx = x
     for w, t in zip(cols, head):
@@ -1467,14 +1497,17 @@ def sc_hr():
     ybot2 = yt2 - meta["06"]["h"] * HR_K
     # ---- códigos de elementos en la planta segunda (tipo)
     o = org["04"]
-    for px, py, c, dx, dy in [(140, 557, "S1", -9, 6), (218, 700, "S2", 8, 4), (180, 690, "T1", 0, 0),
-                              (68, 640, "F1", -10, 0), (553, 700, "F1", 10, 0), (553, 760, "H1", 10, -4),
-                              (450, 1210, "S1", 0, 0), (300, 430, "R1", 0, 0), (405, 640, "H2", -8, 0)]:
-        hr_tag(S, o, px, py, c, dx, dy)
+    EXI = {"S1": "DnT,A ≥ 50 dBA", "S2": "D2m,nT,Atr ≥ 37|PUERTA RA ≥ 30", "T1": "RA ≥ 33 dBA",
+           "F1": "D2m,nT,Atr ≥ 37", "H1": "CONJUNTO ≥ 37", "H2": "CONJUNTO ≥ 37",
+           "R1": "DnT,A ≥ 50|L'nT,w ≤ 65", "R2": "DnT,A ≥ 55|L'nT,w ≤ 60"}
+    for px, py, c, dx, dy, vp in [(140, 557, "S1", -9, 6, None), (218, 700, "S2", 8, 4, "R"), (180, 690, "T1", 0, 0, "B"),
+                                  (68, 640, "F1", -10, 0, "B"), (553, 700, "F1", 10, 0, None), (553, 760, "H1", 10, -4, None),
+                                  (450, 1210, "S1", 0, 0, None), (300, 430, "R1", 0, 0, None), (405, 640, "H2", -8, 0, None)]:
+        hr_tag(S, o, px, py, c, dx, dy, EXI.get(c), vp)
     o = org["02"]
-    hr_tag(S, o, 1520 - 1080, 1050 - 300 + 40, "R2")
+    hr_tag(S, o, 1520 - 1080, 1050 - 300 + 40, "R2", val=EXI["R2"])
     o = org["07"]
-    hr_tag(S, o, 1640 - 1100, 1400 - 300 + 40, "R2")
+    hr_tag(S, o, 1640 - 1100, 1400 - 300 + 40, "R2", val=EXI["R2"])
     # ---- leyenda de recintos (columna derecha fila 1)
     y = yt1 + 2.5
     S.text(xr, y, "TIPOS DE RECINTO · DB-HR ANEJO A", 2.6)
@@ -1582,6 +1615,24 @@ def sc_hr():
             "ENCUENTROS: TABIQUES SOBRE BANDA ELÁSTICA, SUELO FLOTANTE INTERRUMPIDO",
             "    ENTRE VIVIENDAS, CAJAS NO ENFRENTADAS, PASOS DE INSTALACIONES SELLADOS."]):
         S.text(xn, yE - 7 - i * 4.4, l_, 1.75)
+    # ---- texto explicativo de la zonificación acústica
+    xp = SW - 14 - 178
+    S.text(xp, yE, "Zonificación y aislamiento acústico", 3.4, serif=True)
+    S.parrafo(xp, yE - 8, (
+        "El edificio se ordena acústicamente por unidades de uso: cada vivienda es una unidad independiente y, dentro de ella, "
+        "se distinguen los recintos protegidos (dormitorios y estar-comedor) de los habitables (cocina, baño, pasillo). Las oficinas "
+        "de planta baja, el gimnasio comunitario y el garaje son recintos de actividad, y por eso los forjados que las separan de las "
+        "viviendas se refuerzan (R2: DnT,A ≥ 55 dBA).\n"
+        "Las galerías de acceso son abiertas, así que se consideran espacio exterior: la pared de cada vivienda hacia la galería "
+        "trabaja como una fachada más (S2), con la masa del ladrillo, un trasdosado autoportante de placa de yeso laminado con lana "
+        "mineral y una puerta de entrada acústica con burlete. Los huecos, que son el punto débil, llevan carpintería de aluminio con "
+        "rotura de puente térmico, doble junta y vidrio laminado acústico.\n"
+        "Entre viviendas se coloca una doble estructura Pladur arriostrada solo en el canto, con doble placa por cara y lana mineral "
+        "en las dos cámaras (RA 62,8 dBA). Los forjados funcionan como suelo flotante: lámina anti-impacto, mortero y gres sobre la "
+        "losa, y debajo un falso techo de placa con lana mineral, lo que reduce el ruido aéreo y el de impacto entre plantas.\n"
+        "Los encuentros se resuelven con bandas elásticas bajo los tabiques, el suelo flotante se interrumpe entre viviendas, las "
+        "cajas de mecanismos no se enfrentan y los pasos de instalaciones se sellan, para limitar la transmisión por flancos."),
+        h=2.4, ancho=176.0)
     S.nota("PLANTAS DEL PROYECTO (LÁMINAS 01-09, E 1/200) REDUCIDAS A E 1/300 Y COLOREADAS POR TIPO DE RECINTO. "
            "VALORES DE PLADUR, CORTIZO, DANOSA Y CAT-EC. Ld 70 dBA A CONFIRMAR EN EL MAPA ESTRATÉGICO DE RUIDO DE GRANADA.")
     S.scalebar(SW - 150, 13.0, 300, 20, 5)
@@ -2332,36 +2383,9 @@ def sc_entrega():
     y -= 1
     S.text(xa, y, "RESUMEN: UM = %s · UC = %s · US = %s W/m²K → CUMPLE DB-HE 1" %
            tuple(("%.2f" % u).replace(".", ",") for u in (Uf, Uc, Us)), 1.8)
-    # ------------------------------------------------------------ memoria constructiva (bajo las tablas)
+    # ------------------------------------------------------------ puentes térmicos (bajo las tablas)
     import textwrap
     ym = y - 9
-    S.text(xa, ym, "MEMORIA CONSTRUCTIVA", 2.4)
-    ym -= 2.5
-    S.line([(xa, ym), (xa + 138, ym)], "D-MARCO")
-    ym -= 4.2
-    MEM = [
-        ("FACHADA ESTE", "LAS VIVIENDAS SE ABREN A LOS BALCONES CON CORREDERAS ELEVABLES DE ALUMINIO CON ROTURA DE PUENTE "
-         "TÉRMICO DE SUELO A TECHO. LOS BALCONES VUELAN SOBRE ISOKORB T TIPO K Y SE FILTRAN CON UNA PIEL "
-         "MÓVIL DE LAMAS DE CEDRO QUE CADA USUARIO ABRE O CIERRA."),
-        ("FACHADA OESTE", "HOJA PRINCIPAL DE LADRILLO PERFORADO 1/2 PIE CON MONOCAPA Y ENFOSCADO HIDRÓFUGO, LANA MINERAL "
-         "NO HIDRÓFILA Y TRASDOSADO AUTOPORTANTE PLADUR. VENTANAS OSCILOBATIENTES SOBRE PREMARCO AISLADO Y "
-         "VIERTEAGUAS CON GOTERÓN (DB-HS 1 2.3.3.6)."),
-        ("CUBIERTA", "AJARDINADA INVERTIDA: EL XPS PROTEGE LA BICAPA DE BETÚN MODIFICADO; LÁMINA NODULAR DRENANTE, "
-         "GEOTEXTIL Y SUSTRATO. PETOS CON ENTREGA DE 20 cm, ESCOCIA Y ALBARDILLA CON GOTERÓN."),
-        ("FORJADOS", "SUELO FLOTANTE SOBRE IMPACTODAN Y FALSO TECHO PLADUR CON LANA MINERAL: AISLAMIENTO A RUIDO "
-         "AÉREO Y DE IMPACTO ENTRE VIVIENDAS (DB-HR)."),
-        ("SÓTANO", "MURO DE HA IMPERMEABILIZADO POR EL TRASDÓS CON LÁMINA DRENANTE Y TUBO DREN; SOLERA SOBRE "
-         "ENCACHADO Y LÁMINA DE POLIETILENO; ZAPATAS CORRIDAS SOBRE HORMIGÓN DE LIMPIEZA. EL GARAJE QUEDA FUERA "
-         "DE LA ENVOLVENTE: EL SUELO DE LAS OFICINAS SE AÍSLA CON XPS 50 SOBRE LA LOSA Y EL TECHO DEL GARAJE "
-         "QUEDA EN HORMIGÓN VISTO."),
-    ]
-    for tt, body in MEM:
-        S.text(xa, ym, tt, 1.6)
-        for ln_ in textwrap.wrap(body, 92):
-            S.text(xa + 26, ym, ln_, 1.45)
-            ym -= 3.0
-        ym -= 1.4
-    ym -= 3
     S.text(xa, ym, "PUENTES TÉRMICOS RESUELTOS", 2.4)
     ym -= 2.5
     S.line([(xa, ym), (xa + 138, ym)], "D-MARCO")

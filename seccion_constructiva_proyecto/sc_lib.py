@@ -231,6 +231,8 @@ class Out:
         st.dxf.font = "arial.ttf"
         if "ARQ" not in self.doc.styles:
             self.doc.styles.add("ARQ", font="arial.ttf")
+        if "SERIF" not in self.doc.styles:        # títulos y textos de memoria
+            self.doc.styles.add("SERIF", font="LiberationSerif-Regular.ttf")
         self.tag = None          # lámina activa
         self.owner = {}          # handle -> lámina
 
