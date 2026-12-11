@@ -958,7 +958,7 @@ CUBIERTA = [("Rse", None, None, 0.04),
             ("Bicapa + geotextiles", 10, None, 0.00),
             ("Hormigón aligerado (e medio)", 60, 0.43, None),
             ("Losa HA-30", 300, 2.30, None),
-            ("Cámara falso techo (> 5 cm)", 70, None, 0.16),
+            ("Cámara de aire del falso techo (sin ventilar)", 45, None, 0.16),
             ("Lana mineral 40", 40, 0.037, None),
             ("Placa Pladur 15", 15, 0.25, None),
             ("Rsi (flujo ascendente)", None, None, 0.10)]
@@ -1436,7 +1436,7 @@ def hr_tag(S, org, px, py, code, dx=0.0, dy=0.0, val=None, vpos=None):
     if val:                                   # exigencia del elemento, junto a la etiqueta
         if vpos == "B":                       # debajo del círculo
             for i, l_ in enumerate(val.split("|")):
-                S.text(xt, yt2 - 4.6 - i * 2.2, l_, 1.3, "CENTER")
+                S.text(xt, yt2 - 5.6 - i * 2.2, l_, 1.3, "CENTER")
             return
         sd = 1 if (vpos == "R" or (vpos is None and dx >= 0)) else -1
         for i, l_ in enumerate(val.split("|")):
@@ -1531,7 +1531,7 @@ def sc_hr():
                "· GALERÍAS DE ACCESO ABIERTAS = ESPACIO EXTERIOR: LA PARED",
                "  VIVIENDA-GALERÍA ES FACHADA (F1) CON PUERTA DE ENTRADA.",
                "· COMEDOR, SALA COMÚN Y GIMNASIO: ZONA COMÚN HABITABLE",
-               "  (GIMNASIO EN P5: SE AÍSLA COMO ACTIVIDAD, R2 BAJO P6).",
+               "  (GIMNASIO DE P5: SE AÍSLA COMO ACTIVIDAD, R2 EN SUELO Y TECHO).",
                "· INSTALACIONES: EL PROYECTO NO GRAFÍA CUARTOS TÉCNICOS;",
                "  SE PREVÉN EN SÓTANO JUNTO AL NÚCLEO (DnT,A ≥ 55 dBA).",
                "· ASCENSOR SIN CUARTO DE MÁQUINAS: HUECO DE HA, MÁQUINA",
@@ -1551,7 +1551,7 @@ def sc_hr():
         y -= 3.4
     # ---- soluciones (fila 2 a la derecha)
     xS, yS = xs, yt2 + 2.5
-    S.text(xS, yS, "SOLUCIONES CONSTRUCTIVAS · VALORES DE ENSAYO DEL FABRICANTE", 2.6)
+    S.text(xS, yS, "SOLUCIONES CONSTRUCTIVAS · VALORES DE ENSAYO DEL FABRICANTE Y DEL CTE", 2.6)
     cols = [12, 196, 46, 50]
     rows = [
         ["F1", ["MONOCAPA 15 + LP 115 + ENFOSCADO 15 + CÁMARA 10 + MW 80 + PLADUR 95 (70-35) MW",
@@ -1567,17 +1567,17 @@ def sc_hr():
                 "ENTRADA ACÚSTICA CON BURLETE PERIMETRAL Y CIERRE AUTOMÁTICO INFERIOR"], ["RA = 60 dBA", "PUERTA RA ≥ 30"], "CAT-EC"],
         ["T1", ["PLADUR 100 (70-35) MW · 1 x 15 + 70 + 1 x 15 · ENTRE ESTANCIAS (COMO EN LA SECCIÓN)"],
          "RA = 46,9 dBA", "PLADUR · TAB. M"],
-        ["R1", ["LOSA HA 30 cm (≈ 750 kg/m²) + IMPACTODAN 10 + MORTERO 75 + GRES",
-                "+ TECHO PLADUR T-45 1 x 12,5 + PL75 MW (FORJADO BASE 500 kg/m²)"],
-         ["RA ≥ 66 dBA", "Ln,w ≤ 70 − ΔLw"], "PLADUR · DANOSA"],
-        ["R2", ["R1 CON TECHO PLADUR T-45 2 x 12,5 + PL75 MW: FORJADO DE P1 SOBRE LAS",
-                "OFICINAS DE PB Y FORJADO DE P6 SOBRE EL GIMNASIO COMUNITARIO"], ["RA ≥ 71 dBA", "Ln,w ≤ 70 − ΔLw"], "PLADUR"],
+        ["R1", ["LOSA HA 30 cm (750 kg/m²) + IMPACTODAN 10 + MORTERO 75 + GRES 10 (SUELO FLOTANTE)",
+                "+ FALSO TECHO PLADUR T-45 1 x 15 + LANA MINERAL 40 (COMO EN LA SECCIÓN)"],
+         ["RA ≈ 66 dBA", "Ln,w ≈ 63 − 19 = 44 dB"], "CTE · DANOSA"],
+        ["R2", ["R1 EN EL FORJADO DE P1 SOBRE LAS OFICINAS DE PB Y EN EL SUELO Y EL TECHO",
+                "DEL GIMNASIO COMUNITARIO DE P5 (RECINTO DE ACTIVIDAD ↔ VIVIENDAS)"], ["RA ≈ 66 dBA ≥ 55", "Ln,w ≈ 44 dB ≤ 60"], "CTE · DANOSA"],
         ["R3", ["R1 + TECHO EXTERIOR DEL PASAJE: LANA DE ROCA 100 (A1) + PLACA DE CEMENTO PARA",
                 "EXTERIOR SOBRE PERFILERÍA GALVANIZADA (DB-HE: U ≈ 0,28 ≤ 0,49 W/m²K)"], ["RA ≥ 66 dBA", "SIN HUECOS"], "CAT-EC · DB-HE"],
     ]
     yy = hr_table(S, xS, yS - 4, cols, rows, ["", "COMPOSICIÓN", "AISLAMIENTO", "FUENTE"], rh=5.6, hs=1.9)
-    S.text(xS, yy - 5, "RA: ÍNDICE GLOBAL DE REDUCCIÓN ACÚSTICA EN LABORATORIO (dBA). Ln,w DEL CONJUNTO FORJADO + TECHO SEGÚN GUÍA PLADUR;", 1.7)
-    S.text(xS, yy - 9, "EL SUELO FLOTANTE IMPACTODAN 10 RESTA SU ΔLw (FICHA DANOSA). LA COMPROBACIÓN IN SITU (DnT,A, L'nT,w) SE HACE CON LA", 1.7)
+    S.text(xS, yy - 5, "RA: ÍNDICE GLOBAL DE REDUCCIÓN ACÚSTICA (dBA). LOSA POR LEY DE MASAS (DB-HR): RA = 37,5 log m − 42 ; Ln,w = 164 − 35 log m;", 1.7)
+    S.text(xS, yy - 9, "EL SUELO FLOTANTE IMPACTODAN 10 RESTA ΔLw = 19 dB (FICHA DANOSA). LA COMPROBACIÓN IN SITU (DnT,A, L'nT,w) SE HACE CON LA", 1.7)
     S.text(xS, yy - 13, "OPCIÓN GENERAL (UNE-EN 12354, HERRAMIENTA OFICIAL DEL CTE), CONSIDERANDO LAS TRANSMISIONES POR FLANCOS.", 1.7)
     # ---- franja inferior: exigencias
     yE = ybot2 - 9
@@ -1586,9 +1586,9 @@ def sc_hr():
     cols = [78, 44, 30, 64, 78, 50, 40, 26]
     rows = [
         ["PROTEGIDO ↔ OTRA VIVIENDA (MISMA PLANTA)", "DnT,A ≥ 50 dBA", "NO EXIGIDO", "S1", "RA 62,8 dBA (> 50 + MARGEN FLANCOS)", "", "", "CUMPLE"],
-        ["PROTEGIDO ↔ VIVIENDA SUPERIOR / INFERIOR", "DnT,A ≥ 50 dBA", "L'nT,w ≤ 65 dB", "R1", "RA ≥ 66 dBA · SUELO FLOTANTE", "", "", "CUMPLE"],
+        ["PROTEGIDO ↔ VIVIENDA SUPERIOR / INFERIOR", "DnT,A ≥ 50 dBA", "L'nT,w ≤ 65 dB", "R1", "RA ≈ 66 dBA · Ln,w ≈ 44 dB", "", "", "CUMPLE"],
         ["PROTEGIDO ↔ ZONA COMÚN CERRADA (ESCALERA, SALAS)", "DnT,A ≥ 50 dBA (*)", "L'nT,w ≤ 65 dB", "S1", "PUERTA RA ≥ 30 · MURO RA 62,8 ≥ 50", "", "", "CUMPLE"],
-        ["PROTEGIDO ↔ ACTIVIDAD (OFICINAS PB, GIMNASIO P5)", "DnT,A ≥ 55 dBA", "L'nT,w ≤ 60 dB", "R2", "RA ≥ 71 dBA · SUELO FLOTANTE", "", "", "CUMPLE"],
+        ["PROTEGIDO ↔ ACTIVIDAD (OFICINAS PB, GIMNASIO P5)", "DnT,A ≥ 55 dBA", "L'nT,w ≤ 60 dB", "R2", "RA ≈ 66 dBA · Ln,w ≈ 44 dB", "", "", "CUMPLE"],
         ["PROTEGIDO ↔ INSTALACIONES", "DnT,A ≥ 55 dBA", "L'nT,w ≤ 60 dB", "-", "SIN COLINDANCIA (NOTA)", "", "", "-"],
         ["HABITABLE ↔ OTRA VIVIENDA / ZONA COMÚN", "DnT,A ≥ 45 dBA (*)", "NO EXIGIDO", "S1", "PUERTA RA ≥ 20 · MURO RA ≥ 50", "", "", "CUMPLE"],
         ["TABIQUERÍA DE LA MISMA VIVIENDA", "RA ≥ 33 dBA", "NO EXIGIDO", "T1", "RA 46,9 dBA", "", "", "CUMPLE"],
@@ -2052,7 +2052,7 @@ def a3_serie():
         (xb, ROOF - 250, "LOSA MACIZA HA-30 e=30 cm"),
         (xb, L7_ + 2508, "FALSO TECHO PLADUR T-45 + LANA MINERAL 40"),
         (11203, L7_ + 2460, "CAPIALZADO AISLADO + TABICA PLADUR"),
-        (11371, L7_ + 1300, "CORREDERA ELEVABLE CORTIZO 4600 HI · 4+4+4/20 Ar/6 BE"),
+        (11371, L7_ + 1300, "CORREDERA ELEVABLE CORTIZO 4600 HI · 4+4 AC./16 Ar/6 BE"),
         (xb, L7_ - 50, "GRES + MORTERO 75 + IMPACTODAN 10"),
         (xb, L7_ - 250, "LOSA MACIZA HA-30 e=30 cm"),
     ], [
@@ -2200,6 +2200,18 @@ class SheetV(Sheet):
         self.text(16, 15, s, 1.8)
 
 
+# llamadas que en la geometría del proyecto caen en otro elemento (PB 3,70: la ventana de PB oeste sube
+# hasta el dintel; la hoja principal sólo queda vista en el antepecho)
+PROY_POS = {("HOJA PRINCIPAL LP 11,5 + MONOCAPA", 2600): (4300, 450)}
+
+
+def _proy_txt(s):
+    """textos de las llamadas adaptados a la geometría del proyecto (PB 3,70: falso techo a +3,20)"""
+    if isinstance(s, str):
+        s = s.replace("ALTURA LIBRE 3,50", "ALTURA LIBRE 3,20").replace("(h=3,50)", "(h=3,20)").replace("(h 3,50)", "(h 3,20)")
+    return s
+
+
 def sc_vertical():
     """sección constructiva completa con la geometría exacta de la sección A-A' del proyecto (lámina 11)
     y su dibujo fugado (fondo, personas, mobiliario, patio, bloque vecino) colocado a escala sin deformar"""
@@ -2231,7 +2243,7 @@ def sc_vertical():
             if (it[0], it[1]) in seen:
                 continue
             seen.add((it[0], it[1]))
-            q = (LX(it[0]), LY(it[1])) + tuple(it[2:])
+            q = PROY_POS.get((it[2], it[1]), (LX(it[0]), LY(it[1]))) + tuple(_proy_txt(s) for s in it[2:])
             (este if it[0] > 7500 else oeste).append(q)
     oeste += extra
     # llamadas numeradas: líneas cortas hasta una columna de números junto al edificio y leyenda en los márgenes
@@ -2306,7 +2318,7 @@ class SheetE(Sheet):
         self.text(16, H - 21, "SECCIÓN CONSTRUCTIVA A-A'", 6.0)
         self.text(16, H - 29, "VIVIENDA SOCIAL JUNTO AL PTS · AVDA. DE LA ILUSTRACIÓN, GRANADA · ZONA CLIMÁTICA C3", 1.9)
         self.text(16, H - 33.5, "CONSTRUCCIÓN 3 · ETSAG · PROF. FERNANDO ACALE · " + AUTOR, 1.9)
-        self.text(W - 52, H - 18, "E 1/20 · E 1/100", 2.6, "RIGHT")
+        self.text(W - 52, H - 18, "E 1/20 · E 1/125", 2.6, "RIGHT")
         self.text(W - 52, H - 24, "A1 ALARGADO 594 x 1420", 1.8, "RIGHT")
         self.text(W - 52, H - 29, "CUBIERTA AJARDINADA · PLANTA TIPO", 1.5, "RIGHT")
         self.text(W - 52, H - 33, "PLANTA BAJA · SÓTANO · CIMENTACIÓN", 1.5, "RIGHT")
@@ -2443,6 +2455,7 @@ def sc_entrega():
     allit = [it for letra in sorted(A3LAB) for it in A3LAB[letra][0] + A3LAB[letra][1]]
     for it in allit + extra:
         q = (LX(it[0]), LY(it[1])) if it not in extra else (it[0], it[1])
+        q = PROY_POS.get((it[2], it[1]), q)
         x, y = q
         if x > 7500 and x < TR["A"][0] + 60:
             x = TR["A"][0] + 120               # capas horizontales que siguen en el tramo
@@ -2453,7 +2466,7 @@ def sc_entrega():
         if key is None or (round(x), round(y)) in seen:
             continue
         seen.add((round(x), round(y)))
-        bins[key].append((x, y) + tuple(it[2:]))
+        bins[key].append((x, y) + tuple(_proy_txt(s) for s in it[2:]))
     # niveles y cotas
     EXTRA_OBS = []
     for L_, lv in (("A", [(MP.ROOF, "+18,70  CUBIERTA"), (sat(5), "+15,70  P5"), (sat(4), "+12,70  P4")]),
