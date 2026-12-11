@@ -246,10 +246,10 @@ def sc00():
         (11419, 150, "REMATE DE LA LÁMINA +15 cm: ZÓCALO DE CHAPA"),
         (11330, -85, "PERFIL DE ARRANQUE AISLANTE BAJO EL CERCO"),
         (12600, -60, "ADOQUÍN + ARENA + ZAHORRA (ACERA -0,02)"),
-        (10000, -50, "GRES + MORTERO 75 + IMPACTODAN 10"),
+        (10000, -30, "GRES 10 + AUTONIVELANTE 35 CON FIBRAS + LÁMINA PE"),
         (10000, -250, "LOSA HA e=30 cm"),
         (11450, -400, "XPS 50 PERIMETRAL EN EL ARRANQUE"),
-        (10000, -440, "LANA DE ROCA 60 (A1, DB-SI) + PLACA · TECHO DEL GARAJE"),
+        (10000, -395, "INTRADÓS DE LA LOSA VISTO (GARAJE NO HABITABLE · REI 120)"),
         (11250, -500, "MURO DE SÓTANO HA-30 e=30 cm"),
     ], "R", SW - 18, ymin=yc0, ymax=yc1)
     # ------------------------------------------------ FILA D · solera y cimentación
@@ -694,7 +694,7 @@ def sc03():
     S.line([(mid, 34), (mid, SH - 48)], "D-MARCO-FINO")
     S.panel(18, mid - 10, SH - 52, "DETALLE 3", "ARRANQUE FACHADA OESTE · PATIO",
             ["PATIO SOBRE SÓTANO: PENDIENTE 1,5 % A SUMIDERO, BICAPA, PAVIMENTO FLOTANTE",
-             "PB: DOBLE HOJA CON TRASDOSADO PLADUR · TECHO DEL GARAJE AISLADO (LANA 60)"], "E 1/20")
+             "PB: DOBLE HOJA CON TRASDOSADO PLADUR · SUELO DE PB AISLADO CON XPS 50 SOBRE LA LOSA"], "E 1/20")
     V = S.view((1650, -1250, 5500, 4300), 125, 205)
     left = [
         (XP0 - 15, 4400, "BARANDILLA ANCLADA AL CANTO (GALERÍA P1)"),
@@ -715,7 +715,7 @@ def sc03():
         (2700, fpp(2700) + 40, "XPS DANOPREN TR 60 (PATIO = CUBIERTA INVERTIDA)"),
         (2100, fpp(2100) - 12, "HORMIGÓN ALIGERADO DE PENDIENTES"),
         (2600, -400, "LOSA HA e=30 REBAJADA 15 cm BAJO EL PATIO"),
-        (3600, -580, "LANA MINERAL 60 + PLACA (TECHO DEL GARAJE)"),
+        (3600, -545, "INTRADÓS VISTO DE LA LOSA REBAJADA BAJO EL PATIO"),
         (PAT_S - 42, -680, "MANGUETÓN DEL SUMIDERO (RED NO REPRESENTADA)"),
     ]
     S.label(V, left, "L", 22, ymin=40, ymax=505, gap=3.5)
@@ -727,9 +727,9 @@ def sc03():
         (4495, 600, "TRASDOSADO PLADUR 95 (70-35) MW"),
         (xr, -5, "GRES + ADHESIVO"),
         (xr, -50, "MORTERO DE RECRECIDO 75"),
-        (xr, -95, "IMPACTODAN 10"),
+        (xr, -75, "XPS 50 (300 kPa) SOBRE LA LOSA · AISLAMIENTO DEL SUELO"),
         (xr, -250, "LOSA DE HA e=30 cm"),
-        (xr, -430, "LANA MINERAL 60 BAJO FORJADO\n(TECHO DEL GARAJE, UT ≤ 0,70)"),
+        (xr, -395, "INTRADÓS DE LA LOSA VISTO (GARAJE NO HABITABLE)"),
         (xr, -466, "PLACA DE ACABADO FIJADA A LA LOSA"),
     ]
     S.label(V, right, "R", mid - 12, ymin=40, ymax=505, gap=3.5)
@@ -752,10 +752,9 @@ def sc03():
         (11203, 3500, "CIERRE DEL CAPIALZADO PLADUR"),
         (11371, 1700, "CORREDERA ELEVABLE CORTIZO 4600 HI"),
         (11330, -36, "CERCO INFERIOR SOBRE PREMARCO Y RECRECIDO"),
-        (10400, -5, "GRES + MORTERO 75 + IMPACTODAN 10"),
+        (10400, -30, "GRES 10 + AUTONIVELANTE 35 CON FIBRAS + LÁMINA PE"),
         (10400, -250, "LOSA DE HA e=30 cm"),
-        (10400, -430, "LANA MINERAL 60 + PLACA DE ACABADO"),
-        (11070, -800, "TRASDOSADO LANA MINERAL 60 + PLACA DE CEMENTO 12,5 HASTA LA SOLERA"),
+        (10400, -395, "INTRADÓS DE LA LOSA VISTO (GARAJE NO HABITABLE)"),
         (11250, -1150, "MURO DE SÓTANO HA-30 e=30 cm"),
     ]
     S.label(V2, lft, "L", mid + 14, ymin=245, ymax=515, gap=3.5)
@@ -946,12 +945,11 @@ CUBIERTA = [("Rse", None, None, 0.04),
             ("Rsi (flujo ascendente)", None, None, 0.10)]
 SUELO = [("Rsi (flujo descendente)", None, None, 0.17),
          ("Gres porcelánico", 10, 1.30, None),
-         ("Mortero de recrecido", 75, 1.30, None),
-         ("IMPACTODAN 10 (PE espumado)", 10, 0.040, None),
+         ("Mortero autonivelante con fibras", 35, 1.30, None),
+         ("Lámina de polietileno", None, None, 0.00),
+         ("XPS 300 kPa (DANOPREN 50)", 50, 0.034, None),
          ("Losa HA-30", 300, 2.30, None),
-         ("Lana mineral bajo forjado", 60, 0.035, None),
-         ("Placa de acabado", 12, 0.25, None),
-         ("Rse = Rsi (local no habitable)", None, None, 0.17)]
+         ("Rse = Rsi (garaje no habitable)", None, None, 0.17)]
 
 
 def _R(row):
@@ -1793,7 +1791,7 @@ def sc02b():
         (4420, 600, "LANA MINERAL 80 + PLADUR 95"),
         (4700, -50, "GRES + MORTERO 75 + IMPACTODAN"),
         (4700, -250, "LOSA HA-30 e=30 (TECHO GARAJE)"),
-        (4700, -440, "LANA DE ROCA 60 (A1) + PLACA"),
+        (4700, -395, "INTRADÓS DE LA LOSA VISTO (GARAJE NO HABITABLE · REI 120)"),
     ], xd=a0 + 85)
     # ---------------------------------------------------------------- E
     frag(S, "E", "PLANTA BAJA · ARRANQUE ESTE Y ACERA", "CORREDERA DE OFICINAS, ARRANQUE SOBRE EL MURO DE SÓTANO, ACERA Y BALCÓN P1",
@@ -1804,7 +1802,7 @@ def sc02b():
         (11330, -85, "PERFIL DE ARRANQUE AISLANTE"),
         (10300, -50, "GRES + MORTERO 75 + IMPACTODAN"),
         (10300, -250, "LOSA HA e=30 cm"),
-        (10300, -440, "LANA DE ROCA 60 (A1) + PLACA"),
+        (10300, -395, "INTRADÓS DE LA LOSA VISTO (GARAJE NO HABITABLE · REI 120)"),
     ], [
         (13300, 3876, "GUÍA INFERIOR CELOSÍA P1"),
         (12300, 3770, "BALCÓN P1 CON ISOKORB"),
@@ -2073,9 +2071,9 @@ def a3_serie():
         (4700, 3750, "LOSA MACIZA HA-30 e=30 cm"),
         (4700, 3508, "FALSO TECHO PLADUR T-45 (ALTURA LIBRE 3,50 m)"),
         (4420, 600, "LANA MINERAL 80 + TRASDOSADO PLADUR 95 MW"),
-        (4700, -50, "GRES + MORTERO 75 + IMPACTODAN 10"),
+        (4700, -30, "GRES 10 + AUTONIVELANTE 35 CON FIBRAS + LÁMINA PE"),
         (4700, -250, "LOSA HA-30 e=30 cm (TECHO DEL GARAJE)"),
-        (4700, -440, "LANA DE ROCA 60 (A1, DB-SI) + PLACA"),
+        (4700, -395, "INTRADÓS DE LA LOSA VISTO (GARAJE NO HABITABLE · REI 120)"),
     ], dx=15)
     sheets.append(S)
     # ------------------------------------------------ hoja 6 · E
@@ -2085,9 +2083,9 @@ def a3_serie():
         (11203, 3460, "CIERRE DEL CAPIALZADO + TABICA PLADUR"),
         (11371, 1800, "CORREDERA CORTIZO 4600 HI (OFICINAS PB)"),
         (11330, -85, "PERFIL DE ARRANQUE AISLANTE BAJO EL CERCO"),
-        (10300, -50, "GRES + MORTERO 75 + IMPACTODAN 10"),
+        (10300, -30, "GRES 10 + AUTONIVELANTE 35 CON FIBRAS + LÁMINA PE"),
         (10300, -250, "LOSA HA-30 e=30 cm"),
-        (10300, -440, "LANA DE ROCA 60 (A1, DB-SI) + PLACA"),
+        (10300, -395, "INTRADÓS DE LA LOSA VISTO (GARAJE NO HABITABLE · REI 120)"),
     ], [
         (13300, 3876, "GUÍA INFERIOR DE LA CELOSÍA (P1)"),
         (12300, 3770, "BALCÓN P1 CON ISOKORB T TIPO K"),
@@ -2268,7 +2266,7 @@ class SheetE(Sheet):
         self.text(14, y, s, 1.45)
 
 
-def _rect_disc(V, x0, y0, x1, y1, color=1):
+def _rect_disc(V, x0, y0, x1, y1, color=250):
     a = V.T(x0, y0); b = V.T(x1, y1)
     OUT.lw([a, (b[0], a[1]), b, (a[0], b[1])], "D-OCULTO", close=True, ltscale=0.25, color=color)
 
@@ -2344,7 +2342,9 @@ def sc_entrega():
         ("FORJADOS", "SUELO FLOTANTE SOBRE IMPACTODAN Y FALSO TECHO PLADUR CON LANA MINERAL: AISLAMIENTO A RUIDO "
          "AÉREO Y DE IMPACTO ENTRE VIVIENDAS (DB-HR)."),
         ("SÓTANO", "MURO DE HA IMPERMEABILIZADO POR EL TRASDÓS CON LÁMINA DRENANTE Y TUBO DREN; SOLERA SOBRE "
-         "ENCACHADO Y LÁMINA DE POLIETILENO; ZAPATAS CORRIDAS SOBRE HORMIGÓN DE LIMPIEZA."),
+         "ENCACHADO Y LÁMINA DE POLIETILENO; ZAPATAS CORRIDAS SOBRE HORMIGÓN DE LIMPIEZA. EL GARAJE QUEDA FUERA "
+         "DE LA ENVOLVENTE: EL SUELO DE LAS OFICINAS SE AÍSLA CON XPS 50 SOBRE LA LOSA Y EL TECHO DEL GARAJE "
+         "QUEDA EN HORMIGÓN VISTO."),
     ]
     for tt, body in MEM:
         S.text(xa, ym, tt, 1.6)
@@ -2361,7 +2361,8 @@ def sc_entrega():
                "FRENTES DE FORJADO: AISLAMIENTO CONTINUO POR LA CARA INTERIOR DE LA HOJA PRINCIPAL",
                "HUECOS: PREMARCO RELLENO DE AISLAMIENTO EN CONTINUIDAD CON LA CÁMARA; CARPINTERÍAS CON RPT",
                "CAPIALZADO DE LA CORREDERA: CAJÓN CERRADO CON LANA MINERAL Y CHAPA PLEGADA",
-               "ENCUENTRO CUBIERTA-PETO: XPS VERTICAL EN EL PETO HASTA LA ALBARDILLA"):
+               "ENCUENTRO CUBIERTA-PETO: XPS VERTICAL EN EL PETO HASTA LA ALBARDILLA",
+               "SUELO DE PB: XPS SOBRE LA LOSA, CONTINUO CON EL AISLAMIENTO DE FACHADA Y DEL CERCO (LOSA EN EL LADO FRÍO)"):
         S.text(xa, ym, "·  " + t_, 1.45)
         ym -= 3.3
     # ------------------------------------------------------------ fila 2: tramos E 1/20
@@ -2399,6 +2400,8 @@ def sc_entrega():
              (4500, -4450, "LÁMINA DE POLIETILENO (SEPARADORA, BAJO LA SOLERA)"),
              (4500, -4525, "ENCACHADO DE GRAVA 15 cm (CAPA DRENANTE · DB-HS 1)"),
              (1190, -2200, "MURO DEL PATIO INGLÉS HA-30 e=30 cm"),
+             (10700, -75, "XPS 50 (300 kPa) SOBRE LA LOSA · AISLAMIENTO DEL SUELO DE PB"),
+             (4200, -75, "XPS 50 (300 kPa) SOBRE LA LOSA · AISLAMIENTO DEL SUELO DE PB"),
              (1190, -4900, "ZAPATA CORRIDA DEL MURO DEL PATIO HA-30 80 x 60 cm"),
              (1500, -5250, "HORMIGÓN DE LIMPIEZA HL-150 e=10 cm")]
     bins = {k: [] for k in TR}
