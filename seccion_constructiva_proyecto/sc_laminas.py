@@ -226,7 +226,7 @@ def sc00():
         (4300, 3690, "JUNTA ELÁSTICA BAJO EL VOLADIZO"),
         (4300, 3300 + 150, "DINTEL CERÁMICO EN U + PREMARCO AISLADO"),
         (4300, 2600, "HOJA PRINCIPAL LP 11,5 + MONOCAPA"),
-        (4330, 1800, "VENTANA CORTIZO COR-70 · 4/16 Ar/6 BE"),
+        (4330, 1800, "VENTANA ITESAL IT-71 · 4+4/20 Ar/6 BE"),
         (4220, 1000 - 45, "VIERTEAGUAS DE PIEDRA ARTIFICIAL 11º"),
         (4420, 600, "LANA MINERAL 80 + TRASDOSADO PLADUR 95 MW"),
         (4232, 60, "ZÓCALO DE MORTERO HIDRÓFUGO h=31 cm (> 30 cm)"),
@@ -312,9 +312,9 @@ def detalles_l02(S):
     cab(xl, xr, 282, "A · ALFÉIZAR DE VENTANA (FACHADA OESTE)", "E 1/5")
     V = S.view((4140, sill - 110, 4440, sill + 130), 1062, 228, k=4.0)
     S.label(V, [
-        (4330, sill + 115, "VIDRIO 4/16 Ar/6 BAJO EMISIVO"),
-        (4300, sill + 85, "HOJA COR-70 RPT"),
-        (4300, sill + 25, "CERCO COR-70 RPT"),
+        (4330, sill + 115, "VIDRIO 4+4/20 Ar/6 BAJO EMISIVO"),
+        (4300, sill + 85, "HOJA IT-71 RPT"),
+        (4300, sill + 25, "CERCO IT-71 RPT"),
         (4277, sill - 27, "SELLADO SOBRE FONDO DE JUNTA"),
         (4200, sill - 46, "VIERTEAGUAS PIEDRA ART. 11º (≥ 10º)"),
         (4184, sill - 71, "GOTERÓN A 37 mm (≥ 20 mm)"),
@@ -338,7 +338,7 @@ def detalles_l02(S):
         (4300, L6 + 2560, "HOJA PRINCIPAL LP 11,5 (C1)"),
         (4300, head + 150, "DINTEL CERÁMICO EN U ARMADO"),
         (4250, head + 22, "INTRADÓS CON MALLA Y GOTERÓN"),
-        (4300, head - 40, "CERCO COR-70 RPT"),
+        (4300, head - 40, "CERCO IT-71 RPT"),
     ], "L", xl, ymin=138, ymax=215, h=H, gap=G, step=0)
     S.label(V, [
         (4420, L6 + 2800, "ISOKORB T TIPO K X80"),
@@ -424,7 +424,7 @@ def panel_constructivo(S):
     y -= 3.0
     S.line([(x0, y), (x0 + 138, y)], "D-MARCO")
     for a, c in (("CORREDERA CORTIZO 4600 HI · 4+4 AC./16 Ar/6 BE (ESTE)", "Uw ≈ 1,1–1,3"),
-                 ("OSCILOBATIENTE CORTIZO COR-70 · 4/16 Ar/6 BE (OESTE)", "Uw ≈ 1,5")):
+                 ("OSCILOBATIENTE ITESAL IT-71 · 4+4/20 Ar/6 BE (OESTE)", "Uw ≈ 1,5")):
         S.text(x0 + 1.5, y - 3.3, a, 1.5); S.text(x0 + 136.5, y - 3.3, c, 1.5, "RIGHT")
         y -= 4.6
         S.line([(x0, y), (x0 + 138, y)], "D-MARCO-FINO")
@@ -477,14 +477,14 @@ def panel_constructivo(S):
             "ZAPATA CORRIDA HA-30 · SOLERA HA-25 15 cm SOBRE ENCACHADO"]),
         ("PROTECCIÓN FRENTE AL RUIDO · DB-HR (VER LÁMINA 3)", [
             "FACHADA CAT-EC F 3.4: m = 157 kg/m², RA = 60 dBA (HOJA LP + TRASDOSADO)",
-            "HUECOS: ESTE 4600 HI VIDRIO ACÚSTICO Rw 43 dB · OESTE COR-70 4/16/6 RA,tr 30",
+            "HUECOS: ESTE 4600 HI VIDRIO ACÚSTICO Rw 43 dB · OESTE IT-71 4+4/20/6 RA,tr 30",
             "FORJADO: LOSA HA 30 cm (750 kg/m²) + IMPACTODAN 10 + MORTERO 75",
             "  → SUELO FLOTANTE DESOLIDARIZADO: BANDA PERIMETRAL EN EL ARRANQUE",
             "TRASDOSADO Y TECHO PLADUR CON MW: MEJORA ΔRA Y CORTA FLANCOS",
             "FACHADAS: D2m,nT,Atr ≥ 37 (Ld 70 SUPUESTO, AVDA. ILUSTRACIÓN) → ≈ 40 · CUMPLE"]),
         ("FUENTES", [
             "DANOSA EXT1 / MUR1 · PLADUR 95 (70-35) MW, T-45 · SCHÖCK ISOKORB T K",
-            "CORTIZO 4600 HI / COR-70 · RENSON LOGGIA · CTE DB-HE, HS 1, HS 5 · CAT-EC",
+            "CORTIZO 4600 HI / ITESAL IT-71 · RENSON LOGGIA · CTE DB-HE, HS 1, HS 5 · CAT-EC",
             "PLADUR 146 (48-35+e+48-35) 2MW, 100 (70-35) MW, TECHO T-45 · CTE DB-HR"]),
     ]
     for tit, ls in bloques:
@@ -599,7 +599,7 @@ def sc02():
         (4330, ROOF - 250, "LLAVES DE ATADO DE ACERO INOXIDABLE DE LA HOJA PRINCIPAL AL CANTO DEL FORJADO"),
         (4300, head7 + 150, "DINTEL: PIEZA CERÁMICA EN U RELLENA DE HA + 2 BARRAS 10 mm (ENTREGA ≥ 15 cm)"),
         (4255, head7 + 22, "INTRADÓS DE MONOCAPA CON MALLA Y GOTERÓN + SELLADO AL PREMARCO"),
-        (4315, L6 + 1700, "VENTANA OSCILOBATIENTE ALUMINIO RPT CORTIZO COR-70 EN LA HOJA PRINCIPAL (MOCHETA 4 cm) · 4/16 Ar/6 BE"),
+        (4315, L6 + 1700, "VENTANA OSCILOBATIENTE ALUMINIO RPT ITESAL IT-71 EN LA HOJA PRINCIPAL (MOCHETA 4 cm) · 4+4/20 Ar/6 BE"),
         (4220, sill7 - 45, "VIERTEAGUAS DE PIEDRA ARTIFICIAL PTE. 11º CON GOTERÓN, SOBRE LÁMINA IMPERMEABLE"),
         (4236, SUBS_TOP + 236, "REMONTE DE LA LÁMINA ANTIRRAÍCES 20 cm SOBRE SUSTRATO + PERFIL DANOSA + SELLADO"),
         (3850, SUBS_TOP + 230, "VEGETACIÓN ARBUSTIVA / TAPIZANTE DE BAJO CONSUMO HÍDRICO"),
@@ -702,7 +702,7 @@ def sc03():
         (3000, 3780, "VOLADIZO DE GALERÍA P1 CON ISOKORB"),
         (4300, 3690, "JUNTA ELÁSTICA BAJO VOLADIZO"),
         (4300, 3450, "DINTEL CERÁMICO EN U + HA · PREMARCO AISLADO"),
-        (4315, 2200, "VENTANA ALUMINIO RPT COR-70 EN LA HOJA PRINCIPAL"),
+        (4315, 2200, "VENTANA ALUMINIO RPT IT-71 EN LA HOJA PRINCIPAL"),
         (4220, 955, "VIERTEAGUAS DE PIEDRA ARTIFICIAL PTE. 11º (≥ 10º)"),
         (4300, 500, "HOJA PRINCIPAL LP 1/2 PIE + MONOCAPA"),
         (4232, 60, "ZÓCALO DE MORTERO HIDRÓFUGO h=31 cm (> 30 cm)"),
@@ -1109,7 +1109,7 @@ def sc05():
     S.text(x0, y, "HUECOS", 2.4)
     y -= 3.0
     hx = [("CORREDERA ELEVABLE CORTIZO 4600 HI (ESTE)", "VIDRIO 4+4 ACÚSTICO/16 Ar/6 BE", "Uw ≈ 1,1–1,3 (FICHA: DESDE 0,9)"),
-          ("OSCILOBATIENTE CORTIZO COR-70 RPT (OESTE)", "VIDRIO 4/16 Ar/6 BE", "Uw ≈ 1,5 (EN ISO 10077, ESTIMADO)")]
+          ("OSCILOBATIENTE ITESAL IT-71 RPT (OESTE)", "VIDRIO 4+4/20 Ar/6 BE", "Uw ≈ 1,5 (EN ISO 10077, ESTIMADO)")]
     S.line([(x0, y), (x0 + 138, y)], "D-MARCO")
     for a, b, cc in hx:
         S.text(x0 + 1.5, y - 3.3, a, 1.55); S.text(x0 + 76, y - 3.3, b, 1.55); S.text(x0 + 136.5, y - 3.3, cc, 1.55, "RIGHT")
@@ -1242,8 +1242,8 @@ def sc06():
         (4300, head + 150, "DINTEL CERÁMICO EN U + HA + 2 BARRAS 10"),
         (4250, head + 22, "INTRADÓS MONOCAPA CON MALLA Y GOTERÓN"),
         (4277, head - 4, "SELLADO EXTERIOR SOBRE FONDO DE JUNTA"),
-        (4300, head - 30, "CERCO CORTIZO COR-70 RPT"),
-        (4330, head - 140, "VIDRIO 4/16 Ar/6 BAJO EMISIVO"),
+        (4300, head - 30, "CERCO ITESAL IT-71 RPT"),
+        (4330, head - 140, "VIDRIO 4+4/20 Ar/6 BAJO EMISIVO"),
     ], "L", x0 + 2, ymin=340, ymax=520, gap=3.4)
     S.label(V, [
         (4420, 15800, "ISOKORB T TIPO K X80"),
@@ -1262,8 +1262,8 @@ def sc06():
             ["VIERTEAGUAS PTE. 11º (≥ 10º) CON GOTERÓN SOBRE LÁMINA · CERCO EN LA LÍNEA DEL PREMARCO"], "E 1/5")
     V = S.view((4120, sill - 140, 4640, sill + 180), x0 + 82, 420, k=K)
     S.label(V, [
-        (4330, sill + 150, "VIDRIO 4/16 Ar/6 BE"),
-        (4300, sill + 90, "HOJA OSCILOBATIENTE COR-70"),
+        (4330, sill + 150, "VIDRIO 4+4/20 Ar/6 BE"),
+        (4300, sill + 90, "HOJA OSCILOBATIENTE IT-71"),
         (4300, sill + 25, "CERCO CON RPT DE POLIAMIDA"),
         (4277, sill - 27, "SELLADO EXTERIOR"),
         (4200, sill - 44, "VIERTEAGUAS DE PIEDRA ARTIFICIAL 11º"),
@@ -1324,9 +1324,9 @@ def sc06():
     leaders(OUT, VP, [
         (JX + 7, 4255, "MOCHETA REVESTIDA + SELLADO"),
         (JX + 15, 4330, "PREMARCO RELLENO DE XPS"),
-        (JX + 57, 4300, "CERCO COR-70 RPT"),
+        (JX + 57, 4300, "CERCO IT-71 RPT"),
         (JX + 120, 4290, "HOJA OSCILOBATIENTE"),
-        (1200, 4323, "VIDRIO 4/16 Ar/6 BE"),
+        (1200, 4323, "VIDRIO 4+4/20 Ar/6 BE"),
         (JX + 5, 4470, "RETORNO PLADUR 15 + GUARDAVIVOS"),
         (600, 4420, "AISLAMIENTO CONTINUO (SIN PUENTE TÉRMICO)"),
     ], "R", S.ox + mm(545), h=mm(H_TXT), gap=mm(3.6), ymin=S.oy + mm(40), ymax=S.oy + mm(280))
@@ -1511,7 +1511,7 @@ def sc_hr():
     S.text(xr, y, "CÓDIGOS DE ELEMENTOS (PLANTA SEGUNDA)", 2.2)
     y -= 5
     for c, d in [("F1", "FACHADA CAT-EC F 3.4"), ("H1", "HUECO EXTERIOR CORTIZO 4600 HI"),
-                 ("H2", "HUECO A GALERÍA CORTIZO COR-70"),
+                 ("H2", "HUECO A GALERÍA ITESAL IT-71"),
                  ("S1", "SEPARACIÓN ENTRE VIVIENDAS"), ("S2", "FACHADA A GALERÍA + PUERTA"),
                  ("T1", "TABIQUERÍA INTERIOR"), ("R1", "FORJADO ENTRE VIVIENDAS"),
                  ("R2", "FORJADO SOBRE ACTIVIDAD"), ("R3", "FORJADO SOBRE EL PASAJE")]:
@@ -1528,7 +1528,7 @@ def sc_hr():
         ["H1", ["EXTERIOR: CORTIZO 4600 HI CORREDERA ELEVABLE, VIDRIO 4+4 ACÚSTICO/16 Ar/6 BE",
                 "(CONFIG. DE ENSAYO). CON VIDRIO ESTÁNDAR CAT-EC: RA,tr 27 − 3 (TAMAÑO) = 24 → NO CUMPLE"],
          ["Rw = 43 dB", "RA,tr ≈ 36 (**)"], "FICHA CORTIZO"],
-        ["H2", ["A GALERÍA: CORTIZO COR-70 OSCILOBATIENTE RPT, VIDRIO 4/16 Ar/6 BE,",
+        ["H2", ["A GALERÍA: ITESAL IT-71 OSCILOBATIENTE RPT, VIDRIO 4+4/20 Ar/6 BE,",
                 "DOS JUNTAS DE ESTANQUIDAD, CLASE DE AIRE ≥ 3 · VENTANA ≤ 2,7 m²"], "RA,tr = 30 dBA", "CAT-EC 4.3.2"],
         ["S1", ["PLADUR 146 (48-35 + e + 48-35) 2MW · 4 x 12,5 · DOBLE ESTRUCTURA",
                 "ARRIOSTRADA SOLO EN EL CANTO · BANDA ELÁSTICA EN SUELO Y TECHO"], "RA = 62,8 dBA", "PLADUR · P. 08"],
@@ -1752,7 +1752,7 @@ def sc02b():
         (3000, Lt - 230, "VOLADIZO DE GALERÍA HA e=20 cm"),
         (4300, Lt - 310, "JUNTA ELÁSTICA BAJO EL FORJADO"),
         (4300, Lb + 2450, "DINTEL CERÁMICO EN U + PREMARCO"),
-        (4315, Lb + 1700, "VENTANA CORTIZO COR-70 · 4/16 Ar/6"),
+        (4315, Lb + 1700, "VENTANA ITESAL IT-71 · 4+4/20 Ar/6"),
         (4220, Lb + 1000 - 45, "VIERTEAGUAS PIEDRA 11º + GOTERÓN"),
         (4232, Lb + 500, "MONOCAPA 15 + LP 11,5"),
         (4232, Lb + 60, "ZÓCALO HIDRÓFUGO + LÁMINA"),
@@ -1777,7 +1777,7 @@ def sc02b():
         (4300, 3690, "JUNTA ELÁSTICA BAJO EL VOLADIZO"),
         (4300, 3450, "DINTEL CERÁMICO EN U + PREMARCO"),
         (4300, 2600, "HOJA PRINCIPAL LP 11,5 + MONOCAPA"),
-        (4330, 1800, "VENTANA CORTIZO COR-70 · 4/16 Ar/6"),
+        (4330, 1800, "VENTANA ITESAL IT-71 · 4+4/20 Ar/6"),
         (4220, 955, "VIERTEAGUAS DE PIEDRA 11º"),
         (4232, 60, "ZÓCALO HIDRÓFUGO DE 31 cm (> 30 cm)"),
         (4237, -80, "LÁMINA + REMONTE BICAPA ≥ 20 cm"),
@@ -2003,7 +2003,7 @@ def a3_serie():
         (xb, ROOF - 250, "LOSA MACIZA HA-30 e=30 cm"),
         (xb, L7_ + 2508, "FALSO TECHO PLADUR T-45 + LANA MINERAL 40"),
         (11203, L7_ + 2460, "CAPIALZADO AISLADO + TABICA PLADUR"),
-        (11371, L7_ + 1300, "CORREDERA ELEVABLE CORTIZO 4600 HI · 4+4/16 Ar/6 BE"),
+        (11371, L7_ + 1300, "CORREDERA ELEVABLE CORTIZO 4600 HI · 4+4+4/20 Ar/6 BE"),
         (xb, L7_ - 50, "GRES + MORTERO 75 + IMPACTODAN 10"),
         (xb, L7_ - 250, "LOSA MACIZA HA-30 e=30 cm"),
     ], [
@@ -2032,7 +2032,7 @@ def a3_serie():
         (3000, Lt - 230, "VOLADIZO DE GALERÍA HA e=20 cm"),
         (4300, Lt - 310, "JUNTA ELÁSTICA BAJO EL FORJADO"),
         (4300, Lb + 2450, "DINTEL CERÁMICO EN U + PREMARCO AISLADO"),
-        (4315, Lb + 1700, "VENTANA CORTIZO COR-70 RPT · 4/16 Ar/6 BE"),
+        (4315, Lb + 1700, "VENTANA ITESAL IT-71 RPT · 4+4/20 Ar/6 BE"),
         (4220, Lb + 955, "VIERTEAGUAS DE PIEDRA 11º CON GOTERÓN"),
         (4232, Lb + 500, "MONOCAPA 15 (R1) + LP 11,5 (C1)"),
         (4232, Lb + 60, "ZÓCALO HIDRÓFUGO + LÁMINA ANTICAPILARIDAD"),
@@ -2059,7 +2059,7 @@ def a3_serie():
         (4300, 3690, "JUNTA ELÁSTICA BAJO EL VOLADIZO"),
         (4300, 3450, "DINTEL CERÁMICO EN U + PREMARCO AISLADO"),
         (4300, 2600, "HOJA PRINCIPAL LP 11,5 + MONOCAPA"),
-        (4330, 1800, "VENTANA CORTIZO COR-70 · 4/16 Ar/6 BE"),
+        (4330, 1800, "VENTANA ITESAL IT-71 · 4+4/20 Ar/6 BE"),
         (4220, 955, "VIERTEAGUAS DE PIEDRA ARTIFICIAL 11º"),
         (4232, 60, "ZÓCALO DE MORTERO HIDRÓFUGO DE 31 cm (> 30 cm)"),
         (4237, -80, "LÁMINA ANTICAPILARIDAD + REMONTE BICAPA ≥ 20 cm"),
@@ -2313,7 +2313,7 @@ def sc_entrega():
     y2 -= 3.0
     S.line([(xa + 150, y2), (xa + 288, y2)], "D-MARCO")
     for a, c in (("CORREDERA CORTIZO 4600 HI · 4+4 AC./16 Ar/6 BE (ESTE)", "Uw ≈ 1,1–1,3"),
-                 ("OSCILOBATIENTE CORTIZO COR-70 · 4/16 Ar/6 BE (OESTE)", "Uw ≈ 1,5")):
+                 ("OSCILOBATIENTE ITESAL IT-71 · 4+4/20 Ar/6 BE (OESTE)", "Uw ≈ 1,5")):
         S.text(xa + 151.5, y2 - 3.3, a, 1.5); S.text(xa + 286.5, y2 - 3.3, c, 1.5, "RIGHT")
         y2 -= 4.6
         S.line([(xa + 150, y2), (xa + 288, y2)], "D-MARCO-FINO")
@@ -2324,6 +2324,45 @@ def sc_entrega():
     y -= 1
     S.text(xa, y, "RESUMEN: UM = %s · UC = %s · US = %s W/m²K → CUMPLE DB-HE 1" %
            tuple(("%.2f" % u).replace(".", ",") for u in (Uf, Uc, Us)), 1.8)
+    # ------------------------------------------------------------ memoria constructiva (bajo las tablas)
+    import textwrap
+    ym = y - 9
+    S.text(xa, ym, "MEMORIA CONSTRUCTIVA", 2.4)
+    ym -= 2.5
+    S.line([(xa, ym), (xa + 138, ym)], "D-MARCO")
+    ym -= 4.2
+    MEM = [
+        ("FACHADA ESTE", "LAS VIVIENDAS SE ABREN A LOS BALCONES CON CORREDERAS ELEVABLES DE ALUMINIO CON ROTURA DE PUENTE "
+         "TÉRMICO DE SUELO A TECHO. LOS BALCONES VUELAN SOBRE ISOKORB T TIPO K Y SE FILTRAN CON UNA PIEL "
+         "MÓVIL DE LAMAS DE CEDRO QUE CADA USUARIO ABRE O CIERRA."),
+        ("FACHADA OESTE", "HOJA PRINCIPAL DE LADRILLO PERFORADO 1/2 PIE CON MONOCAPA Y ENFOSCADO HIDRÓFUGO, LANA MINERAL "
+         "NO HIDRÓFILA Y TRASDOSADO AUTOPORTANTE PLADUR. VENTANAS OSCILOBATIENTES SOBRE PREMARCO AISLADO Y "
+         "VIERTEAGUAS CON GOTERÓN (DB-HS 1 2.3.3.6)."),
+        ("CUBIERTA", "AJARDINADA INVERTIDA: EL XPS PROTEGE LA BICAPA DE BETÚN MODIFICADO; LÁMINA NODULAR DRENANTE, "
+         "GEOTEXTIL Y SUSTRATO. PETOS CON ENTREGA DE 20 cm, ESCOCIA Y ALBARDILLA CON GOTERÓN."),
+        ("FORJADOS", "SUELO FLOTANTE SOBRE IMPACTODAN Y FALSO TECHO PLADUR CON LANA MINERAL: AISLAMIENTO A RUIDO "
+         "AÉREO Y DE IMPACTO ENTRE VIVIENDAS (DB-HR)."),
+        ("SÓTANO", "MURO DE HA IMPERMEABILIZADO POR EL TRASDÓS CON LÁMINA DRENANTE Y TUBO DREN; SOLERA SOBRE "
+         "ENCACHADO Y LÁMINA DE POLIETILENO; ZAPATAS CORRIDAS SOBRE HORMIGÓN DE LIMPIEZA."),
+    ]
+    for tt, body in MEM:
+        S.text(xa, ym, tt, 1.6)
+        for ln_ in textwrap.wrap(body, 92):
+            S.text(xa + 26, ym, ln_, 1.45)
+            ym -= 3.0
+        ym -= 1.4
+    ym -= 3
+    S.text(xa, ym, "PUENTES TÉRMICOS RESUELTOS", 2.4)
+    ym -= 2.5
+    S.line([(xa, ym), (xa + 138, ym)], "D-MARCO")
+    ym -= 4.2
+    for t_ in ("VOLADIZOS DE BALCÓN Y GALERÍA: ISOKORB T TIPO K (X80) ALINEADO CON LA LANA MINERAL DE LA FACHADA",
+               "FRENTES DE FORJADO: AISLAMIENTO CONTINUO POR LA CARA INTERIOR DE LA HOJA PRINCIPAL",
+               "HUECOS: PREMARCO RELLENO DE AISLAMIENTO EN CONTINUIDAD CON LA CÁMARA; CARPINTERÍAS CON RPT",
+               "CAPIALZADO DE LA CORREDERA: CAJÓN CERRADO CON LANA MINERAL Y CHAPA PLEGADA",
+               "ENCUENTRO CUBIERTA-PETO: XPS VERTICAL EN EL PETO HASTA LA ALBARDILLA"):
+        S.text(xa, ym, "·  " + t_, 1.45)
+        ym -= 3.3
     # ------------------------------------------------------------ fila 2: tramos E 1/20
     y_r2 = yt - 10 - hr - 14
     S.line([(14, y_r2 + 7), (EW - 14, y_r2 + 7)], "D-MARCO-FINO")
@@ -2345,7 +2384,7 @@ def sc_entrega():
     S.line([(14, YA - 7), (EW - 14, YA - 7)], "D-OCULTO")
     S.text(xm, YA - 5.4, "PLANTAS 1ª A 3ª (+3,70 A +9,70) IGUALES A LA 4ª · CRUJÍA INTERIOR INTERRUMPIDA", 1.4, "CENTER")
     # títulos de los tramos
-    tit = {"A": "FACHADA ESTE · BALCÓN, PIEL MÓVIL Y CUBIERTA", "B": "FACHADA OESTE · GALERÍA Y TERRAZA COMUNITARIA",
+    tit = {"A": "FACHADA ESTE · BALCÓN, PIEL MÓVIL Y CUBIERTA (+18,70)", "B": "FACHADA OESTE · GALERÍA Y TERRAZA COMUNITARIA",
            "C": "FACHADA ESTE · PB, MURO DE SÓTANO Y CIMENTACIÓN", "D": "FACHADA OESTE · PATIO, PATIO INGLÉS Y SOLERA"}
     for L_ in TR:
         X = XE if L_ in "AC" else XWs
@@ -2388,7 +2427,8 @@ def sc_entrega():
     for L_, lv in (("A", [(MP.ROOF, "+18,70  CUBIERTA"), (sat(5), "+15,70  P5"), (sat(4), "+12,70  P4")]),
                    ("C", [(sat(1), "+3,70  P1"), (0, "±0,00  PB"), (MP.SOT, "-4,30  SÓTANO")])):
         for y, t in lv:
-            S.nivel(V[L_], 10560, y, t, "L", 13)
+            if y != MP.ROOF:
+                S.nivel(V[L_], 10560, y, t, "L", 13)
     for L_, cs in (("B", [(sat(4), sat(5), "3,00"), (sat(5), MP.ROOF, "3,00")]),
                    ("D", [(MP.SOT, 0, "4,30"), (0, sat(1), "3,70")])):
         for y0, y1, t in cs:

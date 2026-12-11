@@ -165,6 +165,15 @@ def build(xmin, ymin, ymax):
     E.rect(1040, -4600, 1340, -550, "ha", "D-ESTRUCTURA")
     E.rect(790, -5200, 1590, -4600, "ha", "D-ESTRUCTURA")
     E.rect(690, -5300, 1690, -5200, "ha_limp", "D-CORTE-FINO")
+    # armado del muro del patio inglés y de su zapata (en lugar de trama)
+    for xa in (1075, 1305):
+        E.memb([(xa, -585), (xa, -5140), (xa + (-260 if xa < 1200 else 260), -5140)], 6, "D-ARMADO")
+    E.memb([(1075, -585), (1305, -585)], 6, "D-ARMADO")
+    E.memb([(840, -4900), (840, -5150), (1540, -5150), (1540, -4900)], 6, "D-ARMADO")
+    for yy in range(-4500, -700, 200):
+        E.circle(1088, yy, 5, "acero", "D-ARMADO"); E.circle(1292, yy, 5, "acero", "D-ARMADO")
+    for xx in range(880, 1520, 200):
+        E.circle(xx, -5133, 6, "acero", "D-ARMADO")
     return E
 
 

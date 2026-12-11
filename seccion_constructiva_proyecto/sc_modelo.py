@@ -74,8 +74,38 @@ def isokorb(x0, x1, top):
     M.rect(x0 - 12, top - 190, x1 + 12, top - 150, "acero", "D-CORTE-FINO")
 
 
+def armar(x0, x1, yb, yt, rc=35, step=200, hk0=True, hk1=True, yt1=None):
+    """armado de losa en corte (en lugar de trama): parrillas inferior y superior Ø12 con patillas en los
+    extremos y barras transversales Ø10 c/step en sección (puntos). yt1: cara superior en x1 (pendiente)"""
+    yt1 = yt if yt1 is None else yt1
+    ytop = lambda x: yt + (yt1 - yt) * (x - x0) / (x1 - x0)
+    a, b = x0 + rc, x1 - rc
+    yi = yb + rc + 6
+    M.memb(([(a, yi + 150)] if hk0 else []) + [(a, yi), (b, yi)] + ([(b, yi + 150)] if hk1 else []), 5, "D-ARMADO")
+    ys0, ys1 = ytop(a) - rc - 6, ytop(b) - rc - 6
+    M.memb(([(a, ys0 - 150)] if hk0 else []) + [(a, ys0), (b, ys1)] + ([(b, ys1 - 150)] if hk1 else []), 5, "D-ARMADO")
+    x = a + step / 2
+    while x < b - 20:
+        M.circle(x, yi + 10, 5, "acero", "D-ARMADO")
+        M.circle(x, ytop(x) - rc - 16, 5, "acero", "D-ARMADO")
+        x += step
+
+
+def armar_v(x0, x1, y0, y1, rc=30, step=200, d=1):
+    """armado de muro / peto: dos mallas verticales con horquilla de coronación y horizontales en sección"""
+    a, b = x0 + rc, x1 - rc
+    an = 150     # anclaje en patilla dentro del vuelo / losa sobre la que arranca
+    M.memb([(a + d * 250, y0 - an), (a, y0 - an), (a, y1 - rc), (b, y1 - rc), (b, y0 - an), (b + d * 250, y0 - an)], 5, "D-ARMADO")
+    y = y0 + step / 2
+    while y < y1 - rc - 20:
+        M.circle(a + 10, y, 5, "acero", "D-ARMADO")
+        M.circle(b - 10, y, 5, "acero", "D-ARMADO")
+        y += step
+
+
 def losa(L, x0=XSL0, x1=XSL1):
     M.rect(x0, L - 400, x1, L - 100, "ha", "D-ESTRUCTURA")
+    armar(x0, x1, L - 400, L - 100)
 
 
 def suelo_int(L, x0, x1):
@@ -129,27 +159,117 @@ def trasdosado(x_mont0, x_mont1, x_pyl1, y0, y1, side=1):
     M.rect(x_mont0, y0 - 3 if y0 < y1 else y0, x_mont1, y0, "neopreno", "D-CORTE-FINO")
 
 
-def perfil_h(x0, x1, y0, y1, rpt=True):
-    """perfil horizontal de aluminio con rotura de puente térmico (poliamida)"""
-    if rpt:
-        xm = (x0 + x1) / 2
-        M.rect(x0, y0, xm - 9, y1, "alu", "D-CORTE-FINO")
-        M.rect(xm - 9, y0 + (y1 - y0) * 0.25, xm + 9, y0 + (y1 - y0) * 0.75, "neopreno", "D-CORTE-FINO")
-        M.rect(xm + 9, y0, x1, y1, "alu", "D-CORTE-FINO")
+class _Hueco:
+    """perfil de aluminio extruido en corte: contorno macizo + cámaras interiores (en blanco) separadas por
+    tabiques horizontales (web = alturas) y verticales (nx columnas)"""
+    def __init__(self, x0, y0, x1, y1, t=1.6, web=None, nx=1):
+        self.box = (x0, y0, x1, y1)
+        self.holes = []
+        if x1 - x0 > 2 * t + 2 and y1 - y0 > 2 * t + 2:
+            cuts = [y0 + t] + list(web or []) + [y1 - t]
+            xs = [x0 + t + (x1 - x0 - 2 * t) * i / nx for i in range(nx + 1)]
+            for i in range(len(cuts) - 1):
+                a = cuts[i] + (t / 2 if i else 0)
+                b = cuts[i + 1] - (t / 2 if i + 1 < len(cuts) - 1 else 0)
+                for j in range(nx):
+                    c = xs[j] + (t / 2 if j else 0)
+                    d = xs[j + 1] - (t / 2 if j + 1 < nx else 0)
+                    if d - c > 1.5 and b - a > 1.5:
+                        self.holes.append((c, a, d, b))
+
+
+def _hueco(x0, y0, x1, y1, t=1.6, web=None, nx=1):
+    return _Hueco(x0, y0, x1, y1, t, web, nx)
+
+
+def _dibuja(h, mat="alu"):
+    M.rect(*h.box, mat, "D-CORTE-FINO")
+    for hb in h.holes:
+        M.rect(*hb, "blanco", "D-CORTE-FINO")
+
+
+def perfil_h(x0, x1, y0, y1, rpt=True, foam=True, lips=0):
+    """perfil horizontal de aluminio con rotura de puente térmico, en corte:
+    semicascos exterior e interior huecos (pared 1,6 mm, varias cámaras), aletas de solape en las caras,
+    ranuras para juntas, dos varillas de poliamida 6.6 en 'omega' y espuma aislante entre ellas (series HI)"""
+    h = y1 - y0
+    web = [y0 + h * k for k in ((0.35, 0.7) if h > 60 else (0.5,) if h > 30 else ())]
+    if not rpt:
+        _dibuja(_hueco(x0, y0, x1, y1, web=web, nx=2 if x1 - x0 > 40 else 1)); return
+    w = x1 - x0
+    r = min(28.0, w * 0.32)
+    xm = (x0 + x1) / 2
+    xa, xb = xm - r / 2, xm + r / 2
+    nx = 2 if xa - x0 > 30 else 1
+    _dibuja(_hueco(x0, y0, xa, y1, web=web, nx=nx))
+    _dibuja(_hueco(xb, y0, x1, y1, web=web, nx=nx))
+    # ranuras de junta (cola de milano) en las caras interiores de los semicascos
+    for xx in (xa - 4, xb):
+        for yy in (y0 + h * 0.2, y1 - h * 0.2 - 3):
+            M.rect(xx, yy, xx + 4, yy + 3, "blanco", "D-CORTE-FINO")
+    # varillas de poliamida (sección en I) y espuma
+    hb = max(2.5, min(4.5, h * 0.1))
+    for yy in (y0 + 3, y1 - 3 - hb):
+        M.rect(xa - 3, yy, xb + 3, yy + hb, "poliamida", "D-CORTE-FINO")
+        M.rect(xa - 3, yy - 0.8, xa + 1, yy + hb + 0.8, "poliamida", "D-CORTE-FINO")
+        M.rect(xb - 1, yy - 0.8, xb + 3, yy + hb + 0.8, "poliamida", "D-CORTE-FINO")
+    if foam and h > 16:
+        M.rect(xa, y0 + 3 + hb + 1, xb, y1 - 3 - hb - 1, "espuma", "D-CORTE-FINO")
+    # aletas de solape (cubren la junta con el premarco / la hoja)
+    if lips:
+        ya_, yb_ = (y0 - 9, y1) if lips < 0 else (y0, y1 + 9)
+        M.rect(x0 - 1.6, ya_, x0, yb_, "alu", "D-CORTE-FINO")
+        M.rect(x1, ya_, x1 + 1.6, yb_, "alu", "D-CORTE-FINO")
+
+
+def felpudo(x, y0, y1, d=1):
+    """junta de cepillo (felpudo con aleta central) entre hoja y cerco de la corredera"""
+    M.rect(x, y0, x + d * 3, y0 + 2, "epdm", "D-CORTE-FINO")
+    n = 5
+    for i in range(n):
+        xx = x + d * (0.4 + i * 0.55)
+        M.line([(xx, y0 + 2), (xx + d * 0.3, y1)], "D-CORTE-FINO")
+
+
+def cordon(x, y, r=5):
+    """fondo de junta (cordón de polietileno) bajo el sellado"""
+    M.circle(x, y, r, "blanco", "D-CORTE-FINO")
+
+
+def acristalamiento(xc, comp, y_edge, y_face, d, int_lo, hx0, hx1):
+    """recibido del vidrio en la hoja: calzo de apoyo bajo el canto, juntas EPDM de acristalar a ambas caras
+    y junquillo clipado en el lado interior (int_lo=True si el interior está hacia x decrecientes).
+    d = +1 perfil inferior (el vidrio sube desde la cara y_face), -1 perfil superior."""
+    t = sum(comp)
+    g0, g1 = xc - t / 2, xc + t / 2
+    M.rect(g0, y_edge - d * 5, g1, y_edge, "neopreno", "D-CORTE-FINO")                # calzo / calzo perimetral
+    M.rect(g0 - 3.5, y_face, g0, y_face + d * 11, "epdm", "D-CORTE-FINO")
+    M.rect(g1, y_face, g1 + 3.5, y_face + d * 11, "epdm", "D-CORTE-FINO")
+    ya, yb = sorted((y_face, y_face + d * 19))
+    yc, yd = sorted((y_face, y_face + d * 15))
+    if int_lo:
+        _dibuja(_hueco(hx0 + 1, ya, g0 - 3.5, yb, t=1.4), "alu")      # junquillo
+        M.rect(g1 + 3.5, yc, hx1 - 1, yd, "alu", "D-CORTE-FINO")       # labio fijo
     else:
-        M.rect(x0, y0, x1, y1, "alu", "D-CORTE-FINO")
+        _dibuja(_hueco(g1 + 3.5, ya, hx1 - 1, yb, t=1.4), "alu")
+        M.rect(hx0 + 1, yc, g0 - 3.5, yd, "alu", "D-CORTE-FINO")
 
 
 def vidrio(xc, y0, y1, comp=(6, 16, 4)):
-    """doble acristalamiento: hoja ext | cámara argón | hoja int (centrado en xc)"""
+    """doble acristalamiento: hoja ext | cámara argón | hoja int (centrado en xc).
+    Intercalario de acero inoxidable/warm-edge con tamiz y doble sellado (butilo + polisulfuro)"""
     t = sum(comp)
     x = xc - t / 2
     for i, e in enumerate(comp):
         if i % 2 == 0:
             M.rect(x, y0, x + e, y1, "vidrio", "D-CORTE-FINO")
+            if e >= 8:                                                    # laminar 4+4: lámina de butiral
+                M.line([(x + e / 2, y0 + 1), (x + e / 2, y1 - 1)], "D-CORTE-FINO")
         else:
-            M.rect(x, y0, x + e, y0 + 12, "acero", "D-CORTE-FINO")      # intercalario
-            M.rect(x, y1 - 12, x + e, y1, "acero", "D-CORTE-FINO")
+            M.rect(x + 0.5, y0 + 4, x + e - 0.5, y0 + 14, "acero", "D-CORTE-FINO")      # intercalario
+            M.rect(x + 0.5, y1 - 14, x + e - 0.5, y1 - 4, "acero", "D-CORTE-FINO")
+            M.rect(x, y0, x + e, y0 + 4, "sellado", "D-CORTE-FINO")                  # sellado secundario
+            M.rect(x, y1 - 4, x + e, y1, "sellado", "D-CORTE-FINO")
         x += e
 
 
@@ -204,12 +324,13 @@ def fachada_oeste(n, ventana=True, last=False):
 
 
 def ventana_oeste(L, sill, head):
-    """Ventana oscilobatiente de aluminio RPT (Cortizo COR-70, marco 70) recibida a la HOJA PRINCIPAL
+    """Ventana oscilobatiente de aluminio RPT (ITESAL IT-71 RPT, marco 71,2) recibida a la HOJA PRINCIPAL
     sobre premarco de aluminio relleno de aislamiento que enlaza con el aislamiento de la cámara
     (DB-HS 1, 2.3.3.6; detalle de clase: carpintería de aluminio con premarco relleno de aislamiento)"""
     x0, x1 = 4280, 4350                    # cerco 70 dentro del espesor de la hoja (mocheta exterior 40)
     pm1 = XW["mw"][0] + 2                  # el premarco llega hasta el aislamiento
     m0 = XW["mono"][0]
+    vidrio(x0 + 33, sill + 81, head - 81, (8, 20, 6))                                    # 4+4 lam. / 20 Ar / 6 BE
     # ---------------- ALFÉIZAR
     # vierteaguas (DB-HS 1 2.3.3.6): vuelo 60 mm, pte. 11º (> 10º), goterón a 37 mm del paramento (> 20 mm),
     # talón bajo el premarco y entrega lateral de 20 mm en las jambas (ver planta)
@@ -222,14 +343,12 @@ def ventana_oeste(L, sill, head):
     M.memb([(m0 + 10, sill - 77), (vb + 2, sill - 77), (vb + 2, sill - 30)], 3)           # lámina bajo vierteaguas
     M.rect(x0, sill - 30, pm1, sill, "alu", "D-CORTE-FINO")                                # premarco tubular
     M.rect(x0 + 2, sill - 28, pm1 - 2, sill - 2, "xps", "D-CORTE-FINO")
-    perfil_h(x0, x1, sill, sill + 55)                                                      # cerco
-    perfil_h(x0, x1, sill + 55, sill + 125)                                                # hoja (mismo plano que el cerco)
+    itesal_71(x0, sill, 1)                                                                 # marco + hoja reales
     M.rect(x0 - 6, sill - 32, x0, sill - 22, "sellado", "D-CORTE-FINO")                    # sellado exterior
     M.rect(pm1, sill - 20, XW_INT + 25, sill, "madera", "D-CORTE-FINO")                    # tablero alféizar interior
     M.rect(x1, sill, pm1, sill + 6, "sellado", "D-CORTE-FINO")
     # ---------------- DINTEL
-    perfil_h(x0, x1, head - 125, head - 55)
-    perfil_h(x0, x1, head - 55, head)
+    itesal_71(x0, head, -1)
     M.rect(x0, head, pm1, head + 30, "alu", "D-CORTE-FINO")                                # premarco tubular
     M.rect(x0 + 2, head + 2, pm1 - 2, head + 28, "xps", "D-CORTE-FINO")
     lp0, lp1 = XW["lp"]
@@ -246,32 +365,88 @@ def ventana_oeste(L, sill, head):
     M.rect(x1, head - 6, pm1, head, "sellado", "D-CORTE-FINO")
     M.poly([(XW_INT - 2, head + 17), (XW_INT + 2, head + 17), (XW_INT + 2, head + 45), (XW_INT, head + 45),
             (XW_INT, head + 19), (XW_INT - 2, head + 19)], "acero", "D-CORTE-FINO")
-    vidrio((x0 + x1) / 2, sill + 95, head - 95, (4, 16, 4))
+
+
+_IT71 = None
+
+
+def itesal_71(x0, y0, d=1):
+    """marco + hoja de la oscilobatiente de aluminio RPT ITESAL IT-71 con la geometría REAL del fabricante
+    (catálogo IT-71 RPT, sección superior e inferior C-D a escala 1:1: marco 71,2, altura marco+hoja 92,7,
+    varillas de poliamida, juntas EPDM central y de acristalar, calzos y espumas).
+    d=+1: travesaño inferior con base en y0; d=-1: travesaño superior con cara superior en y0."""
+    global _IT71
+    import json as _j
+    if _IT71 is None:
+        _IT71 = _j.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fuentes",
+                                           "itesal_it71_vertical.json")))
+    g = _IT71["inf" if d > 0 else "sup"]
+    T = lambda u, w: (x0 - 7.0 + u, y0 + d * w)
+    from shapely.geometry import Polygon as _P
+    for l in g["perfil"]:
+        if len(l) >= 4 and abs(l[0][0] - l[-1][0]) < 0.2 and abs(l[0][1] - l[-1][1]) < 0.2:
+            M.shape(_P([T(*q) for q in l]).buffer(0), "blanco", "D-CORTE-FINO")
+    for l in g["perfil"]:
+        M.line([T(*q) for q in l], "D-CORTE-FINO")
+    for l in g["detalle"]:
+        M.line([T(*q) for q in l], "D-TRAMA")
 
 
 # ------------------------------------------------------------ fachada ESTE
+_C4600 = None
+
+
+def cortizo_4600(y0, d=1):
+    """marco + hoja exterior de la corredera elevable Cortizo 4600 HI con la geometría REAL de los perfiles
+    (extraída de la ficha técnica de Cortizo, sección marco 160,6 / hoja 70, varillas de poliamida 35 y 24).
+    y0: base del marco (d=+1, travesaño inferior) o cara superior del marco (d=-1, travesaño superior).
+    Coordenadas locales: u en el sentido del vidrio, v profundidad desde la cara exterior (x = XC1 - v)."""
+    global _C4600
+    import json as _j
+    from shapely.geometry import Polygon as _P
+    if _C4600 is None:
+        _C4600 = _j.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "fuentes",
+                                           "cortizo_4600_lateral.json")))["alu"]
+    T = lambda u, v: (XC1 - v, y0 + d * u)
+    for pg in _C4600:
+        g = _P([T(*q) for q in pg["ext"]], [[T(*q) for q in h] for h in pg["int"]]).buffer(0)
+        M.shape(g, "acero")
+    R = lambda u0, v0, u1, v1, mat: M.rect(*T(u0, v0), *T(u1, v1), mat, "D-CORTE-FINO")
+    # rotura de puente térmico del marco (varillas de poliamida 35 mm + espuma de poliolefina)
+    R(4.5, 106, 8.0, 135, "poliamida"); R(20.5, 106, 24.0, 135, "poliamida"); R(8.0, 109, 20.5, 132, "espuma")
+    # rotura de puente térmico de la hoja (varillas 24 mm + espuma)
+    R(46.0, 11.5, 49.5, 27.5, "poliamida"); R(136.0, 11.5, 139.5, 27.5, "poliamida")
+    R(49.5, 13.5, 66.0, 25.5, "espuma")
+    # vidrio 4+4 lam. / 16 Ar / 6 BE (v 13,5–43,5): calzo, juntas EPDM de acristalar
+    R(112.0, 13.5, 117.0, 43.5, "neopreno")
+    R(124.0, 10.0, 142.0, 13.5, "epdm"); R(124.0, 43.5, 142.0, 47.0, "epdm")
+    # rodamiento regulable del sistema elevable (en el carril exterior) y felpudos
+    if d > 0:
+        M.circle(*T(30.0, 35.0), 9, "blanco", "D-CORTE-FINO"); M.circle(*T(30.0, 35.0), 3.5, "acero", "D-CORTE-FINO")
+    for vv in (-1.5, 71.5):
+        R(43.0, vv, 57.0, vv + 2.5, "epdm")
+    return T
+
+
 def fachada_este(n):
-    """carpintería corredera elevable Cortizo 4600 HI de suelo a techo (planta n)"""
+    """carpintería corredera elevable Cortizo 4600 HI de suelo a techo (planta n), perfiles reales"""
     L = SAT(n)
     Ln = L + 3000 if n > 0 else H_PB
     head = L + 2450 if n > 0 else H_PB - 550         # 5 cm bajo el falso techo
     hc = 2500 if n > 0 else H_PB - 500
-    # cerco inferior: canaleta/carril sobre base de nivelación (sobre la losa)
-    M.rect(XC0, L - 100, XC1, L - 70, "xps", "D-CORTE-FINO")           # perfil de arranque aislante (sin puente térmico)
-    M.rect(XC0, L - 70, XC1, L - 62, "acero", "D-CORTE-FINO")           # premarco
-    perfil_h(XC0, XC1, L - 62, L - 10)
-    # hojas (70) — hoja exterior en corte con su vidrio
-    hx0, hx1 = XC0 + 86, XC0 + 156
-    perfil_h(hx0, hx1, L - 10, L + 95)
-    perfil_h(hx0, hx1, head - 165, head - 60)
-    vidrio((hx0 + hx1) / 2, L + 75, head - 145, (8, 16, 6))   # 4+4 lam. / 16 Ar / 6 BE
-    # hoja interior en proyección
-    ix0, ix1 = XC0 + 12, XC0 + 82
-    M.line([(ix0, L - 10), (ix0, head - 60)], "D-PROYECCION")
-    M.line([(ix1, L - 10), (ix1, head - 60)], "D-PROYECCION")
-    # cerco superior
-    perfil_h(XC0, XC1, head - 60, head)
+    yb = L - 62                                      # base del marco
+    # cerco inferior sobre perfil de arranque aislante (sin puente térmico) y premarco de acero galvanizado
+    M.rect(XC0, L - 100, XC1, L - 70, "xps", "D-CORTE-FINO")
+    M.rect(XC0, L - 70, XC1, L - 62, "acero", "D-CORTE-FINO")
+    cortizo_4600(yb, 1)
+    # cerco superior (misma sección, invertida) bajo el premarco
+    cortizo_4600(head, -1)
     M.rect(XC0, head, XC1, head + 8, "acero", "D-CORTE-FINO")
+    # vidrio de la hoja exterior en corte: 4+4 laminar / 16 argón / 6 bajo emisivo
+    vidrio(XC1 - 28.5, yb + 117, head - 117, (8, 16, 6))
+    # hoja interior (2º carril) en proyección
+    for v in (88, 158):
+        M.line([(XC1 - v, yb + 43), (XC1 - v, head - 43)], "D-PROYECCION")
     # cierre del capialzado: lana + chapa plegada exterior + PYL interior
     M.rect(XE["mw"][0], head + 8, XE["mw"][1], Ln - 300, "lana", "D-CORTE-FINO")
     M.rect(XE["mw"][1], head + 8, XE["mw"][1] + 3, Ln - 300, "alu", "D-CORTE-FINO")
@@ -280,9 +455,10 @@ def fachada_este(n):
     # jamba en proyección (trasdosado y hoja exterior a ambos lados del hueco)
     for x in (XE["pyl"][0], XE["lp"][0], XE["mono"][1]):
         M.line([(x, L), (x, head)], "D-PROYECCION")
-    # sellados
+    # sellados de silicona neutra sobre cordón de fondo de junta
     M.rect(XC1, L - 62, XC1 + 8, L - 50, "sellado", "D-CORTE-FINO")
     M.rect(XC1, head - 8, XC1 + 8, head + 8, "sellado", "D-CORTE-FINO")
+    cordon(XC1 + 6, L - 44, 5); cordon(XC1 + 6, head - 14, 5)
 
 
 def balcon(n):
@@ -294,6 +470,7 @@ def balcon(n):
     # losa del voladizo (canto 200 en arranque) con pendiente superior y goterón
     M.poly([(xs, t0), (xe, t0 - drop), (xe, L - 300), (xe - 40, L - 300), (xe - 40, L - 285), (xe - 55, L - 285),
             (xe - 55, L - 300), (xs, L - 300)], "ha", "D-ESTRUCTURA")
+    armar(xs, xe, L - 300, t0, rc=30, hk0=False, yt1=t0 - drop)
     isokorb(XE["mw"][0], XE["mw"][1], t0)
     # impermeabilización (ESTERDAN 40 P ELAST adherida) + geotextil + mortero + gres
     M.memb([(XC0 + 10, L - 70), (XC1 + 20, L - 70), (XC1 + 20, t0 + 4), (xe - 4, t0 - drop + 4), (xe - 4, t0 - drop - 60)], 5)
@@ -394,6 +571,7 @@ def galeria(n):
     t0 = L - 100
     xs, xe = XW["mw"][0], XP0
     M.rect(xe, L - 300, xs, t0, "ha", "D-ESTRUCTURA")
+    armar(xe, xs, L - 300, t0, rc=30, hk1=False)
     M.rect(xe + 40, L - 300, xe + 55, L - 285, "aire", "D-CORTE-FINO")    # goterón
     isokorb(XW["mw"][0], XW["mw"][1], t0)
     cx0, cx1 = xe + 25, xe + 175                                           # canal de borde
@@ -470,6 +648,7 @@ techo(L7, XW_INT, XC0 - 55)
 # --- terraza comunitaria +16,00 sobre la galería de P4 (exterior): sin aislamiento
 t7 = L7 - 100
 M.rect(XP0, L7 - 300, XW["mw"][0], t7, "ha", "D-ESTRUCTURA")
+armar(XP0, XW["mw"][0], L7 - 300, t7, rc=30, hk1=False)
 M.rect(XP0 + 40, L7 - 300, XP0 + 55, L7 - 285, "aire", "D-CORTE-FINO")    # goterón
 isokorb(XW["mw"][0], XW["mw"][1], t7)
 SUM_T = 2560 + GX                                                              # sumidero terraza
@@ -532,11 +711,15 @@ for cx, r in ((3800, 170), (4050, 140)):
 RT = ROOF - 100           # cara superior de la losa de cubierta (24.900)
 # losa interior (hasta la cara interior de la cámara) + vuelo este con Isokorb
 M.rect(XSL0, ROOF - 400, XSL1, RT, "ha", "D-ESTRUCTURA")
+armar(XSL0, XSL1, ROOF - 400, RT)
 isokorb(XE["mw"][0], XE["mw"][1], RT)
 M.rect(XE["mw"][1], ROOF - 300, XB1, RT, "ha", "D-ESTRUCTURA")
+armar(XE["mw"][1], XB1, ROOF - 300, RT, rc=30, hk0=False)
 # petos de HA e=150 (oeste sobre la losa, este sobre el vuelo) hasta +25,50
 M.rect(XSL0, RT, XSL0 + 150, PT, "ha", "D-ESTRUCTURA")
 M.rect(XB1 - 150, RT, XB1, PT, "ha", "D-ESTRUCTURA")
+armar_v(XSL0, XSL0 + 150, RT, PT, rc=30)
+armar_v(XB1 - 150, XB1, RT, PT, rc=30, d=-1)
 # fachada oeste: hoja exterior pasante hasta coronación (ver fachada_oeste(7, ventana=False, last=True)      # la sección pasa por un paño ciego (composición completa del muro))
 # llaves de atado de la hoja exterior al canto (varilla inox)
 for yy in (ROOF - 250, ROOF + 200):
@@ -665,6 +848,8 @@ L0 = 0
 XS_ = XW["mono"][0]
 M.poly([(PAT0, -550), (XS_ + 300, -550), (XS_ + 300, -400), (11400, -400), (11400, -100), (XS_, -100),
         (XS_, -250), (PAT0, -250)], "ha", "D-ESTRUCTURA")
+armar(PAT0, XS_ + 300, -550, -250, rc=35, hk1=False)
+armar(XS_ + 300, 11400, -400, -100, rc=35, hk0=False)
 suelo_int(0, XW_INT, XC0)
 # aislamiento bajo forjado en el techo del garaje: lana mineral 60 (+ retorno 600 en el muro)
 M.rect(XG0, -610, XS_ + 300, -550, "lana", "D-CORTE-FINO")
@@ -716,18 +901,18 @@ M.rect(WX0 + 120, ZT - 2, WX0 + 180, ZT + 30, "epdm", "D-CORTE-FINO")       # ju
 # esperas del muro Ø16 c/20 con pie sobre la parrilla y solape 700, muro con dos mallas (verticales Ø16 / Ø12 c/20,
 # horizontales Ø10 c/20 por fuera), anclaje en patilla en la losa de PB; solera con mallazo ME 15x15 Ø6
 RC = 50
-M.memb([(10550 + RC, ZB + 250), (10550 + RC, ZB + RC), (11950 - RC, ZB + RC), (11950 - RC, ZB + 250)], 10, "D-ARMADO")
+M.memb([(10550 + RC, ZB + 250), (10550 + RC, ZB + RC), (11950 - RC, ZB + RC), (11950 - RC, ZB + 250)], 6, "D-ARMADO")
 for xd in range(10650, 11900, 200):
     M.circle(xd, ZB + RC + 15, 7, "acero", "D-ARMADO")
 xi_, xe_ = WX0 + 50, WX1 - 50
-M.memb([(xi_, ZT + 700), (xi_, ZB + RC + 30), (xi_ - 320, ZB + RC + 30)], 10, "D-ARMADO")       # esperas
-M.memb([(xe_, ZT + 700), (xe_, ZB + RC + 30), (xe_ + 320, ZB + RC + 30)], 10, "D-ARMADO")
-M.memb([(xi_ + 14, ZT + 40), (xi_ + 14, -160), (xi_ - 300, -160)], 10, "D-ARMADO")            # verticales del muro
-M.memb([(xe_ - 14, ZT + 40), (xe_ - 14, -160), (xe_ - 330, -160)], 10, "D-ARMADO")
+M.memb([(xi_, ZT + 700), (xi_, ZB + RC + 30), (xi_ - 320, ZB + RC + 30)], 6, "D-ARMADO")       # esperas
+M.memb([(xe_, ZT + 700), (xe_, ZB + RC + 30), (xe_ + 320, ZB + RC + 30)], 6, "D-ARMADO")
+M.memb([(xi_ + 14, ZT + 40), (xi_ + 14, -160), (xi_ - 300, -160)], 6, "D-ARMADO")            # verticales del muro
+M.memb([(xe_ - 14, ZT + 40), (xe_ - 14, -160), (xe_ - 330, -160)], 6, "D-ARMADO")
 for yd in range(ZT + 150, -450, 200):
     M.circle(WX0 + 30, yd, 6, "acero", "D-ARMADO")
     M.circle(WX1 - 30, yd, 6, "acero", "D-ARMADO")
-M.memb([(XG0 + 50, (-4050 + DSOT)), (WX0 - 40, (-4050 + DSOT))], 10, "D-ARMADO")                                       # mallazo solera
+M.memb([(XG0 + 50, (-4050 + DSOT)), (WX0 - 40, (-4050 + DSOT))], 6, "D-ARMADO")                                       # mallazo solera
 # solera del sótano: encachado 150 + lámina PE + solera HA-25 150 fratasada
 M.rect(XG0, (-4300 + DSOT), WX0, (-4150 + DSOT), "grava", "D-CORTE-FINO")
 M.memb([(XG0, (-4150 + DSOT)), (WX0 - 10, (-4150 + DSOT))], 1.5)

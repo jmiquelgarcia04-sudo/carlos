@@ -21,23 +21,23 @@ PAPER = lambda mm: mm * ESC  # mm de papel -> unidades de modelo
 
 # --------------------------------------------------------------------- capas
 LAYERS = {   # nombre: (color ACI, grosor 1/100 mm, tipo de línea)
-    "D-CORTE":        (7, 40, "Continuous"),
-    "D-CORTE-FINO":   (7, 18, "Continuous"),
-    "D-ESTRUCTURA":   (7, 50, "Continuous"),
-    "D-PROYECCION":   (8, 13, "Continuous"),
-    "D-OCULTO":       (8, 13, "DASHED"),
-    "D-TRAMA":        (8, 5, "Continuous"),
+    "D-CORTE":        (7, 25, "Continuous"),
+    "D-CORTE-FINO":   (7, 9, "Continuous"),
+    "D-ESTRUCTURA":   (7, 30, "Continuous"),
+    "D-PROYECCION":   (8, 5, "Continuous"),
+    "D-OCULTO":       (8, 9, "DASHED"),
+    "D-TRAMA":        (9, 0, "Continuous"),
     "D-TRAMA-FONDO":  (254, 5, "Continuous"),
-    "D-IMPERM":       (7, 25, "Continuous"),
+    "D-IMPERM":       (7, 18, "Continuous"),
     "D-GEOTEXTIL":    (7, 9, "DASHED2"),
-    "D-AISLAMIENTO":  (7, 9, "Continuous"),
-    "D-VEGETACION":   (3, 9, "Continuous"),
+    "D-AISLAMIENTO":  (8, 5, "Continuous"),
+    "D-VEGETACION":   (8, 5, "Continuous"),
     "D-INSTALACIONES": (7, 25, "Continuous"),
     "D-AGUA":         (7, 18, "Continuous"),
-    "D-COTAS":        (7, 13, "Continuous"),
+    "D-COTAS":        (7, 9, "Continuous"),
     "D-NIVELES":      (7, 13, "Continuous"),
     "D-TEXTO":        (7, 13, "Continuous"),
-    "D-LLAMADAS":     (7, 9, "Continuous"),
+    "D-LLAMADAS":     (8, 5, "Continuous"),
     "D-INTERRUP":     (7, 13, "Continuous"),
     "D-ENTORNO-OSC":  (250, 25, "Continuous"),
     "D-ENTORNO":      (8, 18, "Continuous"),
@@ -45,42 +45,45 @@ LAYERS = {   # nombre: (color ACI, grosor 1/100 mm, tipo de línea)
     "D-MARCO":        (7, 35, "Continuous"),
     "D-MARCO-FINO":   (7, 13, "Continuous"),
     "D-EJES":         (1, 9, "DASHDOT"),
-    "D-ARMADO":       (7, 35, "Continuous"),
+    "D-ARMADO":       (7, 13, "Continuous"),
 }
 
 # material -> (patrón | 'SOLID' | None, escala del patrón, ángulo, rgb relleno)
 # las escalas están pensadas para leerse a 1:20 (1 mm papel = 20 unidades)
 MAT = {
-    "ha":          ("AR-CONC", 1.0, 0, (232, 232, 232)),   # hormigón armado
-    "ha_limp":     ("AR-CONC", 1.6, 0, (244, 244, 244)),   # hormigón de limpieza / solera
-    "ligero":      ("AR-SAND", 2.2, 0, None),              # hormigón aligerado (pendientes)
-    "mortero":     ("AR-SAND", 0.9, 0, None),
-    "monocapa":    ("AR-SAND", 0.6, 0, None),
+    "ha":          ("SOLID", 0, 0, (255, 255, 255)),   # hormigón armado
+    "ha_limp":     ("SOLID", 0, 0, (236, 236, 236)),   # hormigón de limpieza / solera
+    "ligero":      ("AR-SAND", 4.0, 0, (255, 255, 255)),              # hormigón aligerado (pendientes)
+    "mortero":     ("AR-SAND", 2.4, 0, (255, 255, 255)),
+    "monocapa":    ("SOLID", 0, 0, (255, 255, 255)),
     "ladrillo":    ("ANSI31", 18, 0, None),
     "lana":        (None, 0, 0, None),                      # bucles dibujados aparte
     "xps":         ("ANSI37", 9, 0, None),
     "isokorb":     ("ANSI37", 6, 0, (210, 210, 210)),
-    "pyl":         ("SOLID", 0, 0, (90, 90, 90)),
-    "gres":        ("SOLID", 0, 0, (60, 60, 60)),
-    "baldosa":     ("SOLID", 0, 0, (150, 150, 150)),
-    "madera":      ("ANSI31", 4, 90, (205, 170, 125)),
-    "madera_l":    (None, 0, 0, (205, 170, 125)),
+    "pyl":         ("SOLID", 0, 0, (205, 205, 205)),
+    "gres":        ("SOLID", 0, 0, (150, 150, 150)),
+    "baldosa":     ("SOLID", 0, 0, (215, 215, 215)),
+    "madera":      ("SOLID", 0, 0, (225, 225, 225)),
+    "madera_l":    (None, 0, 0, None),
     "acero":       ("SOLID", 0, 0, (30, 30, 30)),
-    "alu":         ("SOLID", 0, 0, (120, 120, 120)),
+    "alu":         ("SOLID", 0, 0, (255, 255, 255)),
     "alu_l":       (None, 0, 0, (175, 175, 175)),
     "neopreno":    ("SOLID", 0, 0, (20, 20, 20)),
     "impacto":     ("SOLID", 0, 0, (40, 40, 40)),
-    "terreno":     ("EARTH", 6, 45, None),
-    "relleno":     ("EARTH", 9, 45, None),
+    "terreno":     ("SOLID", 0, 0, (226, 226, 226)),
+    "relleno":     ("AR-SAND", 6.0, 0, (238, 238, 238)),
     "grava":       ("GRAVEL", 4, 0, None),
     "grava_f":     ("GRAVEL", 2.6, 0, None),
-    "sustrato":    ("AR-SAND", 2.6, 0, (196, 180, 150)),
+    "sustrato":    ("AR-SAND", 5.0, 0, (255, 255, 255)),
     "pvc":         (None, 0, 0, None),
     "aire":        (None, 0, 0, None),
-    "vidrio":      (None, 0, 0, (222, 236, 242)),
-    "piedra":      ("AR-SAND", 0.5, 0, (200, 200, 200)),
+    "vidrio":      ("SOLID", 0, 0, (255, 255, 255)),
+    "piedra":      ("SOLID", 0, 0, (225, 225, 225)),
     "sellado":     ("SOLID", 0, 0, (0, 0, 0)),
     "epdm":        ("SOLID", 0, 0, (0, 0, 0)),
+    "blanco":      ("SOLID", 0, 0, (255, 255, 255)),
+    "poliamida":   ("SOLID", 0, 0, (70, 70, 70)),
+    "espuma":      ("ANSI37", 3, 0, (235, 235, 235)),
     "poche":       ("SOLID", 0, 0, (208, 208, 208)),      # terreno en sombra (estilo de la sección del proyecto)
 }
 
@@ -111,6 +114,18 @@ class Model:
         if not p.is_valid:
             p = p.buffer(0)
         self.items.append(Item("poly", p, mat, layer))
+
+    def shape(self, geom, mat, layer="D-CORTE-FINO"):
+        """geometría shapely ya construida (p. ej. perfiles huecos con cámaras)"""
+        if geom.is_empty:
+            return
+        for g in getattr(geom, "geoms", [geom]):
+            if g.geom_type != "Polygon":
+                continue
+            # contorno relleno + cámaras en blanco encima (el relleno con huecos no se respeta al trazar)
+            self.items.append(Item("poly", Polygon(g.exterior.coords), mat, layer))
+            for h in g.interiors:
+                self.items.append(Item("poly", Polygon(h.coords), "blanco", layer))
 
     def circle(self, cx, cy, r, mat=None, layer="D-CORTE-FINO", n=48):
         pts = [(cx + r * math.cos(2 * math.pi * i / n), cy + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
