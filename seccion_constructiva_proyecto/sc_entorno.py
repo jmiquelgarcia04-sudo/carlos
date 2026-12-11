@@ -91,7 +91,7 @@ def T(X, Y):
     return (13250 - (X - 175.0) * 200, (217.51 - Y) * 200)
 
 
-def build(xmin, ymin, ymax):
+def build(xmin, ymin, ymax, solo_figuras=False):
     from shapely.geometry import LineString
     E = Model()
     clipm = box(xmin, ymin, 13950, ymax)
@@ -129,7 +129,10 @@ def build(xmin, ymin, ymax):
             nseg = sum(len(q[1] if isinstance(q, tuple) else q) - 1 for q in P["polys"])
             figura = abs(P["c"] - 0.73) < 0.02 or (small and (nseg >= 6 or any(isinstance(q, tuple) for q in P["polys"])))
             if figura:                      # personas, mobiliario, plantas: enteros
-                keep.append(pts)
+                if not solo_figuras or abs(P["c"] - 0.73) < 0.02:
+                    keep.append(pts)
+                continue
+            if solo_figuras:                # tramos a 1/20: sin líneas de fondo sueltas
                 continue
             if curve:                       # vegetación del patio (las vías en perspectiva del lado este no)
                 if min(x for x, _ in pts) > XP[2][0]:
@@ -161,6 +164,16 @@ def build(xmin, ymin, ymax):
             for pp in getattr(gg, "geoms", [gg]):
                 if pp.geom_type == "Polygon" and pp.area > 1000:
                     E.poly(list(pp.exterior.coords), "poche", "D-CORTE-FINO")
+    # terreno bajo la cota del sótano del proyecto, hasta debajo de la cimentación
+    E.rect(xmin, -5600, 1040, -4300, "poche", "D-CORTE-FINO")
+    E.rect(1040, -5600, 1340, -5200, "terreno", "D-CORTE-FINO")
+    # impermeabilización del trasdós del muro del patio inglés (como el muro de sótano: IMPRIDAN + ESTERDAN
+    # 30 P ELAST + DANODREN H15 PLUS) y relleno de grava junto a la zapata
+    E.memb([(790, -4596), (1036, -4596), (1036, -700)], 4)
+    E.rect(1000, -4596, 1032, -700, "blanco", "D-CORTE-FINO")
+    for yy in range(-4560, -720, 44):
+        E.line([(1032, yy), (1018, yy + 11), (1032, yy + 22)], "D-CORTE-FINO")
+    E.line([(1000, -4596), (1000, -700)], "D-GEOTEXTIL")
     # muro del patio inglés (cara exterior = muro de sótano de la lámina 11) con su zapata
     E.rect(1040, -4600, 1340, -550, "ha", "D-ESTRUCTURA")
     E.rect(790, -5200, 1590, -4600, "ha", "D-ESTRUCTURA")

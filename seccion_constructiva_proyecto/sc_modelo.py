@@ -28,6 +28,7 @@ M = Model()
 # geometría: 'base' (láminas L-02, A3, SC) o 'proyecto' (medidas exactas de la sección A-A' de la lámina 11:
 # PB 3,70 · sótano -4,30 · galería 3,20 m · muro del patio inglés)
 import os as _os
+from shapely.geometry import Polygon, box
 PROY = _os.environ.get("SC_GEOM") == "proyecto"
 H_PB = 3700 if PROY else 4000
 DSOT = -300 if PROY else 0
@@ -313,6 +314,8 @@ def fachada_oeste(n, ventana=True, last=False):
         M.rect(mw0, head + 32, mw1, PT if last else top_g, "lana", "D-CORTE-FINO")
     else:
         M.rect(mw0, base, mw1, PT if last else top_g, "lana", "D-CORTE-FINO")
+    # rodapié de madera lacada 12 x 70 sobre el pavimento, contra el trasdosado
+    M.rect(XW_INT, L, XW_INT + 12, L + 70, "madera", "D-CORTE-FINO")
     # trasdosado Pladur
     t0, t1 = XW["mont"]; p1 = XW["pyl"][1]
     if ventana:
@@ -858,7 +861,13 @@ M.rect(XS_ + 360, -460, 11100, -400, "lana", "D-CORTE-FINO")
 M.rect(11040, -1060, 11100, -460, "lana", "D-CORTE-FINO")
 M.rect(XG0, -622, XS_ + 372, -610, "pyl", "D-CORTE-FINO")
 M.rect(XS_ + 360, -610, XS_ + 372, -472, "pyl", "D-CORTE-FINO")
-M.rect(XS_ + 372, -472, 11100, -460, "pyl", "D-CORTE-FINO")
+M.rect(XS_ + 372, -472, 11028, -460, "pyl", "D-CORTE-FINO")
+# retorno de 60 cm en el muro este (puente térmico losa-muro): la misma placa lo protege y lo cierra
+# por abajo con un perfil angular de remate (no queda lana vista en el garaje)
+M.rect(11028, -1072, 11040, -460, "pyl", "D-CORTE-FINO")
+M.rect(11028, -1072, 11100, -1060, "pyl", "D-CORTE-FINO")
+M.poly([(11024, -1076), (11100, -1076), (11100, -1073), (11027, -1073), (11027, -1030), (11024, -1030)],
+       "acero", "D-CORTE-FINO")
 # fachada este PB: corredera Cortizo 4600 HI (escaparate) con cierre superior
 fachada_este(0)
 # fachada oeste PB (a patio): misma composición de doble hoja
@@ -919,8 +928,13 @@ M.memb([(XG0, (-4150 + DSOT)), (WX0 - 10, (-4150 + DSOT))], 1.5)
 M.rect(XG0, (-4150 + DSOT), WX0 - 10, (-4000 + DSOT), "ha_limp", "D-CORTE-FINO")
 M.rect(WX0 - 10, (-4150 + DSOT), WX0, (-4000 + DSOT), "impacto", "D-CORTE-FINO")           # junta perimetral
 # terreno natural bajo la cimentación
-M.poly([(XG0, (-4300 + DSOT)), (10550, (-4300 + DSOT)), (10550, ZB), (10450, ZB), (10450, ZB - 100), (13900, ZB - 100),
-        (13900, (-5600 + DSOT)), (XG0, (-5600 + DSOT))], "terreno", "D-CORTE-FINO")
+_terr = Polygon([(XG0, (-4300 + DSOT)), (10550, (-4300 + DSOT)), (10550, ZB), (10450, ZB), (10450, ZB - 100), (13900, ZB - 100),
+                 (13900, (-5600 + DSOT)), (XG0, (-5600 + DSOT))])
+if PROY:   # zapata del muro del patio inglés (790–1590) bajo el arranque de la solera
+    _terr = _terr.difference(box(790, -5200, 1590, -4600)).difference(box(690, -5300, 1690, -5200))
+M.shape(_terr.buffer(0), "terreno", "D-CORTE-FINO")
+if PROY:   # junta perimetral de la solera contra el muro del patio inglés
+    M.rect(XG0, (-4150 + DSOT), XG0 + 10, (-4000 + DSOT), "impacto", "D-CORTE-FINO")
 # trasdós del muro (Danosa MUR1): IMPRIDAN 100 + ESTERDAN 30 P ELAST + DANODREN H15 PLUS
 M.memb([(11950, ZT + 4), (WX1 + 4, ZT + 4), (WX1 + 4, 150)], 4)
 M.nodular_v(WX1 + 8, ZT + 10, -80, h=8, p=22, out=1)

@@ -755,7 +755,7 @@ def sc03():
         (10400, -5, "GRES + MORTERO 75 + IMPACTODAN 10"),
         (10400, -250, "LOSA DE HA e=30 cm"),
         (10400, -430, "LANA MINERAL 60 + PLACA DE ACABADO"),
-        (11070, -800, "RETORNO DEL AISLAMIENTO EN EL MURO (60 cm)"),
+        (11070, -800, "RETORNO 60 cm LANA MINERAL + PLACA (PUENTE TÉRMICO LOSA-MURO)"),
         (11250, -1150, "MURO DE SÓTANO HA-30 e=30 cm"),
     ]
     S.label(V2, lft, "L", mid + 14, ymin=245, ymax=515, gap=3.5)
@@ -2279,6 +2279,7 @@ def sc_entrega():
     sat = MP.SAT
     S = SheetE()
     ENT = sc_entorno.build(-4100, -5450, 21000)
+    ENT20 = sc_entorno.build(-4100, -5450, 21000, solo_figuras=True)
     # ------------------------------------------------------------ fila 1: sección de referencia E 1/100
     yt = EH - 48.0
     S.text(16, yt, "SECCIÓN A-A' · E 1/100", 3.2)
@@ -2376,7 +2377,7 @@ def sc_entrega():
         X = XE if L_ in "AC" else XWs
         Y = YA if L_ in "AB" else YC
         V[L_] = View(x0, y0, x1, y1, X=S.ox + mm(X), Y=S.oy + mm(Y), k=1.0, breaks=False, mirror=True)
-        V[L_].render(OUT, ENT)
+        V[L_].render(OUT, ENT20)
         V[L_].render(OUT, MP.M)
     # interrupciones (discontinuas)
     xm = XE + (13950 - 10400) / 20.0 + 4.5
