@@ -211,7 +211,8 @@ def plot_reg(xp, yb, yt):
 
 def baldosas(x0, x1, y0, juntas, h=20):
     """baldosa porcelánica 600x600x20 entre juntas abiertas de 3 mm"""
-    xs = [x0] + sum([[j - 1.5, j + 1.5] for j in juntas], []) + [x1]
+    # junta abierta de 3 mm sobre la cabeza del plot; a E 1/20 se grafía a 12 mm para que se lea
+    xs = [x0] + sum([[j - 6, j + 6] for j in juntas], []) + [x1]
     for a, b in zip(xs[0::2], xs[1::2]):
         if b - a > 1:
             M.rect(a, y0, b, y0 + h, "baldosa", "D-CORTE-FINO")
@@ -875,10 +876,10 @@ for a, b in ((xg_w[1] + 8, xg_e[0] - 8),):
 # perfiles separadores grava/sustrato: perfil en L de aluminio perforado (tipo ZinCo), ala vertical h 60
 # enrasada con el sustrato y ala horizontal de 100 bajo la grava, que la sujeta con su peso
 for x, s in ((xg_w[1], -1), (xg_e[0], 1)):
-    M.rect(x - 2, fpr(x) + 140, x + 2, fpr(x) + 205, "alu", "D-CORTE-FINO")
-    M.rect(min(x, x + s * 100), fpr(x) + 140, max(x, x + s * 100), fpr(x) + 143, "alu", "D-CORTE-FINO")
-    for yy in (fpr(x) + 160, fpr(x) + 180):                      # perforaciones (drenaje lateral)
-        M.rect(x - 2, yy, x + 2, yy + 6, "blanco", "D-CORTE-FINO")
+    M.rect(x - 4, fpr(x) + 140, x + 4, fpr(x) + 210, "acero", "D-CORTE")
+    M.rect(min(x, x + s * 100), fpr(x) + 140, max(x, x + s * 100), fpr(x) + 145, "acero", "D-CORTE")
+    for yy in (fpr(x) + 158, fpr(x) + 182):                      # perforaciones (drenaje lateral)
+        M.rect(x - 4, yy, x + 4, yy + 8, "blanco", "D-CORTE-FINO")
 # remate perimetral: banda de refuerzo + banda de terminación + perfil Danosa + sellado
 for xw, s in ((xin0, 1), (xin1, -1)):
     y = PT - 110

@@ -206,7 +206,7 @@ def sc00():
         (4495, L7_ + 1400, "TRASDOSADO PLADUR 95 (70-35) MW"),
         (4232, L7_ + 700, "MONOCAPA e=15 mm (R1 · DB-HS 1)"),
         (4236, SUBS_TOP + 236, "REMONTE LÁMINA ANTIRRAÍCES 20 cm + PERFIL + SELLADO"),
-        (3800, L7_ + 200, "JARDINERA: SUSTRATO DANOGREEN 25–33 cm + DANODREN JARDÍN"),
+        (3800, L7_ + 200, "JARDINERA: SUSTRATO DANOGREEN 25-33 cm + DANODREN JARDÍN"),
         (XP0 - 15, TER + 1078, "PASAMANOS DE MADERA A +1,10 m"),
         (XP0 - 15, TER + 600, "BARANDILLA DE ACERO ANCLADA AL CANTO (SIN PRETIL)"),
         (XP0 - 4, TER - 60, "PERFIL DE BORDE EN Z CON GOTERÓN"),
@@ -442,7 +442,7 @@ def panel_constructivo(S):
     S.text(x0, y, "HUECOS", 2.4)
     y -= 3.0
     S.line([(x0, y), (x0 + 138, y)], "D-MARCO")
-    for a, c in (("CORREDERA CORTIZO 4600 HI · 4+4 AC./16 Ar/6 BE (ESTE)", "Uw ≈ 1,1–1,3"),
+    for a, c in (("CORREDERA CORTIZO 4600 HI · 4+4 AC./16 Ar/6 BE (ESTE)", "Uw ≈ 1,1-1,3"),
                  ("OSCILOBATIENTE ITESAL IT-71 · 4+4/20 Ar/6 BE (OESTE)", "Uw ≈ 1,5")):
         S.text(x0 + 1.5, y - 3.3, a, 1.5); S.text(x0 + 136.5, y - 3.3, c, 1.5, "RIGHT")
         y -= 4.6
@@ -622,7 +622,7 @@ def sc02():
         (4220, sill7 - 45, "VIERTEAGUAS DE PIEDRA ARTIFICIAL PTE. 11º CON GOTERÓN, SOBRE LÁMINA IMPERMEABLE"),
         (4236, SUBS_TOP + 236, "REMONTE DE LA LÁMINA ANTIRRAÍCES 20 cm SOBRE SUSTRATO + PERFIL DANOSA + SELLADO"),
         (3850, SUBS_TOP + 230, "VEGETACIÓN ARBUSTIVA / TAPIZANTE DE BAJO CONSUMO HÍDRICO"),
-        (3800, L7_ + 200, "SUSTRATO DANOGREEN (SEMI-INTENSIVO) e=25–33 cm"),
+        (3800, L7_ + 200, "SUSTRATO DANOGREEN (SEMI-INTENSIVO) e=25-33 cm"),
         (3644, L7_ + 260, "PERFIL DE CONTENCIÓN EN L DE ACERO GALVANIZADO PERFORADO h=40 cm"),
         (4300, L7_ + 1500, "PAÑO CIEGO EN P5: HOJA PRINCIPAL CONTINUA + AISLAMIENTO (VER SC-06)"),
         (XP0 - 15, TER + 1078, "PASAMANOS DE MADERA A +1,10 m SOBRE EL PAVIMENTO DE LA TERRAZA"),
@@ -860,7 +860,7 @@ def sc04():
     V = S.view((3420, 15560, 4700, 16780), mid + 140, 340, k=K)
     it = [
         (3850, SUBS_TOP + 200, "VEGETACIÓN"),
-        (3700, L7 + 250, "SUSTRATO e=25–33 cm"),
+        (3700, L7 + 250, "SUSTRATO e=25-33 cm"),
         (3644, L7 + 120, "PERFIL L GALVANIZADO PERFORADO"),
         (3800, fp(3800) + 34, "GEOTEXTIL FILTRANTE"),
         (3800, fp(3800) + 22, "DANODREN JARDÍN"),
@@ -1127,7 +1127,7 @@ def sc05():
     # huecos
     S.text(x0, y, "HUECOS", 2.4)
     y -= 3.0
-    hx = [("CORREDERA ELEVABLE CORTIZO 4600 HI (ESTE)", "VIDRIO 4+4 ACÚSTICO/16 Ar/6 BE", "Uw ≈ 1,1–1,3 (FICHA: DESDE 0,9)"),
+    hx = [("CORREDERA ELEVABLE CORTIZO 4600 HI (ESTE)", "VIDRIO 4+4 ACÚSTICO/16 Ar/6 BE", "Uw ≈ 1,1-1,3 (FICHA: DESDE 0,9)"),
           ("OSCILOBATIENTE ITESAL IT-71 RPT (OESTE)", "VIDRIO 4+4/20 Ar/6 BE", "Uw ≈ 1,5 (EN ISO 10077, ESTIMADO)")]
     S.line([(x0, y), (x0 + 138, y)], "D-MARCO")
     for a, b, cc in hx:
@@ -1738,7 +1738,7 @@ def sc02b():
         (4232, L7_ + 2300, "MONOCAPA e=15 mm (R1)"),
         (4300, L7_ + 2100, "HOJA PRINCIPAL LADRILLO PERFORADO 11,5 (C1)"),
         (4236, SUBS_TOP + 236, "REMONTE LÁMINA ANTIRRAÍCES 20 cm + PERFIL"),
-        (3800, L7_ + 200, "SUSTRATO DANOGREEN 25–33 cm + DANODREN"),
+        (3800, L7_ + 200, "SUSTRATO DANOGREEN 25-33 cm + DANODREN"),
         (XP0 - 15, TER + 1078, "PASAMANOS DE MADERA A +1,10 m"),
         (XP0 - 15, TER + 600, "BARANDILLA DE ACERO ANCLADA AL CANTO"),
         (XP0 - 4, TER - 60, "PERFIL DE BORDE EN Z CON GOTERÓN"),
@@ -2013,7 +2013,7 @@ def a3_serie():
         (4232, L7_ + 2300, "MONOCAPA e=15 mm (R1)"),
         (4300, L7_ + 2100, "HOJA PRINCIPAL LADRILLO PERFORADO 11,5 (C1)"),
         (4236, SUBS_TOP + 236, "REMONTE LÁMINA ANTIRRAÍCES 20 cm + PERFIL + SELLADO"),
-        (3800, L7_ + 200, "JARDINERA: SUSTRATO DANOGREEN 25–33 cm + DANODREN JARDÍN"),
+        (3800, L7_ + 200, "JARDINERA: SUSTRATO DANOGREEN 25-33 cm + DANODREN JARDÍN"),
         (XP0 - 15, TER + 1078, "PASAMANOS DE MADERA A +1,10 m"),
         (XP0 - 15, TER + 600, "BARANDILLA DE ACERO ANCLADA AL CANTO (SIN PRETIL)"),
         (XP0 - 4, TER - 60, "PERFIL DE BORDE EN Z CON GOTERÓN"),
@@ -2318,10 +2318,10 @@ class SheetE(Sheet):
         self.rect(8, 8, W - 8, H - 8, "D-MARCO")
         self.line([(8, H - 38), (W - 8, H - 38)], "D-MARCO")
         self.line([(W - 46, H - 38), (W - 46, H - 8)], "D-MARCO")
-        self.text(16, H - 21, "SECCIÓN CONSTRUCTIVA A-A'", 6.0)
+        self.text(16, H - 21, "SECCIÓN CONSTRUCTIVA A-A' · E 1/20", 6.0)
         self.text(16, H - 29, "VIVIENDA SOCIAL JUNTO AL PTS · AVDA. DE LA ILUSTRACIÓN, GRANADA · ZONA CLIMÁTICA C3", 1.9)
         self.text(16, H - 33.5, "CONSTRUCCIÓN 3 · ETSAG · PROF. FERNANDO ACALE · " + AUTOR, 1.9)
-        self.text(W - 52, H - 18, "E 1/20 · E 1/125", 2.6, "RIGHT")
+        self.text(W - 52, H - 18, "ESCALA 1/20", 2.6, "RIGHT")
         self.text(W - 52, H - 24, "A1 ALARGADO 594 x 1420", 1.8, "RIGHT")
         self.text(W - 52, H - 29, "CUBIERTA AJARDINADA · PLANTA TIPO", 1.5, "RIGHT")
         self.text(W - 52, H - 33, "PLANTA BAJA · SÓTANO · CIMENTACIÓN", 1.5, "RIGHT")
@@ -2346,8 +2346,8 @@ def sc_entrega():
     # ------------------------------------------------------------ fila 1: sección del proyecto (lámina 11)
     # recorte de la sección A-A' de la lámina 11 (E 1/200, 400 ppp) alrededor del bloque cortado, a E 1/150
     yt = EH - 48.0
-    S.text(16, yt, "SECCIÓN A-A' · E 1/125", 3.2)
-    S.text(16, yt - 5, "SECCIÓN DEL PROYECTO (LÁMINA 11) · RECUADROS A–D: TRAMOS DIBUJADOS A E 1/20", 1.6)
+    S.text(16, yt, "SECCIÓN A-A' · SITUACIÓN DE LOS TRAMOS", 3.2)
+    S.text(16, yt - 5, "SECCIÓN DEL PROYECTO (LÁMINA 11) · RECUADROS A-D: TRAMOS DIBUJADOS A ESCALA 1/20", 1.6)
     LX0, LY0, LX1, LY1 = 160.0, 102.0, 276.0, 252.0          # recorte en mm de la lámina 11 (A2)
     sk = 200.0 / 125.0
     kw, kh = (LX1 - LX0) * sk, (LY1 - LY0) * sk
@@ -2386,7 +2386,7 @@ def sc_entrega():
     S.text(xa + 150, y2, "HUECOS", 2.4)
     y2 -= 3.0
     S.line([(xa + 150, y2), (xa + 288, y2)], "D-MARCO")
-    for a, c in (("CORREDERA CORTIZO 4600 HI · 4+4 AC./16 Ar/6 BE (ESTE)", "Uw ≈ 1,1–1,3"),
+    for a, c in (("CORREDERA CORTIZO 4600 HI · 4+4 AC./16 Ar/6 BE (ESTE)", "Uw ≈ 1,1-1,3"),
                  ("OSCILOBATIENTE ITESAL IT-71 · 4+4/20 Ar/6 BE (OESTE)", "Uw ≈ 1,5")):
         S.text(xa + 151.5, y2 - 3.3, a, 1.5); S.text(xa + 286.5, y2 - 3.3, c, 1.5, "RIGHT")
         y2 -= 4.6
@@ -2611,7 +2611,7 @@ def export(sheets, outdir):
         if not grp:
             continue
         pdf = os.path.join(outdir, name)
-        with PdfPages(pdf) as pp:
+        with PdfPages(pdf, metadata={"Title": "Construcción 3 · Sección constructiva y protección frente al ruido", "Author": "Jordi Miquel García", "Creator": None, "Producer": None}) as pp:
             for S in grp:
                 fig = plt.figure(figsize=(S.W / 25.4, getattr(S, 'H', SH) / 25.4))
                 ax = fig.add_axes([0, 0, 1, 1])
