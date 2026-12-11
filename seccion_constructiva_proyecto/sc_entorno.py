@@ -91,8 +91,11 @@ def T(X, Y):
     return (13250 - (X - 175.0) * 200, (217.51 - Y) * 200)
 
 
-def build(xmin, ymin, ymax, solo_figuras=False):
+def build(xmin, ymin, ymax, solo_figuras=False, fondo_osc=False):
+    """solo_figuras: sólo personas, mobiliario y vegetación (sin ninguna línea del dibujo fugado);
+    fondo_osc: además, las aristas verticales oscuras del fondo del bloque (muro y pilares centrales)"""
     from shapely.geometry import LineString
+    from shapely.strtree import STRtree
     E = Model()
     clipm = box(xmin, ymin, 13950, ymax)
     block = (174.5, 118.0, 236.2, 240.6)
@@ -101,6 +104,17 @@ def build(xmin, ymin, ymax, solo_figuras=False):
     ground = []
     paths = extract()
     cut = unary_union([box(*P["r"]) for P in paths if P["fill"] and P["c"] < 0.5 and inblock(P["r"])]).buffer(0.35)
+    # trazos sueltos del gris de las figuras (restos de las caras fugadas: diagonales y rayas aisladas):
+    # una figura (persona, silla, planta) son muchos trazos juntos; un trazo recto con < 4 vecinos es fuga
+    fig = [P for P in paths if P["stroke"] and abs(P["c"] - 0.73) < 0.02]
+    fb = [box(*P["r"]).buffer(0.8) for P in fig]
+    tree = STRtree(fb)
+    suelto = set()
+    for i, P in enumerate(fig):
+        recto = not any(isinstance(q, tuple) for q in P["polys"])
+        nseg = sum(len(q[1] if isinstance(q, tuple) else q) - 1 for q in P["polys"])
+        if recto and nseg <= 3 and len(tree.query(fb[i])) - 1 < 4:
+            suelto.add(id(P))
     for P in paths:
         x0, y0, x1, y1 = P["r"]
         dark = P["c"] < 0.5
@@ -109,7 +123,7 @@ def build(xmin, ymin, ymax, solo_figuras=False):
             if x0 > 234.9 and y1 > 222:
                 ground.append(box(x0, y0, x1, y1))
             continue
-        if not P["stroke"]:
+        if not P["stroke"] or id(P) in suelto:
             continue
         if dark and inblock(P["r"]):
             # contorno del corte del proyecto (coincide con el macizo): lo sustituye la solución constructiva;
@@ -133,7 +147,11 @@ def build(xmin, ymin, ymax, solo_figuras=False):
                 if not solo_figuras or (abs(P["c"] - 0.73) < 0.02 and not tiny):
                     keep.append(pts)
                 continue
-            if solo_figuras:                # tramos a 1/20: sin líneas de fondo sueltas
+            if solo_figuras:                # sin líneas del dibujo fugado
+                if fondo_osc and dark and inblock(P["r"]) and not curve:
+                    for a, b in zip(pts, pts[1:]):
+                        if abs(b[0] - a[0]) <= 0.03 * abs(b[1] - a[1]) and abs(b[1] - a[1]) >= 6.0:
+                            keep.append([a, b])
                 continue
             if curve:                       # vegetación del patio (las vías en perspectiva del lado este no)
                 if min(x for x, _ in pts) > XP[2][0]:

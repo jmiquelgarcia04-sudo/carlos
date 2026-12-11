@@ -2135,7 +2135,7 @@ class SheetV(Sheet):
         self.line([(8, H - 40), (W - 8, H - 40)], "D-MARCO")
         self.text(18, H - 23, "SECCIÓN CONSTRUCTIVA A-A' · E 1/20", 6.0)
         self.text(18, H - 31, "BLOQUE CORTADO COMPLETO, SIN INTERRUPCIONES: CIMENTACIÓN, SÓTANO, PB, PLANTAS 1ª A 5ª Y CUBIERTA AJARDINADA "
-                  "· CON EL ALZADO DEL RESTO DEL EDIFICIO, PERSONAS, PATIO Y BLOQUE VECINO DE LA SECCIÓN A-A' DEL PROYECTO", 2.0)
+                  "· CON LOS PILARES DEL FONDO, PERSONAS, MOBILIARIO Y VEGETACIÓN DE LA SECCIÓN A-A' DEL PROYECTO", 2.0)
         self.text(18, H - 35.5, "IZQUIERDA: FACHADA ESTE (BALCONES Y PIEL MÓVIL)  ·  DERECHA: FACHADA OESTE (GALERÍA, TERRAZA COMUNITARIA) Y PATIO", 1.8)
         self.line([(W - 56, H - 40), (W - 56, H - 8)], "D-MARCO")
         self.text(W - 62, H - 16, "CONSTRUCCIÓN 3 · ETSAG · PROF. FERNANDO ACALE", 1.9, "RIGHT")
@@ -2164,7 +2164,7 @@ def sc_vertical():
     ytop = VH - 48.0
     Y0 = ytop - hh
     V = View(V_X[0], V_Y[0], V_X[1], V_Y[1], X=S.ox + mm(X0), Y=S.oy + mm(Y0), k=1.0, breaks=False, mirror=True)
-    V.render(OUT, sc_entorno.build(V_X[0], V_Y[0], V_Y[1]))
+    V.render(OUT, sc_entorno.build(V_X[0], V_Y[0], V_Y[1], solo_figuras=True, fondo_osc=True))
     V.render(OUT, MP.M)
     # llamadas de los fragmentos A-F trasladadas a la geometría del proyecto
     LX = lambda x: x + MP.GX if x < 3400 else x
@@ -2220,7 +2220,7 @@ def sc_vertical():
     S.cota(V, 12150, MP.ZB, MP.ZT, "0,60", "R")
     S.cota(V, 12150, MP.ZB - 100, MP.ZB, "0,10", "R")
     S.nota("COTAS EN METROS. GEOMETRÍA DE LA SECCIÓN A-A' DEL PROYECTO (LÁMINA 11): PB 3,70 · PLANTAS 3,00 · SÓTANO -4,30 · GALERÍA 3,20 m. "
-           "ALZADO DEL FONDO (RESTO DEL EDIFICIO Y BLOQUE VECINO), PERSONAS, MOBILIARIO Y PATIO DE LA LÁMINA 11 A ESCALA, SIN FUGAR. LEYENDA Y TRANSMITANCIAS EN L-02.")
+           "MURO Y PILARES CENTRALES DEL FONDO, PERSONAS, MOBILIARIO Y VEGETACIÓN DE LA LÁMINA 11 A ESCALA (SIN LÍNEAS DE LA PERSPECTIVA FUGADA). LEYENDA Y TRANSMITANCIAS EN L-02.")
     S.scalebar(VW - 140, 13.0, 20, 2.0, 0.5)
     return S
 
@@ -2276,29 +2276,38 @@ def sc_entrega():
     MP = modelo_proy()
     sat = MP.SAT
     S = SheetE()
-    ENT = sc_entorno.build(-4100, -5450, 21000)
     ENT20 = sc_entorno.build(-4100, -5450, 21000, solo_figuras=True)
-    # ------------------------------------------------------------ fila 1: sección de referencia E 1/100
+    # ------------------------------------------------------------ fila 1: sección del proyecto (lámina 11)
+    # recorte de la sección A-A' de la lámina 11 (E 1/200, 400 ppp) alrededor del bloque cortado, a E 1/150
     yt = EH - 48.0
-    S.text(16, yt, "SECCIÓN A-A' · E 1/100", 3.2)
-    S.text(16, yt - 5, "SITUACIÓN DE LOS TRAMOS A-D DIBUJADOS A 1/20", 1.6)
-    kr = 0.2
-    cr = (-4100, -5450, 13950, 21000)
-    hr = (cr[3] - cr[1]) / 20.0 * kr
-    VR = View(*cr, X=S.ox + mm(16), Y=S.oy + mm(yt - 10 - hr), k=kr, breaks=False, simple=True, mirror=True)
-    VR.render(OUT, ENT)
-    VR.render(OUT, MP.M)
+    S.text(16, yt, "SECCIÓN A-A' · E 1/125", 3.2)
+    S.text(16, yt - 5, "SECCIÓN DEL PROYECTO (LÁMINA 11) · RECUADROS A–D: TRAMOS DIBUJADOS A E 1/20", 1.6)
+    LX0, LY0, LX1, LY1 = 160.0, 102.0, 276.0, 252.0          # recorte en mm de la lámina 11 (A2)
+    sk = 200.0 / 125.0
+    kw, kh = (LX1 - LX0) * sk, (LY1 - LY0) * sk
+    kx0, ktop = 16.0, yt - 10.0
+    hr = kh
+    X0_, Y0_ = S.P(kx0, ktop - kh); X1_, Y1_ = S.P(kx0 + kw, ktop)
+    IMGS.append((S.code, "img/SEC_AA_entrega.png", X0_, Y0_, X1_, Y1_, 1827, 2362))
+    S.rect(kx0, ktop - kh, kx0 + kw, ktop, "D-MARCO-FINO")
+
+    def KP(xm, ym):                                           # modelo -> lámina 11 -> hoja (mm)
+        X = 175.0 + (13250.0 - xm) / 200.0
+        Y = 217.51 - ym / 200.0
+        return kx0 + (X - LX0) * sk, ktop - (Y - LY0) * sk
     TR = {"A": (10400, 11000, 13950, 19900), "B": (700, 11000, 5000, 19900),
           "C": (10400, -5450, 13950, 5300), "D": (700, -5450, 5000, 5300)}
     for L_, (x0, y0, x1, y1) in TR.items():
-        _rect_disc(VR, x0, y0, x1, y1)
-        X, Y = VR.T(x1 if L_ in "AC" else x0, y1)
-        OUT.txt(X + mm(-3.2 if L_ in "AC" else 0.8), Y - mm(3.2), L_, mm(2.6), "D-TEXTO")
+        (ax_, ay_), (bx_, by_) = KP(x0, y0), KP(x1, y1)
+        xa_, xb2 = min(ax_, bx_), max(ax_, bx_)
+        S.rect(xa_, ay_, xb2, by_, "D-MARCO")
+        S.text(xa_ - 1.2 if L_ in "AC" else xb2 + 1.2, by_ - 3.0, L_, 2.6, "RIGHT" if L_ in "AC" else "LEFT")
     for y, t in ([(MP.ROOF, "+18,70")] + [(sat(n), ("%+.2f" % (sat(n) / 1000.0)).replace(".", ",")) for n in range(MP.NP, 0, -1)]
                  + [(0, "±0,00"), (MP.SOT, "-4,30")]):
-        X, Y = VR.T(13950, y)
-        OUT.lw([(X - mm(1.5), Y), (X, Y)], "D-NIVELES")
-        OUT.txt(X - mm(2), Y - mm(0.5), t, mm(1.3), "D-NIVELES", align="RIGHT")
+        X_, Y_ = KP(13950, y)
+        X_ = kx0
+        S.line([(X_ - 3.5, Y_), (X_ - 0.5, Y_)], "D-NIVELES")
+        S.text(X_ - 4.0, Y_ - 0.5, t, 1.3, "RIGHT")
     # ------------------------------------------------------------ fila 1: transmitancias y leyenda
     xa, xb = 212.0, 444.0
     S.text(xa, yt, "TRANSMITANCIAS TÉRMICAS · CTE DB-HE 1 (ZONA C3)", 3.2)
@@ -2365,8 +2374,9 @@ def sc_entrega():
                "SUELO DE PB: XPS SOBRE LA LOSA, CONTINUO CON EL AISLAMIENTO DE FACHADA Y DEL CERCO (LOSA EN EL LADO FRÍO)"):
         S.text(xa, ym, "·  " + t_, 1.45)
         ym -= 3.3
+    YTAB = ym
     # ------------------------------------------------------------ fila 2: tramos E 1/20
-    y_r2 = yt - 10 - hr - 14
+    y_r2 = min(yt - 10 - hr, YTAB + 2) - 14
     S.line([(14, y_r2 + 7), (EW - 14, y_r2 + 7)], "D-MARCO-FINO")
     XE, XWs = 100.0, 100.0 + (13950 - 10400) / 20.0 + 9.0
     hA = (19900 - 11000) / 20.0
