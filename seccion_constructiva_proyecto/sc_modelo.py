@@ -859,9 +859,8 @@ for a, b in ((xin0 + CH + 12, SUM_R - 160), (SUM_R + 160, xin1 - CH - 12)):
 # sumidero forman una sola zona de grava; al este, banda perimetral de 42 cm
 xg_w = (XPI1 + 4, SUM_R + 300)
 xg_e = (xin1 - GRV, xin1 - 10)
-for a, b in (xg_w, xg_e):
-    top = max(fpr(a), fpr(b)) + 250
-    M.poly([(a, fpr(a) + 140), (b, fpr(b) + 140), (b, top), (a, top)], "grava", "D-CORTE-FINO")
+for a, b in (xg_w, xg_e):           # grava enrasada con el sustrato (misma cara superior, paralela a la pendiente)
+    M.poly([(a, fpr(a) + 143), (b, fpr(b) + 143), (b, fpr(b) + 200), (a, fpr(a) + 200)], "grava", "D-CORTE-FINO")
 # sustrato entre bandas (cara superior paralela a la pendiente)
 for a, b in ((xg_w[1] + 8, xg_e[0] - 8),):
     M.poly([(a, fpr(a) + 140), (b, fpr(b) + 140), (b, fpr(b) + 200), (a, fpr(a) + 200)], "sustrato", "D-CORTE-FINO")
@@ -873,9 +872,13 @@ for a, b in ((xg_w[1] + 8, xg_e[0] - 8),):
         pts += [(x, y), (x + 12, y + 28), (x + 25, y + 6), (x + 38, y + 34), (x + 52, y)]
         x += 60
     M.line(pts, "D-VEGETACION")
-# perfiles separadores grava/sustrato (acero galvanizado perforado h=120)
-for x in (xg_w[1], xg_e[0]):
-    M.rect(x, fpr(x) + 140, x + 6, fpr(x) + 262, "acero", "D-CORTE-FINO")
+# perfiles separadores grava/sustrato: perfil en L de aluminio perforado (tipo ZinCo), ala vertical h 60
+# enrasada con el sustrato y ala horizontal de 100 bajo la grava, que la sujeta con su peso
+for x, s in ((xg_w[1], -1), (xg_e[0], 1)):
+    M.rect(x - 2, fpr(x) + 140, x + 2, fpr(x) + 205, "alu", "D-CORTE-FINO")
+    M.rect(min(x, x + s * 100), fpr(x) + 140, max(x, x + s * 100), fpr(x) + 143, "alu", "D-CORTE-FINO")
+    for yy in (fpr(x) + 160, fpr(x) + 180):                      # perforaciones (drenaje lateral)
+        M.rect(x - 2, yy, x + 2, yy + 6, "blanco", "D-CORTE-FINO")
 # remate perimetral: banda de refuerzo + banda de terminación + perfil Danosa + sellado
 for xw, s in ((xin0, 1), (xin1, -1)):
     y = PT - 110
@@ -934,8 +937,18 @@ _jp = list(range(PAT0 + 100, XW["mono"][0] - 60, 600))
 for xp in _jp:
     plot_reg(xp, fpp(xp) + 75, -40)
 baldosas(PAT0 + 10, XW["mono"][0] - 10, -40, _jp)
-M.rect(PAT_S - 42, -700, PAT_S - 39, fpp(PAT_S) + 4, "pvc", "D-CORTE-FINO")
-M.rect(PAT_S + 39, -700, PAT_S + 42, fpp(PAT_S) + 4, "pvc", "D-CORTE-FINO")
+# bajante PVC del sumidero del patio: atraviesa la losa (pasatubos) y sigue colgada del techo del garaje
+# con codo y tramo horizontal (pte. ≥ 1 %) sujeto con abrazadera isofónica y varilla roscada
+M.rect(PAT_S - 42, -805, PAT_S - 39, fpp(PAT_S) + 4, "pvc", "D-CORTE-FINO")
+M.rect(PAT_S + 39, -718, PAT_S + 42, fpp(PAT_S) + 4, "pvc", "D-CORTE-FINO")
+M.poly([(PAT_S + 39, -718), (PAT_S + 900, -727), (PAT_S + 900, -730), (PAT_S + 39, -721)], "pvc", "D-CORTE-FINO")
+M.poly([(PAT_S - 42, -805), (PAT_S + 900, -814), (PAT_S + 900, -811), (PAT_S - 39, -802)], "pvc", "D-CORTE-FINO")
+M.line([(PAT_S + 900, -700), (PAT_S + 900, -835)], "D-CORTE-FINO")
+for xa in (PAT_S + 450,):
+    M.line([(xa - 3, -550), (xa - 3, -718)], "D-CORTE-FINO"); M.line([(xa + 3, -550), (xa + 3, -718)], "D-CORTE-FINO")
+    M.rect(xa - 4, -550 + 0, xa + 4, -510, "acero", "D-CORTE-FINO")
+    M.poly([(xa - 52, -718), (xa + 52, -718), (xa + 52, -712), (xa - 52, -712)], "acero", "D-CORTE-FINO")
+    M.poly([(xa - 52, -815), (xa + 52, -815), (xa + 52, -809), (xa - 52, -809)], "acero", "D-CORTE-FINO")
 M.rect(PAT_S - 160, fpp(PAT_S) - 2, PAT_S - 42, fpp(PAT_S) + 3, "epdm", "D-CORTE-FINO")
 M.rect(PAT_S + 42, fpp(PAT_S) - 2, PAT_S + 160, fpp(PAT_S) + 3, "epdm", "D-CORTE-FINO")
 M.rect(PAT_S - 90, fpp(PAT_S) + 12, PAT_S + 90, fpp(PAT_S) + 20, "acero", "D-CORTE-FINO")

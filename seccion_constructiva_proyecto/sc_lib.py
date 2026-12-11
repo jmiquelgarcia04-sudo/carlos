@@ -62,7 +62,7 @@ MAT = {
     "isokorb":     ("ANSI37", 6, 0, (210, 210, 210)),
     "pyl":         ("SOLID", 0, 0, (205, 205, 205)),
     "gres":        ("SOLID", 0, 0, (185, 185, 185)),
-    "baldosa":     ("SOLID", 0, 0, (215, 215, 215)),
+    "baldosa":     ("SOLID", 0, 0, (170, 170, 170)),
     "madera":      ("SOLID", 0, 0, (225, 225, 225)),
     "madera_l":    (None, 0, 0, None),
     "acero":       ("SOLID", 0, 0, (70, 70, 70)),
